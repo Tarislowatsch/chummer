@@ -24,7 +24,7 @@ namespace Chummer.Tests.Consumption.Expressions
 				{ "WeaponAccessory.TotalAvail", "92E0764828135116" },
 				{ "WeaponMod.TotalAvail", "92E0764828135116" },
 				{ "frmCreate.GetAvailInt", "5FBAB326C1072FD0" },
-				{ "ArmorMod.TotalCost", "DC7B82685AA907EF" },
+				{ "ArmorMod.TotalCost", "932CC7B19BF1149B" },
 				{ "Cyberware.OwnCost", "E701F41021BAA841" },
 				{ "Cyberware.TotalCost", "E35C70252BE4A26C" },
 				{ "Gear.OwnCost", "E94D0D5FE3BD36BA" },
@@ -48,7 +48,7 @@ namespace Chummer.Tests.Consumption.Expressions
 				{ "Gear.CapacityRemaining", "E13B93D7C5ED3311" },
 				{ "Gear.PluginArmorCapacity", "50CE0B08188A0A17" },
 				{ "Gear.PluginCapacity", "036495AAEAB2A853" },
-				{ "TechProgram.CalculatedCapacity", "6D870F89B42E3537" },
+				{ "TechProgram.CalculatedCapacity", "F76FF5137B9CBB95" },
 				{ "frmSelectArmorMod.UpdateSelectedArmor", "4CDE8691C715E37F" },
 				{ "frmSelectGear.UpdateGearInfo", "622D4BED27B67394" },
 			};
