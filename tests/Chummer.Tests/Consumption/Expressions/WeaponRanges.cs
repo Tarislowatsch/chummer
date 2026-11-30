@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -38,12 +37,12 @@ namespace Chummer.Tests.Consumption.Expressions
 		public static int Evaluate(string formula, int strength, int body)
 		{
 			string expression = formula
-				.Replace("STR", strength.ToString(CultureInfo.InvariantCulture))
-				.Replace("BOD", body.ToString(CultureInfo.InvariantCulture));
+				.Replace("STR", strength.ToString(Cultures.Application))
+				.Replace("BOD", body.ToString(Cultures.Application));
 
 			XPathNavigator navigator = new XmlDocument().CreateNavigator();
 			object result = navigator.Evaluate(navigator.Compile(expression));
-			return Convert.ToInt32(Math.Floor(Convert.ToDouble(result.ToString(), CultureInfo.InvariantCulture)));
+			return Convert.ToInt32(Math.Floor(Convert.ToDouble(Convert.ToString(result, Cultures.Application), Cultures.Application)));
 		}
 
 		private static readonly Regex SetRangeLiteral = new Regex(@"\.SetRange\(""([^""\\]*)""\)");

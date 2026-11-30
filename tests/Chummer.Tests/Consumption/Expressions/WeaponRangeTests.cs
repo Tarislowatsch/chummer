@@ -67,7 +67,7 @@ namespace Chummer.Tests.Consumption.Expressions
 		}
 
 		// - updating the hash is only correct after re-reading Range and fixing the port
-		private const string PinnedRangeFingerprint = "81CBE7F9C79C38C9";
+		private const string PinnedRangeFingerprint = "1E18F641F0BC77ED";
 
 		[Fact]
 		public void RangeUnchangedSinceItsPortWasWritten()
