@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Xml;
@@ -8,8 +9,8 @@ using Xunit;
 
 namespace Chummer.GoldenMaster.Tests
 {
-	// - no row breaks today: every attribute formula is STR or BOD times a whole number
-	// - the pin cannot show the defect, only that the fix keeps every range
+	// - no shipped row breaks today: every attribute formula is STR or BOD times a whole number
+	// - only the custom row below shows the culture defect
 	[Collection(AppHost.Collection)]
 	public class WeaponRangeCultureTests
 	{
@@ -17,7 +18,7 @@ namespace Chummer.GoldenMaster.Tests
 		private const int Strength = 4;
 		private const int Body = 5;
 
-		// - category -> short, medium, long and extreme under en-US and de-DE, read off the running code
+		// - category -> short, medium, long and extreme under en-US and de-DE
 		// - exact: every row in ranges.xml with an attribute in a band
 		private static readonly IReadOnlyDictionary<string, string> PinnedRanges =
 			new Dictionary<string, string>(StringComparer.Ordinal)
@@ -49,6 +50,27 @@ namespace Chummer.GoldenMaster.Tests
 					+ ", pinned " + (PinnedRanges.ContainsKey(key) ? PinnedRanges[key] : "nothing"))
 				.ToArray();
 			Assert.True(differing.Length == 0, "Weapon ranges differ from the pin:\n" + string.Join("\n", differing));
+		}
+
+		// - a user's custom data file can bring a fractional range
+		// - BOD 5 times n.5 ends in ,5 under de-DE
+		[Fact]
+		public void FractionalCustomRangeIsCultureFree()
+		{
+			const string category = "Culture Test Range";
+			string path = Path.Combine(AppHost.AppDirectory, "data", "custom_culturetest_ranges.xml");
+			File.WriteAllText(path, "<chummer><ranges><range><category>" + category + "</category><min>0</min>"
+				+ "<short>BOD*0.5</short><medium>BOD*1.5</medium><long>BOD*2.5</long><extreme>BOD*3.5</extreme>"
+				+ "</range></ranges></chummer>");
+			try
+			{
+				Assert.Equal("en-US 0-2 3-7 8-12 13-17, de-DE 0-2 3-7 8-12 13-17",
+					"en-US " + Ranges(category, Fixtures.Baseline) + ", de-DE " + Ranges(category, Fixtures.German));
+			}
+			finally
+			{
+				File.Delete(path);
+			}
 		}
 
 		private static string Ranges(string category, CultureInfo culture)
