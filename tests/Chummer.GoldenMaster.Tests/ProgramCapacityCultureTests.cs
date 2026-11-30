@@ -12,7 +12,7 @@ namespace Chummer.GoldenMaster.Tests
 	[Collection(AppHost.Collection)]
 	public class ProgramCapacityCultureTests
 	{
-		// - ratings 1 to 6: above every program maxrating, unbounded ones stop at RES
+		// 1 to 6 covers three odd ratings: the odd ones are the defect.
 		private const int HighestRating = 6;
 
 		// - "capacity | rating" -> capacity under en-US and de-DE, read off the running code
