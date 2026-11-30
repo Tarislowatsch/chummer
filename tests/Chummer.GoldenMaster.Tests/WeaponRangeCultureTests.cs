@@ -18,6 +18,16 @@ namespace Chummer.GoldenMaster.Tests
 		private const int Strength = 4;
 		private const int Body = 5;
 
+		private static readonly string CustomRangePath =
+			Path.Combine(AppHost.AppDirectory, "data", "custom_culturetest_ranges.xml");
+
+		// - a killed run skips the finally below and leaves the file behind
+		// - xUnit builds the class per test: neither test starts with it
+		public WeaponRangeCultureTests()
+		{
+			File.Delete(CustomRangePath);
+		}
+
 		// - category -> short, medium, long and extreme under en-US and de-DE
 		// - exact: every row in ranges.xml with an attribute in a band
 		private static readonly IReadOnlyDictionary<string, string> PinnedRanges =
@@ -58,8 +68,7 @@ namespace Chummer.GoldenMaster.Tests
 		public void FractionalCustomRangeIsCultureFree()
 		{
 			const string category = "Culture Test Range";
-			string path = Path.Combine(AppHost.AppDirectory, "data", "custom_culturetest_ranges.xml");
-			File.WriteAllText(path, "<chummer><ranges><range><category>" + category + "</category><min>0</min>"
+			File.WriteAllText(CustomRangePath,"<chummer><ranges><range><category>" + category + "</category><min>0</min>"
 				+ "<short>BOD*0.5</short><medium>BOD*1.5</medium><long>BOD*2.5</long><extreme>BOD*3.5</extreme>"
 				+ "</range></ranges></chummer>");
 			try
@@ -69,7 +78,7 @@ namespace Chummer.GoldenMaster.Tests
 			}
 			finally
 			{
-				File.Delete(path);
+				File.Delete(CustomRangePath);
 			}
 		}
 
