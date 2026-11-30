@@ -6598,7 +6598,7 @@ namespace Chummer
 
 			XPathExpression xprRange = nav.Compile(strRange);
 
-			double dblReturn = Convert.ToDouble(nav.Evaluate(xprRange).ToString(), GlobalOptions.Instance.CultureInfo) * _dblRangeMultiplier;
+			double dblReturn = Convert.ToDouble(Convert.ToString(nav.Evaluate(xprRange), GlobalOptions.Instance.CultureInfo), GlobalOptions.Instance.CultureInfo) * _dblRangeMultiplier;
 			int intReturn = Convert.ToInt32(Math.Floor(dblReturn));
 
 			return intReturn;

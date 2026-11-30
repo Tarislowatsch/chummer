@@ -43,7 +43,7 @@ namespace Chummer.Tests.Consumption.Expressions
 
 			XPathNavigator navigator = new XmlDocument().CreateNavigator();
 			object result = navigator.Evaluate(navigator.Compile(expression));
-			return Convert.ToInt32(Math.Floor(Convert.ToDouble(result.ToString(), CultureInfo.InvariantCulture)));
+			return Convert.ToInt32(Math.Floor(Convert.ToDouble(Convert.ToString(result, Cultures.Application), Cultures.Application)));
 		}
 
 		private static readonly Regex SetRangeLiteral = new Regex(@"\.SetRange\(""([^""\\]*)""\)");
