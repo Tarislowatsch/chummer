@@ -20,11 +20,11 @@ namespace Chummer.GoldenMaster.Tests
 		private static readonly IReadOnlyDictionary<string, string> PinnedCapacities =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "Rating/2 | 1", "en-US 1, de-DE 5" },
+				{ "Rating/2 | 1", "en-US 1, de-DE 1" },
 				{ "Rating/2 | 2", "en-US 1, de-DE 1" },
-				{ "Rating/2 | 3", "en-US 2, de-DE 15" },
+				{ "Rating/2 | 3", "en-US 2, de-DE 2" },
 				{ "Rating/2 | 4", "en-US 2, de-DE 2" },
-				{ "Rating/2 | 5", "en-US 3, de-DE 25" },
+				{ "Rating/2 | 5", "en-US 3, de-DE 3" },
 				{ "Rating/2 | 6", "en-US 3, de-DE 3" },
 			};
 

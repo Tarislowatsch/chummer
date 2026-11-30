@@ -6124,7 +6124,7 @@ namespace Chummer
 					strCapacity = strCapacity.Replace("/", " div ");
 					XPathExpression xprCapacity = nav.Compile(strCapacity.Replace("Rating", _intRating.ToString()));
 
-					int intReturn = Convert.ToInt32(Math.Ceiling(Convert.ToDouble(nav.Evaluate(xprCapacity).ToString(), GlobalOptions.Instance.CultureInfo)));
+					int intReturn = Convert.ToInt32(Math.Ceiling(Convert.ToDouble(Convert.ToString(nav.Evaluate(xprCapacity), GlobalOptions.Instance.CultureInfo), GlobalOptions.Instance.CultureInfo)));
 
 					return intReturn;
 				}
