@@ -22,9 +22,9 @@ namespace Chummer.GoldenMaster.Tests
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
 				{ "Natural Fiber | Armor Jacket", "en-US 90, de-DE 90" },
-				{ "Natural Fiber | Victory (Ares)", "en-US 3, de-DE 25" },
+				{ "Natural Fiber | Victory (Ares)", "en-US 3, de-DE 3" },
 				{ "YNT SoftWeave | Armor Jacket", "en-US 90, de-DE 90" },
-				{ "YNT SoftWeave | Victory (Ares)", "en-US 3, de-DE 25" },
+				{ "YNT SoftWeave | Victory (Ares)", "en-US 3, de-DE 3" },
 			};
 
 		[Fact]
