@@ -6593,8 +6593,8 @@ namespace Chummer
 				intSTR += objImprovementManager.ValueOf(Improvement.ImprovementType.ThrowRange);
 			}
 
-			strRange = strRange.Replace("STR", intSTR.ToString());
-			strRange = strRange.Replace("BOD", intBOD.ToString());
+			strRange = strRange.Replace("STR", intSTR.ToString(GlobalOptions.Instance.CultureInfo));
+			strRange = strRange.Replace("BOD", intBOD.ToString(GlobalOptions.Instance.CultureInfo));
 
 			XPathExpression xprRange = nav.Compile(strRange);
 
