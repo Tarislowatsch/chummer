@@ -28,7 +28,7 @@ namespace Chummer.Tests.Domain
 			};
 
 		[Fact]
-		public void OnlyThePinnedTypesBorrowAnotherClassesCreate()
+		public void OnlyThePinnedTypesBorrowAForeignCreate()
 		{
 			PinReport.AssertEqual("Types built by another class's Create", PinnedBorrowedCreates,
 				EntityTypes.All.Where(type => type.Name != type.ClassName)
