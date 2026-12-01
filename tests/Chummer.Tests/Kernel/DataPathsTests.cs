@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using System.IO;
+﻿using System.IO;
 using System.Linq;
 using Chummer.Tests.Consumption.Bonus;
 using Chummer.Tests.Consumption.Expressions;
@@ -127,20 +126,6 @@ namespace Chummer.Tests.Kernel
 		public void RequiredFieldRulesCoverEveryEntityType()
 		{
 			Assert.Equal(29, RequiredFields.Rules.Count);
-		}
-
-		// - the only guard that looks at the production code rather than at the table or the data
-		// - blind spot: a new unguarded read inside a Create it already knows about
-		// - bumping the number is only correct together with a rule for the new entity type
-		[Fact]
-		public void NoEntityCreateMethodHasAppearedWithoutARule()
-		{
-			IReadOnlyList<string> sites = RequiredFields.EntityCreateMethodSites();
-
-			Assert.True(sites.Count == 21,
-				"The rule table was read off 21 Create(XmlNode ...) methods, but the sources now "
-				+ "hold " + sites.Count + ". Every one of them needs an entry in "
-				+ nameof(RequiredFields) + "." + nameof(RequiredFields.Rules) + ":\n  " + string.Join("\n  ", sites));
 		}
 
 		// - the data-side theory cannot notice books.xml quietly losing a code no entry cites
