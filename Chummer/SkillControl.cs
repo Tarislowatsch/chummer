@@ -175,9 +175,9 @@ namespace Chummer
 			objXmlDocument = XmlManager.Instance.Load("skills.xml");
 
 			// When the selected Knowledge Skill is changed, check the Skill file and build the pre-defined list of its Specializations (if any).
-			XmlNode objXmlSkill = objXmlDocument.SelectSingleNode("/chummer/knowledgeskills/skill[name = \"" + cboSkillName.Text + "\"]");
+			XmlNode objXmlSkill = objXmlDocument.SelectSingleNode("/chummer/knowledgeskills/skill[name = " + XPathLiteral.Of(cboSkillName.Text) + "]");
 			if (objXmlSkill == null)
-				objXmlSkill = objXmlDocument.SelectSingleNode("/chummer/knowledgeskills/skill[translate = \"" + cboSkillName.Text + "\"]");
+				objXmlSkill = objXmlDocument.SelectSingleNode("/chummer/knowledgeskills/skill[translate = " + XPathLiteral.Of(cboSkillName.Text) + "]");
 			if (objXmlSkill != null)
 			{
 				if (!_blnSkipRefresh)

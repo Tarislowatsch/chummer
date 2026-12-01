@@ -84,27 +84,9 @@ namespace Chummer.Tests.Consumption.Fields
 		public static readonly IReadOnlyDictionary<string, int> KnownControlTextSplices =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
-				// typed into an editable combo box
-				{ "SkillControl.cs cboSkillName.Text", 2 },
 				// the node text is the translated weapon name, not the key
 				{ "frmCareer.cs treVehicles.SelectedNode.Text", 1 },
 				{ "frmCreate.cs treVehicles.SelectedNode.Text", 1 },
-				// typed name of a new suite or kit
-				{ "frmCreateCyberwareSuite.cs txtName.Text", 1 },
-				{ "frmCreatePACKSKit.cs txtName.Text", 1 },
-				// typed into the search box, on every keystroke
-				{ "frmSelectArmor.cs txtSearch.Text.ToUpper()", 2 },
-				{ "frmSelectCyberware.cs txtSearch.Text.ToUpper()", 2 },
-				{ "frmSelectGear.cs txtSearch.Text.ToUpper()", 2 },
-				{ "frmSelectPower.cs txtSearch.Text.ToUpper()", 2 },
-				{ "frmSelectProgram.cs txtSearch.Text.ToUpper()", 2 },
-				{ "frmSelectQuality.cs txtSearch.Text.ToUpper()", 2 },
-				{ "frmSelectSpell.cs txtSearch.Text.ToUpper()", 2 },
-				{ "frmSelectVehicle.cs txtSearch.Text.ToUpper()", 2 },
-				{ "frmSelectVehicleMod.cs txtSearch.Text.ToUpper()", 2 },
-				{ "frmSelectWeapon.cs txtSearch.Text.ToUpper()", 2 },
-				// a suite name, typed by the user in the suite editor
-				{ "frmSelectCyberwareSuite.cs lstCyberware.Text", 1 },
 			};
 
 		public static IReadOnlyList<Splice> All => Cached.Value;

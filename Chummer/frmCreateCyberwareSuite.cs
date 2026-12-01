@@ -60,7 +60,7 @@ namespace Chummer
 			foreach (string strFile in Directory.GetFiles(strCustomPath, "custom*_" + _strType + ".xml"))
 			{
 				objXmlDocument.Load(strFile);
-				objXmlSuiteList = objXmlDocument.SelectNodes("/chummer/suites/suite[name = \"" + txtName.Text + "\"]");
+				objXmlSuiteList = objXmlDocument.SelectNodes("/chummer/suites/suite[name = " + XPathLiteral.Of(txtName.Text) + "]");
 				if (objXmlSuiteList.Count > 0)
 				{
 					MessageBox.Show(LanguageManager.Instance.GetString("Message_CyberwareSuite_DuplicateName").Replace("{0}", txtName.Text).Replace("{1}", strFile.Replace(strCustomPath + Path.DirectorySeparatorChar, string.Empty)), LanguageManager.Instance.GetString("MessageTitle_CyberwareSuite_DuplicateName"), MessageBoxButtons.OK, MessageBoxIcon.Information);
