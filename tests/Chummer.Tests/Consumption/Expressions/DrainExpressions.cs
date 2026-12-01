@@ -38,8 +38,8 @@ namespace Chummer.Tests.Consumption.Expressions
 		// - the forms read the label filled from <drain>, not the node itself
 		public static readonly IReadOnlyList<Consumer> Consumers = new[]
 		{
-			new Consumer(new SourceAnchor(Print, "Character.PrintToStream", PrintDrain, 1), "traditions.xml"),
-			new Consumer(new SourceAnchor(Print, "Character.PrintToStream", PrintDrain, 2), "streams.xml"),
+			new Consumer(new SourceAnchor(Print, "Character.PrintToStream", PrintDrain, 1, 2), "traditions.xml"),
+			new Consumer(new SourceAnchor(Print, "Character.PrintToStream", PrintDrain, 2, 2), "streams.xml"),
 			new Consumer(new SourceAnchor(Career, "frmCareer.frmCareer_Load", FormDrain), "traditions.xml"),
 			new Consumer(new SourceAnchor(Career, "frmCareer.frmCareer_Load", FormFading), "streams.xml"),
 			new Consumer(new SourceAnchor(Career, "frmCareer.treSpells_AfterSelect", FormDrain), "traditions.xml"),
@@ -68,9 +68,9 @@ namespace Chummer.Tests.Consumption.Expressions
 			(new SourceAnchor(Create, "frmCreate.treSpells_AfterSelect", DrainTip), "drain tooltip text"),
 			(new SourceAnchor(Create, "frmCreate.cboTradition_SelectedIndexChanged", DrainLabel), "localizes the drain label"),
 			(new SourceAnchor(Create, "frmCreate.UpdateCharacterInfo", FadingTip), "fading tooltip text"),
-			(new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet", AttributeTotal, 1),
+			(new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet", AttributeTotal, 1, 2),
 				"attributetotal requirements"),
-			(new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet", AttributeTotal, 2),
+			(new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet", AttributeTotal, 2, 2),
 				"attributetotal requirements"),
 		};
 

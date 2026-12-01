@@ -230,7 +230,7 @@ namespace Chummer.Tests.Localization
 					"ContactType")),
 			// - both inside a try that falls back to the raw value
 			Form("\"String_Attribute\" + _strExtra + \"Short\"", "String_Attribute", "Short",
-				"exempt: inside try, CritterPower.DisplayName", null),
+				"exempt: inside try, the DisplayName getters in clsUnique.cs", null),
 			Form("\"String_Attribute\" + _strLocation + \"Short\"", "String_Attribute", "Short",
 				"exempt: inside try, Cyberware.DisplayName", null),
 		};

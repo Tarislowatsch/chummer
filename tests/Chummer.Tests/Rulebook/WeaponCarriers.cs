@@ -16,7 +16,7 @@ namespace Chummer.Tests.Rulebook
 		// - here, not in CrossFileReferences: a rule there needs data to check
 		private static readonly CrossFileReferences.ReferenceRule KitUnderbarrel = new CrossFileReferences.ReferenceRule(
 			"kit weapon underbarrel",
-			new SourceAnchor("frmCreate.cs", "frmCreate.AddPACKSKit", "objXmlWeapon[\"underbarrel\"]", 1),
+			new SourceAnchor("frmCreate.cs", "frmCreate.AddPACKSKit", "objXmlWeapon[\"underbarrel\"]", 1, 2),
 			"packs.xml", "/chummer/packs/pack/weapons/weapon/underbarrel",
 			new[] { new CrossFileReferences.KeyField(".", "name", false) },
 			new[] { new CrossFileReferences.Target(WeaponsFile, "/chummer/weapons/weapon") });

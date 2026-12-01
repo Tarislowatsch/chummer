@@ -24,9 +24,9 @@ namespace Chummer.Tests.Kernel
 			"}",
 		});
 
-		private static SourceAnchors.Resolution Resolve(string member, string snippet, int occurrence = 0)
+		private static SourceAnchors.Resolution Resolve(string member, string snippet, int occurrence = 0, int of = 0)
 		{
-			return SourceAnchors.Resolve(new SourceAnchor("x.cs", member, snippet, occurrence), Source);
+			return SourceAnchors.Resolve(new SourceAnchor("x.cs", member, snippet, occurrence, of), Source);
 		}
 
 		[Fact]
@@ -66,21 +66,32 @@ namespace Chummer.Tests.Kernel
 		[Fact]
 		public void AnOccurrencePicksOneOfSeveralHits()
 		{
-			Assert.Equal(12, Resolve("Gear.Load", "objNode[\"name\"]", 1).Line);
-			Assert.Equal(13, Resolve("Gear.Load", "objNode[\"name\"]", 2).Line);
+			Assert.Equal(12, Resolve("Gear.Load", "objNode[\"name\"]", 1, 2).Line);
+			Assert.Equal(13, Resolve("Gear.Load", "objNode[\"name\"]", 2, 2).Line);
 		}
 
+		// - a hit added before the anchor would move the pick to another line
 		[Fact]
-		public void AnOccurrenceBeyondTheHitsFails()
+		public void AHitCountOtherThanTheTotalFails()
 		{
-			Assert.Contains("2 times", Resolve("Gear.Load", "objNode[\"name\"]", 3).Failure);
+			Assert.Contains("2 times", Resolve("Gear.Load", "objNode[\"name\"]", 1, 3).Failure);
 		}
 
-		// - an occurrence on a unique snippet would hide a second hit added later
 		[Fact]
 		public void AnOccurrenceOnAUniqueSnippetFails()
 		{
-			Assert.Contains("1 time", Resolve("Gear.Create", "Add(objXmlChild)", 1).Failure);
+			Assert.Contains("1 time", Resolve("Gear.Create", "Add(objXmlChild)", 1, 2).Failure);
+		}
+
+		[Theory]
+		[InlineData(-1, 0)]
+		[InlineData(1, 0)]
+		[InlineData(0, 2)]
+		[InlineData(1, 1)]
+		[InlineData(3, 2)]
+		public void AnOccurrenceThatPicksNoHitIsRejected(int occurrence, int of)
+		{
+			Assert.Throws<ArgumentException>(() => new SourceAnchor("x.cs", "Gear.Load", "objNode", occurrence, of));
 		}
 
 		[Fact]

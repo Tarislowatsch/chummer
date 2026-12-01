@@ -8,15 +8,20 @@ namespace Chummer.Tests.Kernel
 	// - Phase 4 moves every line: a "file.cs:NNNN" pointer would go stale unseen
 	public sealed class SourceAnchor
 	{
-		public SourceAnchor(string file, string member, string snippet, int occurrence = 0)
+		public SourceAnchor(string file, string member, string snippet, int occurrence = 0, int of = 0)
 		{
 			if (string.IsNullOrEmpty(snippet))
 				throw new ArgumentException("An empty snippet matches every line of the member.", nameof(snippet));
+
+			bool unique = occurrence == 0 && of == 0;
+			if (!unique && !(of >= 2 && occurrence >= 1 && occurrence <= of))
+				throw new ArgumentException("Occurrence " + occurrence + " of " + of + " picks no hit.", nameof(occurrence));
 
 			File = file;
 			Member = member;
 			Snippet = snippet;
 			Occurrence = occurrence;
+			Of = of;
 		}
 
 		public string File { get; }
@@ -30,7 +35,10 @@ namespace Chummer.Tests.Kernel
 		// - 1-based pick among several hits in the member, 0 when the snippet is unique there
 		public int Occurrence { get; }
 
-		public string Display => File + " " + Member + (Occurrence > 0 ? " #" + Occurrence : "");
+		// - the exact number of hits: an extra one would shift the pick unseen
+		public int Of { get; }
+
+		public string Display => File + " " + Member + (Occurrence > 0 ? " #" + Occurrence + "/" + Of : "");
 	}
 
 	public static class SourceAnchors
@@ -72,8 +80,12 @@ namespace Chummer.Tests.Kernel
 		// - null when the anchor resolves, otherwise "anchor (snippet): why"
 		public static string FailureOf(SourceAnchor anchor)
 		{
-			string failure = Resolve(anchor).Failure;
-			return failure == null ? null : anchor.Display + " (" + anchor.Snippet + "): " + failure;
+			return FailureOf(anchor, Resolve(anchor));
+		}
+
+		public static string FailureOf(SourceAnchor anchor, Resolution resolution)
+		{
+			return resolution.Failure == null ? null : anchor.Display + " (" + anchor.Snippet + "): " + resolution.Failure;
 		}
 
 		private static Resolution Resolve(SourceAnchor anchor, SourceLines source, string[] members)
@@ -90,11 +102,11 @@ namespace Chummer.Tests.Kernel
 			if (hits.Length == 0)
 				return Unresolved(anchor, "snippet not in " + anchor.Member);
 
-			bool picked = anchor.Occurrence == 0 ? hits.Length == 1 : hits.Length > 1 && anchor.Occurrence <= hits.Length;
-			if (!picked)
+			int expected = Math.Max(anchor.Of, 1);
+			if (hits.Length != expected)
 			{
 				return Unresolved(anchor, "snippet " + hits.Length + (hits.Length == 1 ? " time" : " times")
-					+ " in " + anchor.Member + ", occurrence " + anchor.Occurrence);
+					+ " in " + anchor.Member + ", expected " + expected);
 			}
 
 			int line = hits[Math.Max(anchor.Occurrence, 1) - 1] + 1;

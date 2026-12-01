@@ -212,12 +212,23 @@ namespace Chummer.Tests.Consumption.Fields
 			return read || extraReaders.ContainsKey(file + " " + mention.Display);
 		}
 
-		// - the line the consumer anchor resolves to must hold the group's literal
-		public static bool ConsumerLineSelectsGroup(RequirementReader reader, string site,
-			IEnumerable<NameLookups.Literal> literals)
+		// - null when the anchor resolves to a line whose literal selects the group, otherwise why not
+		// - public so the detection tests can drive it with hand-built source
+		public static string ConsumerFailure(RequirementReader reader, SourceLines source)
 		{
-			return literals.Any(literal => literal.Site == site
-				&& (literal.Text == reader.Group || literal.Text.StartsWith(reader.Group + "/", StringComparison.Ordinal)));
+			SourceAnchors.Resolution resolution = SourceAnchors.Resolve(reader.Consumer, source);
+			if (resolution.Failure != null)
+				return reader.Key + ": " + SourceAnchors.FailureOf(reader.Consumer, resolution);
+
+			bool selects = NameLookups.LiteralsIn(reader.Consumer.File, source)
+				.Any(literal => literal.Site == resolution.Site
+					&& (literal.Text == reader.Group || literal.Text.StartsWith(reader.Group + "/", StringComparison.Ordinal)));
+			return selects ? null : reader.Key + ": " + resolution.Site + " selects no " + reader.Group;
+		}
+
+		public static string ConsumerFailure(RequirementReader reader)
+		{
+			return ConsumerFailure(reader, SourceCorpus.File(reader.Consumer.File).Source);
 		}
 
 		private static readonly Regex NameComparison = new Regex(@"\.Name\s*==\s*""([^""]+)""");

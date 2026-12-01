@@ -65,10 +65,10 @@ namespace Chummer.Tests.Consumption.Expressions
 			Assert.Equal(
 				new[]
 				{
-					new SourceAnchor("clsCharacter.cs", "Character.PrintToStream", read, 1),
-					new SourceAnchor("clsCharacter.cs", "Character.PrintToStream", read, 2),
-					new SourceAnchor("frmCareer.cs", "frmCareer.frmCareer_Load", read, 1),
-					new SourceAnchor("frmCareer.cs", "frmCareer.frmCareer_Load", read, 2),
+					new SourceAnchor("clsCharacter.cs", "Character.PrintToStream", read, 1, 2),
+					new SourceAnchor("clsCharacter.cs", "Character.PrintToStream", read, 2, 2),
+					new SourceAnchor("frmCareer.cs", "frmCareer.frmCareer_Load", read, 1, 2),
+					new SourceAnchor("frmCareer.cs", "frmCareer.frmCareer_Load", read, 2, 2),
 					new SourceAnchor("frmCareer.cs", "frmCareer.cboTradition_SelectedIndexChanged", read),
 					new SourceAnchor("frmCareer.cs", "frmCareer.cboStream_SelectedIndexChanged", read),
 					new SourceAnchor("frmCreate.cs", "frmCreate.cboTradition_SelectedIndexChanged", read),

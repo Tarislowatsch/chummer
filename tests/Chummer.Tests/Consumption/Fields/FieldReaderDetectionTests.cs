@@ -185,20 +185,41 @@ namespace Chummer.Tests.Consumption.Fields
 					.Select(literal => literal.Site));
 		}
 
-		[Theory]
-		[InlineData("frmSelectQuality.cs:529", true)]
-		[InlineData("frmSelectQuality.cs:530", false)]
-		public void AConsumerLineMustHoldTheGroupLiteral(string site, bool expected)
+		private static readonly string[] ConsumerSource =
 		{
-			NameLookups.Literal[] literals =
-			{
-				new NameLookups.Literal("frmSelectQuality.cs:529", "required/oneof"),
-				new NameLookups.Literal("frmSelectQuality.cs:530", "required/oneofx"),
-			};
-			FieldReaders.RequirementReader reader = new FieldReaders.RequirementReader("qualities.xml",
-				"qualities/quality", "required/oneof", AnchorIn("frmSelectQuality.cs"), FieldReaders.ReadStyle.NameDispatch);
+			"public class frmSelectQuality",
+			"{",
+			"	private bool RequirementMet(XmlNode objXmlQuality)",
+			"	{",
+			"		XmlNodeList objNear = objXmlQuality.SelectNodes(\"required/oneofx\");",
+			"		XmlNodeList objRequired = objXmlQuality.SelectNodes(\"required/oneof\");",
+			"	}",
+			"",
+			"	private void Other(XmlNode objXmlQuality)",
+			"	{",
+			"		XmlNodeList objAll = objXmlQuality.SelectNodes(\"required/allof\");",
+			"	}",
+			"}",
+		};
 
-			Assert.Equal(expected, FieldReaders.ConsumerLineSelectsGroup(reader, site, literals));
+		// - both halves: the anchor must resolve, then its line must select the group
+		[Theory]
+		[InlineData("SelectNodes(\"required/oneof\")", null)]
+		[InlineData("SelectNodes(\"required/oneofx\")", "frmSelectQuality.cs:5 selects no required/oneof")]
+		[InlineData("SelectNodes(\"required/allof\")", "snippet not in frmSelectQuality.RequirementMet")]
+		public void AConsumerMustResolveToALineThatSelectsTheGroup(string snippet, string failure)
+		{
+			FieldReaders.RequirementReader reader = new FieldReaders.RequirementReader("qualities.xml",
+				"qualities/quality", "required/oneof",
+				new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet", snippet),
+				FieldReaders.ReadStyle.NameDispatch);
+
+			string actual = FieldReaders.ConsumerFailure(reader, SourceLines.Of(ConsumerSource));
+
+			if (failure == null)
+				Assert.Null(actual);
+			else
+				Assert.EndsWith(failure, actual);
 		}
 
 		[Fact]

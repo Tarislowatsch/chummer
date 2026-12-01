@@ -126,12 +126,7 @@ namespace Chummer.Tests.Consumption.Fields
 		public void EveryConsumerStillSelectsItsGroup()
 		{
 			string[] moved = FieldReaders.Readers
-				.Select(reader => (reader, Resolution: SourceAnchors.Resolve(reader.Consumer)))
-				.Select(pair => pair.Resolution.Failure != null
-					? pair.reader.Key + ": " + SourceAnchors.FailureOf(pair.reader.Consumer)
-					: FieldReaders.ConsumerLineSelectsGroup(pair.reader, pair.Resolution.Site, NameLookups.AllLiterals)
-						? null
-						: pair.reader.Key + ": " + pair.Resolution.Site + " selects no " + pair.reader.Group)
+				.Select(reader => FieldReaders.ConsumerFailure(reader))
 				.Where(failure => failure != null)
 				.ToArray();
 
