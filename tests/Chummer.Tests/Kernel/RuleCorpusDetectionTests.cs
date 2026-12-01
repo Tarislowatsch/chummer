@@ -1,0 +1,91 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using Xunit;
+
+namespace Chummer.Tests.Kernel
+{
+	// - the real contracts only show today's files extract cleanly, never what a failure does
+	public class RuleCorpusDetectionTests
+	{
+		[Fact]
+		public void AContractsSliceIsServedByItsType()
+		{
+			RuleCorpus.RuleFile file = RuleCorpus.Extract(Parsed(), new IFileContract[] { new RootName() });
+
+			Assert.Equal("chummer", file.Slice<RootNameSlice>().Name);
+		}
+
+		[Fact]
+		public void AThrowingContractFailsOnlyItsOwnSlice()
+		{
+			RuleCorpus.RuleFile file = RuleCorpus.Extract(Parsed(),
+				new IFileContract[] { new Throwing(), new RootName() });
+
+			KeyNotFoundException error = Assert.Throws<KeyNotFoundException>(() => file.Slice<ThrowingSlice>());
+			Assert.Equal("No entity type named 'Lifestile'.", error.Message);
+			Assert.Same(error, file.FailureOf(typeof(ThrowingSlice)));
+			Assert.Equal("chummer", file.Slice<RootNameSlice>().Name);
+		}
+
+		[Fact]
+		public void TwoContractsSharingASliceTypeAreRejected()
+		{
+			InvalidOperationException error = Assert.Throws<InvalidOperationException>(
+				() => RuleCorpus.EnsureOneContractPerSlice(new IFileContract[] { new RootName(), new RootNameAgain() }));
+
+			Assert.Contains("RootNameSlice", error.Message);
+		}
+
+		// - the probes above would otherwise run against every real data file
+		[Fact]
+		public void APrivateContractIsNotDiscovered()
+		{
+			Assert.Empty(RuleCorpus.ContractsAmong(new[] { typeof(RootName), typeof(Throwing) }));
+		}
+
+		private static ParsedFile Parsed()
+		{
+			string path = Path.Combine(DataPaths.ChummerDataDir, "probe.xml");
+			return new ParsedFile(new DataPaths.DataFile(path, "probe.xml"), Xml.Parse("<chummer />"));
+		}
+
+		private sealed class RootNameSlice
+		{
+			public RootNameSlice(string name)
+			{
+				Name = name;
+			}
+
+			public string Name { get; }
+		}
+
+		private sealed class ThrowingSlice
+		{
+		}
+
+		private sealed class RootName : FileContract<RootNameSlice>
+		{
+			public override RootNameSlice Extract(ParsedFile file)
+			{
+				return new RootNameSlice(file.Document.DocumentElement.Name);
+			}
+		}
+
+		private sealed class RootNameAgain : FileContract<RootNameSlice>
+		{
+			public override RootNameSlice Extract(ParsedFile file)
+			{
+				return new RootNameSlice(file.Document.DocumentElement.Name);
+			}
+		}
+
+		private sealed class Throwing : FileContract<ThrowingSlice>
+		{
+			public override ThrowingSlice Extract(ParsedFile file)
+			{
+				throw new KeyNotFoundException("No entity type named 'Lifestile'.");
+			}
+		}
+	}
+}

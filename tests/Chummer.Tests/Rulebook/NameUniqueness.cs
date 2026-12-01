@@ -55,7 +55,7 @@ namespace Chummer.Tests.Rulebook
 
 		private static readonly Lazy<IReadOnlyList<RuleCollection>> CachedRuleCollections =
 			new Lazy<IReadOnlyList<RuleCollection>>(
-				() => RuleCorpus.Files.SelectMany(file => file.Collections).ToArray());
+				() => RuleCorpus.Files.SelectMany(file => file.Slice<IReadOnlyList<RuleCollection>>()).ToArray());
 
 		// - a collection qualifies when its items carry a direct <name> child, read off the data
 		// - that rule alone excludes <version>, the declaration blocks and skills.xml's wrappers
@@ -101,7 +101,7 @@ namespace Chummer.Tests.Rulebook
 			return index;
 		}
 
-		// - inside the single parse, over RuleCorpus.CatalogueCollectionsIn
+		// - inside the single parse, over CategoryDeclarations.CatalogueCollectionsIn
 		internal static IReadOnlyList<RuleCollection> CollectionsIn(string xmlPath, string fileName,
 			IEnumerable<XmlNode> catalogueCollections)
 		{
@@ -119,6 +119,15 @@ namespace Chummer.Tests.Rulebook
 			}
 
 			return collections;
+		}
+
+		public sealed class Contract : FileContract<IReadOnlyList<RuleCollection>>
+		{
+			public override IReadOnlyList<RuleCollection> Extract(ParsedFile file)
+			{
+				return CollectionsIn(file.FilePath, file.FileName,
+					CategoryDeclarations.CatalogueCollectionsIn(file.Document.DocumentElement).ToArray());
+			}
 		}
 
 		// - public so the uniqueness tests can drive it with hand-built XML

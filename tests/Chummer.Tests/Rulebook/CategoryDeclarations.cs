@@ -163,13 +163,14 @@ namespace Chummer.Tests.Rulebook
 
 			foreach (RuleCorpus.RuleFile file in RuleCorpus.Files)
 			{
-				foreach (IGrouping<string, CategoryUsage> collection in file.CategoryUsages
+				FileCategories categories = file.Slice<FileCategories>();
+				foreach (IGrouping<string, CategoryUsage> collection in categories.Usages
 					.GroupBy(usage => usage.CollectionName, StringComparer.Ordinal))
 				{
 					string block;
 					IReadOnlyCollection<string> declared;
 					if (!TryResolveDeclarationBlock(file.FileName, collection.Key,
-							file.CategoryDeclarations, out block, out declared))
+							categories.Declarations, out block, out declared))
 					{
 						continue;
 					}
@@ -228,7 +229,7 @@ namespace Chummer.Tests.Rulebook
 		public static IEnumerable<string> CollectionsUsingCategories()
 		{
 			return RuleCorpus.Files
-				.SelectMany(file => file.CategoryUsages
+				.SelectMany(file => file.Slice<FileCategories>().Usages
 					.Select(usage => RuleCorpus.TableKey(file.FileName, usage.CollectionName)))
 				.Distinct(StringComparer.Ordinal);
 		}
@@ -268,7 +269,7 @@ namespace Chummer.Tests.Rulebook
 
 		public static IReadOnlyDictionary<string, IReadOnlyCollection<string>> For(string xmlPath)
 		{
-			return RuleCorpus.FileAt(xmlPath).CategoryDeclarations;
+			return RuleCorpus.FileAt(xmlPath).Slice<FileCategories>().Declarations;
 		}
 
 		// - public like BookReferences.In, carrying the opposite axis decision of the pair
@@ -281,6 +282,40 @@ namespace Chummer.Tests.Rulebook
 				.Where(item => item.NodeType == XmlNodeType.Element && item["category"] != null)
 				.Select(item => new CategoryUsage(collection.Name, item["category"].InnerText,
 					item["name"]?.InnerText ?? "(unnamed)"));
+		}
+
+		// - every top-level element that is not a declaration block
+		public static IEnumerable<XmlNode> CatalogueCollectionsIn(XmlElement root)
+		{
+			return root.ChildNodes.Cast<XmlNode>()
+				.Where(node => node.NodeType == XmlNodeType.Element && !IsDeclarationBlock(node.Name));
+		}
+
+		// One file's declaration blocks and the categories its catalogue entries use.
+		public sealed class FileCategories
+		{
+			public FileCategories(IReadOnlyDictionary<string, IReadOnlyCollection<string>> declarations,
+				IReadOnlyList<CategoryUsage> usages)
+			{
+				Declarations = declarations;
+				Usages = usages;
+			}
+
+			// - declaration block name -> its values, see IsDeclarationBlock
+			// - a file with none is simply absent from the category check
+			public IReadOnlyDictionary<string, IReadOnlyCollection<string>> Declarations { get; }
+
+			public IReadOnlyList<CategoryUsage> Usages { get; }
+		}
+
+		public sealed class Contract : FileContract<FileCategories>
+		{
+			public override FileCategories Extract(ParsedFile file)
+			{
+				XmlElement root = file.Document.DocumentElement;
+				return new FileCategories(DeclarationBlocksIn(root, file.FileName),
+					CatalogueCollectionsIn(root).SelectMany(UsagesIn).ToArray());
+			}
 		}
 	}
 }

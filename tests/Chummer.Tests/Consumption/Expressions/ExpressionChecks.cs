@@ -216,7 +216,7 @@ namespace Chummer.Tests.Consumption.Expressions
 
 		private static readonly Lazy<IReadOnlyDictionary<string, ExpressionCheck>> CachedChecksById =
 			new Lazy<IReadOnlyDictionary<string, ExpressionCheck>>(
-				() => RuleCorpus.Files.SelectMany(file => file.ExpressionChecks)
+				() => RuleCorpus.Files.SelectMany(file => file.Slice<IReadOnlyList<ExpressionCheck>>())
 					.ToDictionary(check => check.Rule.Id, StringComparer.Ordinal));
 
 		// - failsOn names the code that throws, e.g. "CalculatedESS throws on"
@@ -258,6 +258,14 @@ namespace Chummer.Tests.Consumption.Expressions
 			return ChecksIn(PackFiles.For(packPath).BaseFileName, packPath, Xml.Load(packPath),
 					AllRules)
 				.Where(check => check.ItemCount > 0);
+		}
+
+		public sealed class Contract : FileContract<IReadOnlyList<ExpressionCheck>>
+		{
+			public override IReadOnlyList<ExpressionCheck> Extract(ParsedFile file)
+			{
+				return ChecksIn(file.FileName, file.FilePath, file.Document, AllRules);
+			}
 		}
 
 		// - inside the single parse, scoped by the entity types' XPaths

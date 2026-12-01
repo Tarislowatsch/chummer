@@ -71,13 +71,12 @@ namespace Chummer.Tests.Kernel
 					.ToArray());
 		}
 
-		// - kernel imports left: RuleCorpus until registration, DataPathsTests until the pins move
+		// - kernel imports left: DataPathsTests until the pins move
 		// - pinned per file so the list can only shrink
 		private static readonly IReadOnlyDictionary<string, string> PinnedKernelImports =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
 				{ "DataPathsTests.cs", "Consumption.Bonus, Consumption.Expressions, Consumption.Fields, Localization, Rulebook" },
-				{ "RuleCorpus.cs", "Consumption.Bonus, Consumption.Expressions, Consumption.Fields, Rulebook" },
 			};
 
 		[Fact]

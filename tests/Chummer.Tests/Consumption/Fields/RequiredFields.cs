@@ -311,7 +311,7 @@ namespace Chummer.Tests.Consumption.Fields
 			EnsureEntityNamesAreUnique(DeclaredRules.Value);
 
 			RequiredFieldContract[] contracts = RuleCorpus.Files
-				.SelectMany(file => file.RequiredFieldContracts)
+				.SelectMany(file => file.Slice<IReadOnlyList<RequiredFieldContract>>())
 				.ToArray();
 
 			EnsureEveryRuleWasEvaluated(DeclaredRules.Value, contracts);
@@ -346,6 +346,14 @@ namespace Chummer.Tests.Consumption.Fields
 				throw new InvalidOperationException(
 					"These required-field rules name a file that was not scanned, so their entity "
 					+ "types are going unchecked:\n  " + string.Join("\n  ", orphaned));
+			}
+		}
+
+		public sealed class Contract : FileContract<IReadOnlyList<RequiredFieldContract>>
+		{
+			public override IReadOnlyList<RequiredFieldContract> Extract(ParsedFile file)
+			{
+				return ContractsIn(file.FileName, file.FilePath, file.Document);
 			}
 		}
 

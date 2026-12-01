@@ -2,128 +2,129 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Xml;
-using Chummer.Tests.Consumption.Bonus;
-using Chummer.Tests.Consumption.Expressions;
-using Chummer.Tests.Consumption.Fields;
-using Chummer.Tests.Rulebook;
 
 namespace Chummer.Tests.Kernel
 {
 	public static class RuleCorpus
 	{
-		// - everything the data tests need from one file
+		// - everything the registered contracts extracted from one file
 		public sealed class RuleFile
 		{
-			public RuleFile(string filePath, IReadOnlyList<NameUniqueness.RuleCollection> collections,
-				IReadOnlyList<BookReferences.BookReference> bookReferences,
-				IReadOnlyDictionary<string, IReadOnlyCollection<string>> categoryDeclarations,
-				IReadOnlyList<CategoryDeclarations.CategoryUsage> categoryUsages,
-				IReadOnlyList<RequiredFields.RequiredFieldContract> requiredFieldContracts,
-				IReadOnlyList<BonusVocabulary.BonusTag> bonusTags,
-				IReadOnlyList<NumericFields.NumericFieldCheck> numericFieldChecks,
-				IReadOnlyList<ExpressionChecks.ExpressionCheck> expressionChecks,
-				IReadOnlyList<CrossFileReferences.Reference> crossFileReferences,
-				IReadOnlyList<CrossFileReferences.TargetKeys> crossFileTargetKeys)
+			private readonly IReadOnlyDictionary<Type, object> _slices;
+			private readonly IReadOnlyDictionary<Type, ExceptionDispatchInfo> _failures;
+
+			public RuleFile(DataPaths.DataFile file, IReadOnlyDictionary<Type, object> slices,
+				IReadOnlyDictionary<Type, ExceptionDispatchInfo> failures)
 			{
-				FilePath = filePath;
-				Collections = collections;
-				BookReferences = bookReferences;
-				CategoryDeclarations = categoryDeclarations;
-				CategoryUsages = categoryUsages;
-				RequiredFieldContracts = requiredFieldContracts;
-				BonusTags = bonusTags;
-				NumericFieldChecks = numericFieldChecks;
-				ExpressionChecks = expressionChecks;
-				CrossFileReferences = crossFileReferences;
-				CrossFileTargetKeys = crossFileTargetKeys;
+				File = file;
+				_slices = slices;
+				_failures = failures;
 			}
 
-			public string FilePath { get; }
+			public DataPaths.DataFile File { get; }
 
-			public string FileName => Path.GetFileName(FilePath);
+			public string FilePath => File.FilePath;
 
-			public IReadOnlyList<NameUniqueness.RuleCollection> Collections { get; }
+			public string FileName => Path.GetFileName(File.FilePath);
 
-			public IReadOnlyList<BookReferences.BookReference> BookReferences { get; }
+			// - rethrows what Extract captured, with the original stack
+			public TSlice Slice<TSlice>()
+			{
+				ExceptionDispatchInfo failure;
+				if (_failures.TryGetValue(typeof(TSlice), out failure))
+					failure.Throw();
 
-			// - declaration block name -> its values, see CategoryDeclarations.IsDeclarationBlock
-			// - a file with none is simply absent from the category check
-			public IReadOnlyDictionary<string, IReadOnlyCollection<string>> CategoryDeclarations { get; }
+				object slice;
+				if (_slices.TryGetValue(typeof(TSlice), out slice))
+					return (TSlice)slice;
 
-			public IReadOnlyList<CategoryDeclarations.CategoryUsage> CategoryUsages { get; }
+				throw new InvalidOperationException("No registered contract extracts " + typeof(TSlice).Name
+					+ " from " + File.Label + ".");
+			}
 
-			// - one per required-field rule declared against this file, already evaluated
-			public IReadOnlyList<RequiredFields.RequiredFieldContract> RequiredFieldContracts { get; }
-
-			public IReadOnlyList<BonusVocabulary.BonusTag> BonusTags { get; }
-
-			public IReadOnlyList<NumericFields.NumericFieldCheck> NumericFieldChecks { get; }
-
-			public IReadOnlyList<ExpressionChecks.ExpressionCheck> ExpressionChecks { get; }
-
-			// - two halves: a rule's references and its definitions usually live in different files
-			public IReadOnlyList<CrossFileReferences.Reference> CrossFileReferences { get; }
-
-			public IReadOnlyList<CrossFileReferences.TargetKeys> CrossFileTargetKeys { get; }
+			// - null when the slice was extracted or never attempted
+			public Exception FailureOf(Type sliceType)
+			{
+				ExceptionDispatchInfo failure;
+				return _failures.TryGetValue(sliceType, out failure) ? failure.SourceException : null;
+			}
 		}
 
-		public static IReadOnlyList<RuleFile> Files => CachedRuleFiles.Value;
+		public static IReadOnlyList<RuleFile> Files => CachedFiles.Value.All;
 
 		public static RuleFile FileAt(string xmlPath)
 		{
-			return CachedRuleFilesByPath.Value[xmlPath];
+			return CachedFiles.Value.ByPath[xmlPath];
 		}
 
-		// - parsed once: the suite was reparsing the same documents roughly five times over
-		// - cached as immutable strings: XmlDocument is not safe under xUnit's parallel classes
-		// - every derived check reads these records instead of reopening the corpus
-		private static readonly Lazy<IReadOnlyList<RuleFile>> CachedRuleFiles =
-			new Lazy<IReadOnlyList<RuleFile>>(LoadTopLevelRuleFiles);
+		public static IReadOnlyList<IFileContract> Contracts => CachedContracts.Value;
 
-		private static readonly Lazy<IReadOnlyDictionary<string, RuleFile>> CachedRuleFilesByPath =
-			new Lazy<IReadOnlyDictionary<string, RuleFile>>(
-				() => CachedRuleFiles.Value.ToDictionary(file => file.FilePath, StringComparer.Ordinal));
+		private static readonly Lazy<IReadOnlyList<IFileContract>> CachedContracts =
+			new Lazy<IReadOnlyList<IFileContract>>(() => ContractsAmong(typeof(RuleCorpus).Assembly.GetTypes()));
 
-		private static IReadOnlyList<RuleFile> LoadTopLevelRuleFiles()
+		// - public and non-abstract: a detection test's private probe stays out
+		public static IReadOnlyList<IFileContract> ContractsAmong(IEnumerable<Type> types)
 		{
-			List<RuleFile> files = new List<RuleFile>();
+			IFileContract[] contracts = types
+				.Where(type => type.IsClass && !type.IsAbstract && type.IsVisible
+					&& typeof(IFileContract).IsAssignableFrom(type))
+				.OrderBy(type => type.FullName, StringComparer.Ordinal)
+				.Select(type => (IFileContract)Activator.CreateInstance(type))
+				.ToArray();
 
-			foreach (string xmlPath in DataPaths.TopLevelRuleXmlFiles())
+			EnsureOneContractPerSlice(contracts);
+			return contracts;
+		}
+
+		// - Slice<T> could not tell two contracts with one slice type apart
+		public static void EnsureOneContractPerSlice(IEnumerable<IFileContract> contracts)
+		{
+			string[] shared = contracts
+				.GroupBy(contract => contract.SliceType)
+				.Where(group => group.Count() > 1)
+				.Select(group => group.Key.Name + ": " + string.Join(", ", group.Select(contract => contract.GetType().FullName)))
+				.ToArray();
+
+			if (shared.Length > 0)
+				throw new InvalidOperationException("These contracts share a slice type:\n  " + string.Join("\n  ", shared));
+		}
+
+		// - parsed once, for every contract: the suite was reparsing the same documents several times over
+		// - cached as immutable records: XmlDocument is not safe under xUnit's parallel classes
+		private static readonly Lazy<(IReadOnlyList<RuleFile> All, IReadOnlyDictionary<string, RuleFile> ByPath)>
+			CachedFiles =
+			new Lazy<(IReadOnlyList<RuleFile>, IReadOnlyDictionary<string, RuleFile>)>(() =>
 			{
-				XmlDocument document = Xml.Load(xmlPath);
+				RuleFile[] all = DataPaths.TopLevelRuleXmlFiles()
+					.Select(path => new DataPaths.DataFile(path, Path.GetFileName(path)))
+					.Select(file => Extract(new ParsedFile(file, Xml.Load(file.FilePath)), Contracts))
+					.ToArray();
 
-				XmlElement root = document.DocumentElement;
-				if (root == null)
-					continue;
+				return (all, all.ToDictionary(file => file.FilePath, StringComparer.Ordinal));
+			});
 
-				string fileName = Path.GetFileName(xmlPath);
-				IReadOnlyDictionary<string, IReadOnlyCollection<string>> declarations =
-					CategoryDeclarations.DeclarationBlocksIn(root, fileName);
-				XmlNode[] collections = CatalogueCollectionsIn(root).ToArray();
+		// - public so the detection tests can drive it with hand-built XML and probe contracts
+		// - a throwing contract is kept apart: the others still extract their slices
+		public static RuleFile Extract(ParsedFile file, IEnumerable<IFileContract> contracts)
+		{
+			Dictionary<Type, object> slices = new Dictionary<Type, object>();
+			Dictionary<Type, ExceptionDispatchInfo> failures = new Dictionary<Type, ExceptionDispatchInfo>();
 
-				files.Add(new RuleFile(xmlPath,
-					NameUniqueness.CollectionsIn(xmlPath, fileName, collections),
-					BookReferences.In(document),
-					declarations,
-					collections.SelectMany(CategoryDeclarations.UsagesIn).ToArray(),
-					RequiredFields.ContractsIn(fileName, xmlPath, document),
-					BonusVocabulary.BonusTagsIn(fileName, document),
-					NumericFields.ChecksIn(fileName, xmlPath, document),
-					ExpressionChecks.ChecksIn(fileName, xmlPath, document, ExpressionChecks.AllRules),
-					CrossFileReferences.ReferencesIn(fileName, document, CrossFileReferences.Rules),
-					CrossFileReferences.TargetKeysIn(fileName, document, CrossFileReferences.Rules)));
+			foreach (IFileContract contract in contracts)
+			{
+				try
+				{
+					slices.Add(contract.SliceType, contract.Extract(file));
+				}
+				catch (Exception error)
+				{
+					failures.Add(contract.SliceType, ExceptionDispatchInfo.Capture(error));
+				}
 			}
 
-			return files;
-		}
-
-		// - every top-level element that is not a declaration block
-		public static IEnumerable<XmlNode> CatalogueCollectionsIn(XmlElement root)
-		{
-			return root.ChildNodes.Cast<XmlNode>()
-				.Where(node => node.NodeType == XmlNodeType.Element
-					&& !CategoryDeclarations.IsDeclarationBlock(node.Name));
+			return new RuleFile(file.File, slices, failures);
 		}
 
 		// - file name, not path: the hand-written tables have to stay readable

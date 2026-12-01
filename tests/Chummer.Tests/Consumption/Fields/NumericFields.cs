@@ -249,8 +249,16 @@ namespace Chummer.Tests.Consumption.Fields
 		private static readonly Lazy<IReadOnlyDictionary<string, NumericFieldCheck>>
 			CachedChecksByEntity =
 				new Lazy<IReadOnlyDictionary<string, NumericFieldCheck>>(
-					() => RuleCorpus.Files.SelectMany(file => file.NumericFieldChecks)
+					() => RuleCorpus.Files.SelectMany(file => file.Slice<IReadOnlyList<NumericFieldCheck>>())
 						.ToDictionary(check => check.Entity, StringComparer.Ordinal));
+
+		public sealed class Contract : FileContract<IReadOnlyList<NumericFieldCheck>>
+		{
+			public override IReadOnlyList<NumericFieldCheck> Extract(ParsedFile file)
+			{
+				return ChecksIn(file.FileName, file.FilePath, file.Document);
+			}
+		}
 
 		// - inside the single parse, scoped by the entity types' XPaths
 		public static IReadOnlyList<NumericFieldCheck> ChecksIn(string fileName, string xmlPath,

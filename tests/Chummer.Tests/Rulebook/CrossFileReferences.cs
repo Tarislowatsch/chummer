@@ -143,6 +143,29 @@ namespace Chummer.Tests.Rulebook
 			public IReadOnlyList<Reference> Unresolved { get; }
 		}
 
+		// - two halves: a rule's references and its definitions usually live in different files
+		public sealed class FileReferences
+		{
+			public FileReferences(IReadOnlyList<Reference> references, IReadOnlyList<TargetKeys> targetKeys)
+			{
+				References = references;
+				TargetKeys = targetKeys;
+			}
+
+			public IReadOnlyList<Reference> References { get; }
+
+			public IReadOnlyList<TargetKeys> TargetKeys { get; }
+		}
+
+		public sealed class Contract : FileContract<FileReferences>
+		{
+			public override FileReferences Extract(ParsedFile file)
+			{
+				return new FileReferences(ReferencesIn(file.FileName, file.Document, Rules),
+					TargetKeysIn(file.FileName, file.Document, Rules));
+			}
+		}
+
 		public static IReadOnlyList<Reference> ReferencesIn(string fileName, XmlDocument document,
 			IEnumerable<ReferenceRule> rules)
 		{
@@ -215,10 +238,10 @@ namespace Chummer.Tests.Rulebook
 		private static IReadOnlyDictionary<string, ReferenceCheck> BuildChecks()
 		{
 			ILookup<string, Reference> references = RuleCorpus.Files
-				.SelectMany(file => file.CrossFileReferences)
+				.SelectMany(file => file.Slice<FileReferences>().References)
 				.ToLookup(reference => reference.RuleId, StringComparer.Ordinal);
 			ILookup<string, TargetKeys> targetKeys = RuleCorpus.Files
-				.SelectMany(file => file.CrossFileTargetKeys)
+				.SelectMany(file => file.Slice<FileReferences>().TargetKeys)
 				.ToLookup(keys => keys.RuleId, StringComparer.Ordinal);
 
 			Dictionary<string, ReferenceCheck> checks = new Dictionary<string, ReferenceCheck>(StringComparer.Ordinal);
@@ -263,7 +286,7 @@ namespace Chummer.Tests.Rulebook
 			ILookup<string, Reference> references = ReferencesIn(file.BaseFileName, Xml.Load(packPath), Rules)
 				.ToLookup(reference => reference.RuleId, StringComparer.Ordinal);
 			ILookup<string, TargetKeys> targetKeys = RuleCorpus.Files
-				.SelectMany(top => top.CrossFileTargetKeys)
+				.SelectMany(top => top.Slice<FileReferences>().TargetKeys)
 				.Concat(PackFiles.Paired()
 					.Where(other => string.Equals(other.PackName, file.PackName, StringComparison.Ordinal)
 						&& !other.IsOverride)
