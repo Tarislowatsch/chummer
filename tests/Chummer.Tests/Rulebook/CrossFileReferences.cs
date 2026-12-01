@@ -223,19 +223,16 @@ namespace Chummer.Tests.Rulebook
 
 		public static ReferenceCheck CheckFor(string id)
 		{
-			return CachedChecksById.Value[id];
+			return TopLevel.For(id);
 		}
 
-		public static IReadOnlyList<ReferenceCheck> Checks => CachedChecks.Value;
+		public static IReadOnlyList<ReferenceCheck> Checks => TopLevel.All;
 
-		private static readonly Lazy<IReadOnlyList<ReferenceCheck>> CachedChecks =
-			new Lazy<IReadOnlyList<ReferenceCheck>>(() => CachedChecksById.Value.Values.ToArray());
-
-		private static readonly Lazy<IReadOnlyDictionary<string, ReferenceCheck>> CachedChecksById =
-			new Lazy<IReadOnlyDictionary<string, ReferenceCheck>>(BuildChecks);
+		private static readonly CheckIndex<ReferenceCheck> TopLevel =
+			new CheckIndex<ReferenceCheck>(BuildChecks, check => check.Rule.Id);
 
 		// - joined after the single parse: both halves of a rule are known only once every file is read
-		private static IReadOnlyDictionary<string, ReferenceCheck> BuildChecks()
+		private static IEnumerable<ReferenceCheck> BuildChecks()
 		{
 			ILookup<string, Reference> references = RuleCorpus.Files
 				.SelectMany(file => file.Slice<FileReferences>().References)
@@ -244,13 +241,9 @@ namespace Chummer.Tests.Rulebook
 				.SelectMany(file => file.Slice<FileReferences>().TargetKeys)
 				.ToLookup(keys => keys.RuleId, StringComparer.Ordinal);
 
-			Dictionary<string, ReferenceCheck> checks = new Dictionary<string, ReferenceCheck>(StringComparer.Ordinal);
-
-			// - Add, not the indexer: a repeated id would replace the first rule's check
-			foreach (ReferenceRule rule in Rules)
-				checks.Add(rule.Id, CheckOf(rule, references[rule.Id].ToArray(), targetKeys[rule.Id].ToArray()));
-
-			return checks;
+			return Rules
+				.Select(rule => CheckOf(rule, references[rule.Id].ToArray(), targetKeys[rule.Id].ToArray()))
+				.ToArray();
 		}
 
 		private static ReferenceCheck CheckOf(ReferenceRule rule, IReadOnlyList<Reference> references,
@@ -267,23 +260,23 @@ namespace Chummer.Tests.Rulebook
 
 		public static IEnumerable<object[]> PackRuleIds()
 		{
-			return PackFiles.Paired()
-				.SelectMany(file => PackChecksIn(file.FilePath)
-					.Select(check => new object[] { file.FilePath, check.Rule.Id }));
+			return Packs.Cases();
 		}
 
 		public static ReferenceCheck PackCheckFor(string packPath, string id)
 		{
-			return PackChecksIn(packPath).Single(check => string.Equals(check.Rule.Id, id, StringComparison.Ordinal));
+			return Packs.For(packPath, id);
 		}
+
+		private static readonly PackChecks<ReferenceCheck> Packs =
+			new PackChecks<ReferenceCheck>(PackChecksIn, check => check.Rule.Id);
 
 		// - targets: the top-level data plus the custom files of the same pack
 		// - other packs stay invisible: a user copies in only the packs they want
 		// - override files add no name: they rewrite a base entry's content
-		private static IEnumerable<ReferenceCheck> PackChecksIn(string packPath)
+		private static IEnumerable<ReferenceCheck> PackChecksIn(PackFiles.PackFile file, XmlDocument document)
 		{
-			PackFiles.PackFile file = PackFiles.For(packPath);
-			ILookup<string, Reference> references = ReferencesIn(file.BaseFileName, Xml.Load(packPath), Rules)
+			ILookup<string, Reference> references = ReferencesIn(file.BaseFileName, document, Rules)
 				.ToLookup(reference => reference.RuleId, StringComparer.Ordinal);
 			ILookup<string, TargetKeys> targetKeys = RuleCorpus.Files
 				.SelectMany(top => top.Slice<FileReferences>().TargetKeys)

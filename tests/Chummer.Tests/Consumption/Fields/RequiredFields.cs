@@ -204,35 +204,28 @@ namespace Chummer.Tests.Consumption.Fields
 
 		public static IEnumerable<object[]> Entities()
 		{
-			return CachedContracts.Value
-				.Select(contract => new object[] { contract.Rule.Entity });
+			return TopLevel.All.Select(contract => new object[] { contract.Rule.Entity });
 		}
 
 		public static RequiredFieldContract ContractFor(string entity)
 		{
-			return CachedContractsByEntity.Value[entity];
+			return TopLevel.For(entity);
 		}
 
 		public static IEnumerable<object[]> PackEntities()
 		{
-			return PackFiles.Paired()
-				.SelectMany(file => PackContractsIn(file.FilePath))
-				.Select(contract => new object[] { contract.FilePath, contract.Rule.Entity });
+			return Packs.Cases();
 		}
 
 		public static RequiredFieldContract PackContractFor(string packPath, string entity)
 		{
-			return PackContractsIn(packPath)
-				.Single(contract => string.Equals(contract.Rule.Entity, entity, StringComparison.Ordinal));
+			return Packs.For(packPath, entity);
 		}
 
-		// - only rules that reach an entry: the rest would be always-green cases
-		private static IEnumerable<RequiredFieldContract> PackContractsIn(string packPath)
-		{
-			return ContractsIn(PackFiles.For(packPath).BaseFileName, packPath,
-					Xml.Load(packPath))
-				.Where(contract => contract.ItemCount > 0);
-		}
+		private static readonly PackChecks<RequiredFieldContract> Packs = new PackChecks<RequiredFieldContract>(
+			(pack, document) => ContractsIn(pack.BaseFileName, pack.FilePath, document)
+				.Where(contract => contract.ItemCount > 0),
+			contract => contract.Rule.Entity);
 
 		// - every declared rule, matched or not, for the guards that watch the table itself
 		public static IReadOnlyList<RequiredFieldRule> Rules => DeclaredRules.Value;
@@ -294,19 +287,12 @@ namespace Chummer.Tests.Consumption.Fields
 				.Select(line => Regex.Replace(line, @"\s+", " "));
 		}
 
-		public static IReadOnlyList<RequiredFieldContract> Contracts =>
-			CachedContracts.Value;
+		public static IReadOnlyList<RequiredFieldContract> Contracts => TopLevel.All;
 
-		private static readonly Lazy<IReadOnlyList<RequiredFieldContract>> CachedContracts =
-			new Lazy<IReadOnlyList<RequiredFieldContract>>(BuildContracts);
+		private static readonly CheckIndex<RequiredFieldContract> TopLevel =
+			new CheckIndex<RequiredFieldContract>(BuildContracts, contract => contract.Rule.Entity);
 
-		private static readonly Lazy<IReadOnlyDictionary<string, RequiredFieldContract>>
-			CachedContractsByEntity =
-				new Lazy<IReadOnlyDictionary<string, RequiredFieldContract>>(
-					() => CachedContracts.Value.ToDictionary(
-						contract => contract.Rule.Entity, StringComparer.Ordinal));
-
-		private static IReadOnlyList<RequiredFieldContract> BuildContracts()
+		private static IEnumerable<RequiredFieldContract> BuildContracts()
 		{
 			EnsureEntityNamesAreUnique(DeclaredRules.Value);
 

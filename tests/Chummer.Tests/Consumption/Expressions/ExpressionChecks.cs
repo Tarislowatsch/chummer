@@ -204,20 +204,14 @@ namespace Chummer.Tests.Consumption.Expressions
 				.Select(rule => new object[] { rule.Id });
 		}
 
-		// - throws for a declared rule no file produced: its entity's file was never scanned
 		public static ExpressionCheck CheckFor(string id)
 		{
-			ExpressionCheck check;
-			if (!CachedChecksById.Value.TryGetValue(id, out check))
-				throw new InvalidOperationException(id + " names an entity whose file was not scanned.");
-
-			return check;
+			return TopLevel.For(id);
 		}
 
-		private static readonly Lazy<IReadOnlyDictionary<string, ExpressionCheck>> CachedChecksById =
-			new Lazy<IReadOnlyDictionary<string, ExpressionCheck>>(
-				() => RuleCorpus.Files.SelectMany(file => file.Slice<IReadOnlyList<ExpressionCheck>>())
-					.ToDictionary(check => check.Rule.Id, StringComparer.Ordinal));
+		private static readonly CheckIndex<ExpressionCheck> TopLevel = new CheckIndex<ExpressionCheck>(
+			() => RuleCorpus.Files.SelectMany(file => file.Slice<IReadOnlyList<ExpressionCheck>>()),
+			check => check.Rule.Id);
 
 		// - failsOn names the code that throws, e.g. "CalculatedESS throws on"
 		// - known: failure keys an allowlist accepts, null for none
@@ -238,27 +232,20 @@ namespace Chummer.Tests.Consumption.Expressions
 
 		public static IEnumerable<object[]> PackRuleIds(string field)
 		{
-			return AllPackChecks
-				.Where(check => string.Equals(check.Rule.Field, field, StringComparison.Ordinal))
-				.Select(check => new object[] { check.FilePath, check.Rule.Id });
+			return Packs.Cases(check => string.Equals(check.Rule.Field, field, StringComparison.Ordinal));
 		}
 
 		public static ExpressionCheck PackCheckFor(string packPath, string id)
 		{
-			return PackChecksIn(packPath)
-				.Single(check => string.Equals(check.Rule.Id, id, StringComparison.Ordinal));
+			return Packs.For(packPath, id);
 		}
 
-		public static IEnumerable<ExpressionCheck> AllPackChecks =>
-			PackFiles.Paired().SelectMany(file => PackChecksIn(file.FilePath));
+		public static IEnumerable<ExpressionCheck> AllPackChecks => Packs.All;
 
-		// - only rules that reach an entry, as for the required-field contracts
-		private static IEnumerable<ExpressionCheck> PackChecksIn(string packPath)
-		{
-			return ChecksIn(PackFiles.For(packPath).BaseFileName, packPath, Xml.Load(packPath),
-					AllRules)
-				.Where(check => check.ItemCount > 0);
-		}
+		private static readonly PackChecks<ExpressionCheck> Packs = new PackChecks<ExpressionCheck>(
+			(pack, document) => ChecksIn(pack.BaseFileName, pack.FilePath, document, AllRules)
+				.Where(check => check.ItemCount > 0),
+			check => check.Rule.Id);
 
 		public sealed class Contract : FileContract<IReadOnlyList<ExpressionCheck>>
 		{
