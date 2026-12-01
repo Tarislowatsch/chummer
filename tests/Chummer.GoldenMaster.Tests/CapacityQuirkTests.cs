@@ -20,7 +20,7 @@ namespace Chummer.GoldenMaster.Tests
 
 		// - case -> result or exception type, read off the running code
 		// - exact: a dropped case must fail
-		// - an own "/[" value throws on its bracket, evaluated or not
+		// - an own bracketed first half throws, evaluated or not
 		private static readonly IReadOnlyDictionary<string, string> PinnedResults =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
