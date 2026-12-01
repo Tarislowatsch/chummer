@@ -1,6 +1,7 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
+using Chummer.Tests.Domain;
 using Chummer.Tests.Kernel;
 using Xunit;
 
@@ -37,7 +38,7 @@ namespace Chummer.Tests.Consumption.Fields
 
 			FailureReport.AssertNone(
 				Path.GetFileName(check.FilePath) + " has " + entity + " values that "
-					+ NumericFields.CreateClassOf(entity) + ".Create cannot convert",
+					+ EntityTypes.Named(entity).ClassName + ".Create cannot convert",
 				unconvertible,
 				group => "<" + group.Key + "> fails on " + group.Count() + " entries, e.g. '"
 					+ group.First().ItemName + "' = \"" + group.First().Value + "\"");

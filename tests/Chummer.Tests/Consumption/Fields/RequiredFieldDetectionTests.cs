@@ -217,6 +217,21 @@ namespace Chummer.Tests.Consumption.Fields
 			});
 		}
 
+		[Fact]
+		public void AReferenceNamedLikeAnEntityTypeIsRejected()
+		{
+			InvalidOperationException error = Assert.Throws<InvalidOperationException>(
+				() => RequiredFields.EnsureNotAnEntityType("Quality"));
+
+			Assert.Contains("'Quality' is an entity type", error.Message);
+		}
+
+		[Fact]
+		public void AReferenceWithItsOwnNameIsAccepted()
+		{
+			RequiredFields.EnsureNotAnEntityType("Gear child <usegear> reference");
+		}
+
 		private static RequiredFields.RequiredFieldRule RuleNamed(string entity, string fileName)
 		{
 			return new RequiredFields.RequiredFieldRule(entity, fileName, "/chummer", new[] { "name" });

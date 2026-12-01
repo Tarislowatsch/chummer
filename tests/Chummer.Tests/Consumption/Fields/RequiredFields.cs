@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
+using Chummer.Tests.Domain;
 using Chummer.Tests.Kernel;
 
 namespace Chummer.Tests.Consumption.Fields
@@ -10,133 +11,137 @@ namespace Chummer.Tests.Consumption.Fields
 	// - a field a Create dereferences unguarded is a crash on the click that adds its entry
 	public static class RequiredFields
 	{
-		// - these categories pick the class a gear entry becomes (frmCreate.cs:9287-9298)
-		// - each class has its own Create, so one contract over all of gear.xml would average three
-		// - the third rule is "not the other two" so a new category cannot fall out of the check
-		private const string CommlinkCategories =
-			"category = 'Commlink' or category = 'Commlink Upgrade'";
-
-		private const string OperatingSystemCategories =
-			"category = 'Commlink Operating System' or category = 'Commlink Operating System Upgrade'";
-
 		// - per entity type, the elements its Create dereferences unguarded, cited to the exact lines
 		// - the empty catch is the only optionality marker the code has
 		// - hand-derived, not parsed from C#: telling real guards from guard-shaped reads takes judgement
-		private static readonly IReadOnlyList<RequiredFieldRule> DeclaredRules = new[]
+		private static readonly Lazy<IReadOnlyList<RequiredFieldRule>> DeclaredRules =
+			new Lazy<IReadOnlyList<RequiredFieldRule>>(() => new[]
 		{
 			// clsUnique.cs:1036-1051
-			Rule("Quality", "qualities.xml", "/chummer/qualities/quality",
+			Rule("Quality",
 				"name", "bp", "category", "source", "page"),
 			// clsUnique.cs:3565-3576
-			Rule("Spell", "spells.xml", "/chummer/spells/spell",
+			Rule("Spell",
 				"name", "descriptor", "category", "type", "range", "damage", "duration", "dv",
 				"source", "page"),
-			// clsUnique.cs:4732-4734, reached with a metamagic.xml node (frmCreate.cs:7379)
-			Rule("Metamagic", "metamagic.xml", "/chummer/metamagics/metamagic",
+			// clsUnique.cs:4732-4734
+			Rule("Metamagic",
 				"name", "source", "page"),
-			// - the same Create, reached with an echoes.xml node when it is not (frmCreate.cs:7385)
-			Rule("Echo", "echoes.xml", "/chummer/echoes/echo",
+			Rule("Echo",
 				"name", "source", "page"),
 			// - clsUnique.cs:5582-5589, with <maxrating> present-but-empty allowed (:5589 tests for "")
-			Rule("TechProgram", "programs.xml", "/chummer/programs/program",
+			Rule("TechProgram",
 				"name", "category", "source", "page", "capacity", "skill", "maxrating"),
 			// clsUnique.cs:6172-6176, same empty-but-present <maxrating> as above
-			Rule("TechProgramOption", "programs.xml", "/chummer/options/option",
+			Rule("TechProgramOption",
 				"name", "source", "page", "maxrating"),
 			// clsUnique.cs:6535-6537
-			Rule("MartialArt", "martialarts.xml", "/chummer/martialarts/martialart",
+			Rule("MartialArt",
 				"name", "source", "page"),
-			// - clsUnique.cs:6781, nested under its art (frmCreate.cs:9222 selects it through the art)
-			Rule("MartialArtAdvantage", "martialarts.xml",
-				"/chummer/martialarts/martialart/advantages/advantage",
+			// clsUnique.cs:6781
+			Rule("MartialArtAdvantage",
 				"name"),
 			// clsUnique.cs:6932-6934
-			Rule("MartialArtManeuver", "martialarts.xml", "/chummer/maneuvers/maneuver",
+			Rule("MartialArtManeuver",
 				"name", "source", "page"),
 			// clsUnique.cs:7539-7546
-			Rule("CritterPower", "critterpowers.xml", "/chummer/powers/power",
+			Rule("CritterPower",
 				"name", "category", "type", "action", "range", "duration", "source", "page"),
 			// clsEquipment.cs:82-92
-			Rule("ArmorMod", "armor.xml", "/chummer/mods/mod",
+			Rule("ArmorMod",
 				"name", "category", "armorcapacity", "b", "i", "maxrating", "avail", "cost",
 				"source", "page"),
 			// - clsEquipment.cs:946-953, plus :977 reading <cost> unguarded to test it for a variable price
-			Rule("Armor", "armor.xml", "/chummer/armors/armor",
+			Rule("Armor",
 				"name", "category", "b", "i", "armorcapacity", "avail", "cost", "source", "page"),
 			// clsEquipment.cs:2364-2375, plus :2450 reading <cost> unguarded
-			Rule("Cyberware", "cyberware.xml", "/chummer/cyberwares/cyberware",
+			Rule("Cyberware",
 				"name", "category", "ess", "capacity", "avail", "cost", "source", "page"),
-			// - the same Create with a bioware.xml node (it picks its XPath at clsEquipment.cs:2413)
-			Rule("Bioware", "bioware.xml", "/chummer/biowares/bioware",
+			Rule("Bioware",
 				"name", "category", "ess", "capacity", "avail", "cost", "source", "page"),
 			// clsEquipment.cs:4235-4261
-			Rule("Weapon", "weapons.xml", "/chummer/weapons/weapon",
+			Rule("Weapon",
 				"name", "category", "type", "reach", "damage", "ap", "mode", "ammo", "rc",
 				"avail", "cost", "source", "page"),
 			// clsEquipment.cs:7246-7257
-			Rule("WeaponAccessory", "weapons.xml", "/chummer/accessories/accessory",
+			Rule("WeaponAccessory",
 				"name", "avail", "cost", "source", "page"),
 			// clsEquipment.cs:7927-7938
-			Rule("WeaponMod", "weapons.xml", "/chummer/mods/mod",
+			Rule("WeaponMod",
 				"name", "slots", "avail", "cost", "source", "page"),
 			// clsEquipment.cs:8863-8868
-			Rule("Lifestyle", "lifestyles.xml", "/chummer/lifestyles/lifestyle",
+			Rule("Lifestyle",
 				"name", "cost", "dice", "multiplier", "source", "page"),
-			// - clsEquipment.cs:9552-9665, on all gear.xml holds bar the two commlink classes below
-			Rule("Gear", "gear.xml",
-				"/chummer/gears/gear[not(" + CommlinkCategories + " or " + OperatingSystemCategories + ")]",
+			// clsEquipment.cs:9552-9665
+			Rule("Gear",
 				"name", "category", "avail", "rating", "source", "page"),
 			// - clsEquipment.cs:11952-11996, the Gear fields plus <response>/<signal>
 			// - the base class reads those two in a try, this override reads them unguarded
-			Rule("Commlink", "gear.xml", "/chummer/gears/gear[" + CommlinkCategories + "]",
+			Rule("Commlink",
 				"name", "category", "avail", "rating", "source", "page", "response", "signal"),
 			// - clsEquipment.cs:12819-12856, likewise with <firewall>/<system> as the unguarded pair
-			Rule("OperatingSystem", "gear.xml", "/chummer/gears/gear[" + OperatingSystemCategories + "]",
+			Rule("OperatingSystem",
 				"name", "category", "avail", "rating", "source", "page", "firewall", "system"),
 			// clsEquipment.cs:13336-13437
-			Rule("VehicleMod", "vehicles.xml", "/chummer/mods/mod",
+			Rule("VehicleMod",
 				"name", "category", "slots", "avail", "source", "page"),
 			// clsEquipment.cs:14406-14425
-			Rule("Vehicle", "vehicles.xml", "/chummer/vehicles/vehicle",
+			Rule("Vehicle",
 				"name", "category", "handling", "accel", "speed", "pilot", "body", "armor",
 				"sensor", "avail", "cost", "source", "page"),
 
 			// - nested reference nodes a Create walks, held to the fields it reads off them
 			// - clsEquipment.cs:9935 resolves a child by name AND category, then recurses (:9968)
 			// - descendant axis: one anchored depth would leave deeper <usegear> nodes unchecked
-			Rule("Gear child <usegear> reference", "gear.xml",
+			Reference("Gear child <usegear> reference", "gear.xml",
 				"/chummer/gears/gear//gears/usegear",
 				"name", "category"),
 			// - clsEquipment.cs:9827-9828, a second child shape read in place rather than resolved
-			Rule("Gear child <gear> reference", "gear.xml",
+			Reference("Gear child <gear> reference", "gear.xml",
 				"/chummer/gears/gear/gears/gear",
 				"name", "category"),
 			// clsEquipment.cs:14540
-			Rule("Vehicle built-in weapon reference", "vehicles.xml",
+			Reference("Vehicle built-in weapon reference", "vehicles.xml",
 				"/chummer/vehicles/vehicle/weapons/weapon",
 				"name"),
 			// - clsEquipment.cs:14595 and :14617 guard the wrapper but not the <name> inside
 			// - no vehicle uses either today, so both rules match nothing
 			// - declared anyway: the first entry to reach the live path must not arrive unchecked
-			Rule("Vehicle built-in weapon accessory reference", "vehicles.xml",
+			Reference("Vehicle built-in weapon accessory reference", "vehicles.xml",
 				"/chummer/vehicles/vehicle/weapons/weapon/accessories/accessory",
 				"name"),
-			Rule("Vehicle built-in weapon mod reference", "vehicles.xml",
+			Reference("Vehicle built-in weapon mod reference", "vehicles.xml",
 				"/chummer/vehicles/vehicle/weapons/weapon/mods/mod",
 				"name"),
 
 			// - clsEquipment.cs:4346 reads <mount> only while a weapon builds the accessory in
 			// - required of a referenced accessory and of no other
 			// - the node-set comparison is true when any weapon's reference matches the <name>
-			Rule("WeaponAccessory built into a weapon", "weapons.xml",
+			Reference("WeaponAccessory built into a weapon", "weapons.xml",
 				"/chummer/accessories/accessory[name = /chummer/weapons/weapon/accessories/accessory]",
 				"mount"),
-		};
+		});
 
-		private static RequiredFieldRule Rule(string entity, string fileName, string itemXPath,
+		private static RequiredFieldRule Rule(string entity, params string[] requiredFields)
+		{
+			EntityType type = EntityTypes.Named(entity);
+			return new RequiredFieldRule(type.Name, type.FileName, type.ItemXPath, requiredFields);
+		}
+
+		// - a node a Create walks, not an entity type: it has no Create of its own
+		private static RequiredFieldRule Reference(string name, string fileName, string itemXPath,
 			params string[] requiredFields)
 		{
-			return new RequiredFieldRule(entity, fileName, itemXPath, requiredFields);
+			EnsureNotAnEntityType(name);
+			return new RequiredFieldRule(name, fileName, itemXPath, requiredFields);
+		}
+
+		// - a type declared as a reference would drift from the registry's file and XPath unseen
+		// - public: no real declaration reaches the throw, only a test can
+		public static void EnsureNotAnEntityType(string name)
+		{
+			if (EntityTypes.All.Any(type => string.Equals(type.Name, name, StringComparison.Ordinal)))
+				throw new InvalidOperationException("'" + name + "' is an entity type: declare it with Rule, not Reference.");
 		}
 
 		// One entity type's required-field rule, as read off its Create method.
@@ -230,37 +235,7 @@ namespace Chummer.Tests.Consumption.Fields
 		}
 
 		// - every declared rule, matched or not, for the guards that watch the table itself
-		public static IReadOnlyList<RequiredFieldRule> Rules => DeclaredRules;
-
-		// - matches only a declaration: a call site never names the parameter type
-		// - tolerates a line break after the paren
-		// - captures the parameter name the fingerprint looks for inside the body
-		internal static readonly Regex EntityCreateSignature =
-			new Regex(@"public\s+void\s+Create\(\s*XmlNode\s+(\w+)", RegexOptions.Compiled);
-
-		private static readonly Regex ClassDeclaration =
-			new Regex(@"^\s*public\s+(?:sealed\s+)?class\s+(\w+)", RegexOptions.Compiled);
-
-		// - file:line of every entity Create, the only guard that can see one the table never met
-		// - a missed Create drops a whole entity type out of the suite in silence
-		// - the whole source tree, so a new entity class in a new file is caught too
-		public static IReadOnlyList<string> EntityCreateMethodSites()
-		{
-			List<string> sites = new List<string>();
-
-			foreach (SourceCorpus.SourceFile file in SourceCorpus.Files)
-			{
-				string source = file.Source.JoinedCode;
-
-				foreach (Match match in EntityCreateSignature.Matches(source))
-				{
-					int line = 1 + source.Take(match.Index).Count(character => character == '\n');
-					sites.Add(file.Name + ":" + line);
-				}
-			}
-
-			return sites;
-		}
+		public static IReadOnlyList<RequiredFieldRule> Rules => DeclaredRules.Value;
 
 		// - the rule table drifts permissive only: a dropped field stays green, nobody checks it
 		// - so this hashes, per class, every read of the Create parameter plus the try/catch around it
@@ -284,15 +259,10 @@ namespace Chummer.Tests.Consumption.Fields
 		{
 			Dictionary<string, string> fingerprints = new Dictionary<string, string>(StringComparer.Ordinal);
 
-			// - joined first: a broken-after-the-paren signature must match, as in the sites scan
-			string joined = source.JoinedCode;
-
-			foreach (Match signature in EntityCreateSignature.Matches(joined))
+			foreach (EntityTypes.CreateMethod method in EntityTypes.CreateMethodsIn(source))
 			{
-				int signatureLine = joined.Take(signature.Index).Count(character => character == '\n');
-
-				AddFingerprint(fingerprints, ClassNameAbove(source.Code, signatureLine),
-					SourceLines.Fingerprint(NodeReadsIn(source, signatureLine, signature.Groups[1].Value)));
+				AddFingerprint(fingerprints, method.ClassName,
+					SourceLines.Fingerprint(NodeReadsIn(source, method.LineIndex, method.Parameter)));
 			}
 
 			return fingerprints;
@@ -310,18 +280,6 @@ namespace Chummer.Tests.Consumption.Fields
 			}
 
 			fingerprints.Add(className, fingerprint);
-		}
-
-		internal static string ClassNameAbove(string[] lines, int signatureLine)
-		{
-			for (int i = signatureLine; i >= 0; i--)
-			{
-				Match declaration = ClassDeclaration.Match(lines[i]);
-				if (declaration.Success)
-					return declaration.Groups[1].Value;
-			}
-
-			return "(unknown)";
 		}
 
 		// - the lines inside one Create that its required-field rule was read off
@@ -350,36 +308,22 @@ namespace Chummer.Tests.Consumption.Fields
 
 		private static IReadOnlyList<RequiredFieldContract> BuildContracts()
 		{
-			EnsureEntityNamesAreUnique(DeclaredRules);
+			EnsureEntityNamesAreUnique(DeclaredRules.Value);
 
 			RequiredFieldContract[] contracts = RuleCorpus.Files
 				.SelectMany(file => file.RequiredFieldContracts)
 				.ToArray();
 
-			EnsureEveryRuleWasEvaluated(DeclaredRules, contracts);
+			EnsureEveryRuleWasEvaluated(DeclaredRules.Value, contracts);
 
 			return contracts;
 		}
 
-		// - a duplicated name makes xUnit drop a case while the count guard still reports 29
-		// - the lookup then throws a keyless ArgumentException out of a Lazy, blaming nothing
-		// - checked on the declarations, before the corpus: that is where the mistake is made
+		// - a reference name must not collide with a type name either
 		public static void EnsureEntityNamesAreUnique(IEnumerable<RequiredFieldRule> declared)
 		{
-			string[] duplicated = declared
-				.GroupBy(rule => rule.Entity, StringComparer.Ordinal)
-				.Where(group => group.Count() > 1)
-				.Select(group => "'" + group.Key + "' declared " + group.Count() + " times")
-				.OrderBy(entry => entry, StringComparer.Ordinal)
-				.ToArray();
-
-			if (duplicated.Length > 0)
-			{
-				throw new InvalidOperationException(
-					"These required-field rules share an entity name. It identifies a theory case, "
-					+ "so xUnit would drop the collision and one rule would silently stop being "
-					+ "checked:\n  " + string.Join("\n  ", duplicated));
-			}
+			CaseIds.EnsureUnique(declared.Select(rule => rule.Entity),
+				"These required-field rules share a name, so one of them would stop being checked");
 		}
 
 		// - a mistyped file name produces no contract, no theory case and no failure
@@ -409,7 +353,7 @@ namespace Chummer.Tests.Consumption.Fields
 		internal static IReadOnlyList<RequiredFieldContract> ContractsIn(string fileName,
 			string xmlPath, XmlDocument document)
 		{
-			return DeclaredRules
+			return DeclaredRules.Value
 				.Where(rule => string.Equals(rule.FileName, fileName, StringComparison.Ordinal))
 				.Select(rule => Evaluate(rule, xmlPath, document))
 				.ToArray();

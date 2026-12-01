@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using System.Xml.XPath;
-using Chummer.Tests.Consumption.Fields;
+using Chummer.Tests.Domain;
 using Chummer.Tests.Kernel;
 
 namespace Chummer.Tests.Consumption.Expressions
@@ -260,17 +260,15 @@ namespace Chummer.Tests.Consumption.Expressions
 				.Where(check => check.ItemCount > 0);
 		}
 
-		// - inside the single parse, scoped by the required-field rules' XPaths
+		// - inside the single parse, scoped by the entity types' XPaths
 		public static IReadOnlyList<ExpressionCheck> ChecksIn(string fileName, string xmlPath,
 			XmlDocument document, IEnumerable<ExpressionRule> rules)
 		{
-			Dictionary<string, RequiredFields.RequiredFieldRule> entities = RequiredFields.Rules
-				.ToDictionary(rule => rule.Entity, StringComparer.Ordinal);
 			List<ExpressionCheck> checks = new List<ExpressionCheck>();
 
 			foreach (ExpressionRule rule in rules)
 			{
-				RequiredFields.RequiredFieldRule entity = entities[rule.Entity];
+				EntityType entity = EntityTypes.Named(rule.Entity);
 				if (!string.Equals(entity.FileName, fileName, StringComparison.Ordinal))
 					continue;
 

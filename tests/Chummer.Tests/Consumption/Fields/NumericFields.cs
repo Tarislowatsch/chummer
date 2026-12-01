@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml;
+using Chummer.Tests.Domain;
 using Chummer.Tests.Kernel;
 
 namespace Chummer.Tests.Consumption.Fields
@@ -88,14 +89,6 @@ namespace Chummer.Tests.Consumption.Fields
 			public IReadOnlyList<UnconvertibleValue> Unconvertible { get; }
 		}
 
-		// - the same Create reached with a second file's node, as in the required-field rules
-		private static readonly IReadOnlyDictionary<string, string> CreateClassOverrides =
-			new Dictionary<string, string>(StringComparer.Ordinal)
-			{
-				{ "Bioware", "Cyberware" },
-				{ "Echo", "Metamagic" },
-			};
-
 		// - values a Create diverts before converting, keyed "Class.path"
 		private static readonly IReadOnlyDictionary<string, Func<string, bool>> DivertedValues =
 			new Dictionary<string, Func<string, bool>>(StringComparer.Ordinal)
@@ -106,12 +99,6 @@ namespace Chummer.Tests.Consumption.Fields
 				// - clsEquipment.cs:976 hands "Variable(...)" to a parser of its own
 				{ "Armor.cost", value => value.StartsWith("Variable", StringComparison.Ordinal) },
 			};
-
-		public static string CreateClassOf(string entity)
-		{
-			string className;
-			return CreateClassOverrides.TryGetValue(entity, out className) ? className : entity;
-		}
 
 		// - class name -> the fields its Create converts, for every class that converts any
 		public static IReadOnlyDictionary<string, IReadOnlyList<ConvertedField>> ConvertedFields =>
@@ -150,26 +137,17 @@ namespace Chummer.Tests.Consumption.Fields
 		public static IReadOnlyDictionary<string, IReadOnlyList<ConvertedField>> ConvertedFieldsIn(
 			SourceLines source)
 		{
-			string joined = source.JoinedCode;
 			Dictionary<string, IReadOnlyList<ConvertedField>> fields =
 				new Dictionary<string, IReadOnlyList<ConvertedField>>(StringComparer.Ordinal);
 
-			foreach (Match signature in RequiredFields.EntityCreateSignature.Matches(joined))
+			foreach (EntityTypes.CreateMethod method in EntityTypes.CreateMethodsIn(source))
 			{
-				int line = 0;
-				for (int i = 0; i < signature.Index; i++)
-				{
-					if (joined[i] == '\n')
-						line++;
-				}
-
-				string className = RequiredFields.ClassNameAbove(source.Code, line);
-				string body = source.BlockFrom(line).JoinedCode;
+				string body = source.BlockFrom(method.LineIndex).JoinedCode;
 				IReadOnlyList<ConvertedField> converted =
-					ConvertedFieldsInBody(className, body, signature.Groups[1].Value);
+					ConvertedFieldsInBody(method.ClassName, body, method.Parameter);
 
 				if (converted.Count > 0)
-					fields.Add(className, converted);
+					fields.Add(method.ClassName, converted);
 			}
 
 			return fields;
@@ -274,23 +252,22 @@ namespace Chummer.Tests.Consumption.Fields
 					() => RuleCorpus.Files.SelectMany(file => file.NumericFieldChecks)
 						.ToDictionary(check => check.Entity, StringComparer.Ordinal));
 
-		// - inside the single parse, like the required-field contracts it borrows its XPaths from
+		// - inside the single parse, scoped by the entity types' XPaths
 		public static IReadOnlyList<NumericFieldCheck> ChecksIn(string fileName, string xmlPath,
 			XmlDocument document)
 		{
 			List<NumericFieldCheck> checks = new List<NumericFieldCheck>();
 
-			foreach (RequiredFields.RequiredFieldRule rule in RequiredFields.Rules
-				.Where(rule => string.Equals(rule.FileName, fileName, StringComparison.Ordinal)))
+			foreach (EntityType type in EntityTypes.All
+				.Where(type => string.Equals(type.FileName, fileName, StringComparison.Ordinal)))
 			{
-				string className = CreateClassOf(rule.Entity);
 				IReadOnlyList<ConvertedField> fields;
-				if (!ConvertedFields.TryGetValue(className, out fields))
+				if (!ConvertedFields.TryGetValue(type.ClassName, out fields))
 					continue;
 
-				XmlNode[] items = document.SelectNodes(rule.ItemXPath).Cast<XmlNode>().ToArray();
-				checks.Add(new NumericFieldCheck(rule.Entity, xmlPath, items.Length, fields,
-					UnconvertibleValuesIn(items, className, fields)));
+				XmlNode[] items = document.SelectNodes(type.ItemXPath).Cast<XmlNode>().ToArray();
+				checks.Add(new NumericFieldCheck(type.Name, xmlPath, items.Length, fields,
+					UnconvertibleValuesIn(items, type.ClassName, fields)));
 			}
 
 			return checks;
@@ -401,11 +378,11 @@ namespace Chummer.Tests.Consumption.Fields
 				.OrderBy(key => key, StringComparer.Ordinal);
 		}
 
-		// - a converting class no rule maps to would have its values go unchecked
+		// - a converting class no entity type maps to would have its values go unchecked
 		public static IEnumerable<string> ClassesWithoutAnEntity()
 		{
 			HashSet<string> reached = new HashSet<string>(
-				RequiredFields.Rules.Select(rule => CreateClassOf(rule.Entity)),
+				EntityTypes.All.Select(type => type.ClassName),
 				StringComparer.Ordinal);
 
 			return ConvertedFields.Keys

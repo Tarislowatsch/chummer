@@ -36,7 +36,7 @@ namespace Chummer.Tests.Kernel
 
 			// - exact, one per folder with files: an empty or partial scan cannot pass
 			// - bumping it is only correct for a deliberate new folder
-			Assert.Equal(7, namespaces.Length);
+			Assert.Equal(8, namespaces.Length);
 		}
 
 		// - the contexts must stay a DAG: a cycle means one cannot be read without the others
@@ -52,7 +52,9 @@ namespace Chummer.Tests.Kernel
 		private static readonly string[] PinnedContextEdges =
 		{
 			"Consumption.Expressions -> Consumption.Fields",
+			"Consumption.Expressions -> Domain",
 			"Consumption.Fields -> Consumption.Bonus",
+			"Consumption.Fields -> Domain",
 			"Consumption.Fields -> Rulebook",
 			"Rulebook -> Consumption.Bonus",
 		};
