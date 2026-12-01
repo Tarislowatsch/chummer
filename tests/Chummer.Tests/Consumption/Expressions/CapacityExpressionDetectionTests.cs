@@ -63,12 +63,15 @@ namespace Chummer.Tests.Consumption.Expressions
 			Assert.Empty(Failures("Gear", "<gear><name>G</name><rating>1</rating></gear>"));
 		}
 
-		// - the first half keeps its brackets unevaluated: the parent read throws
+		// - the first half keeps its brackets unevaluated
+		// - only a Cyberware child shows it: its parent reads "Rating"
 		[Fact]
 		public void ABracketedFirstHalfIsWrappedUnevaluated()
 		{
-			Assert.Equal("[Rating]/[2]", CapacityExpressions.CalculatedCyberwareCapacity("[Rating]/[2]", 1));
-			Assert.Throws<System.FormatException>(() => CapacityExpressions.CyberwareParent("[Rating]/[2]", "[Rating]/[2]"));
+			string calculated = CapacityExpressions.CalculatedCyberwareCapacity("[Rating]/[2]", 1);
+
+			Assert.Equal("[Rating]/[2]", calculated);
+			Assert.Throws<System.FormatException>(() => CapacityExpressions.CyberwareChild(calculated));
 		}
 
 		// - Cyberware reads the first bracket as the child's cost, Armor and Gear the second half
