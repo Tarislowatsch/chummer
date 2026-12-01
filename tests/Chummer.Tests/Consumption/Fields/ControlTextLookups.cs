@@ -84,9 +84,6 @@ namespace Chummer.Tests.Consumption.Fields
 		public static readonly IReadOnlyDictionary<string, int> KnownControlTextSplices =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
-				// the node text is the translated weapon name, not the key
-				{ "frmCareer.cs treVehicles.SelectedNode.Text", 1 },
-				{ "frmCreate.cs treVehicles.SelectedNode.Text", 1 },
 			};
 
 		public static IReadOnlyList<Splice> All => Cached.Value;
