@@ -63,7 +63,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			Assert.Empty(Failures("Gear", "<gear><name>G</name><rating>1</rating></gear>"));
 		}
 
-		// - the first half keeps its brackets unevaluated: the parent read throws
+		// The first half keeps its brackets unevaluated.
 		[Fact]
 		public void ABracketedFirstHalfIsWrappedUnevaluated()
 		{

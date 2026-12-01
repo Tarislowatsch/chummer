@@ -15,10 +15,12 @@ namespace Chummer.GoldenMaster.Tests
 		// An evaluated first half would read "[3]".
 		private const int Rating = 3;
 		private const string Unevaluated = "[Rating]/[2]";
-		private const string Double = "[3]/[1]";
+		private const string Evaluated = "[3]/[2]";
+		private const string BothBracketed = "[3]/[1]";
 
 		// - case -> result or exception type, read off the running code
-		// - exact: each calculator once, each CapacityRemaining reader of "/[" once
+		// - exact: a dropped case must fail
+		// - an own "/[" value throws on its bracket, evaluated or not
 		private static readonly IReadOnlyDictionary<string, string> PinnedResults =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
@@ -27,11 +29,16 @@ namespace Chummer.GoldenMaster.Tests
 				{ "ArmorMod.CalculatedCapacity [Rating]/[2]", "[Rating]/[2]" },
 				{ "Cyberware.CalculatedCapacity [Rating]/[2]", "[Rating]/[2]" },
 				{ "Cyberware.CapacityRemaining, 5 with child [3]/[1]", "2" },
+				{ "Cyberware.CapacityRemaining, 5 with child [Rating]/[2]", "FormatException" },
+				{ "Cyberware.CapacityRemaining, own [3]/[2]", "FormatException" },
 				{ "Cyberware.CapacityRemaining, own [Rating]/[2]", "FormatException" },
 				{ "Gear.CalculatedArmorCapacity [Rating]/[2]", "[Rating]/[2]" },
 				{ "Gear.CalculatedCapacity [Rating]/[2]", "[Rating]/[2]" },
 				{ "Gear.CapacityRemaining, 5 with child [3]/[1]", "4" },
+				{ "Gear.CapacityRemaining, own [3]/[2]", "FormatException" },
 				{ "Gear.CapacityRemaining, own [Rating]/[2]", "FormatException" },
+				{ "Gear.PluginArmorCapacity [3]/[1]", "1" },
+				{ "Gear.PluginCapacity [3]/[1]", "1" },
 			};
 
 		[Fact]
@@ -45,10 +52,15 @@ namespace Chummer.GoldenMaster.Tests
 				{ "Gear.CalculatedArmorCapacity " + Unevaluated, Result(() => NewGear("", Unevaluated).CalculatedArmorCapacity) },
 				{ "Cyberware.CapacityRemaining, own " + Unevaluated, Result(() => NewCyberware(Unevaluated).CapacityRemaining) },
 				{ "Gear.CapacityRemaining, own " + Unevaluated, Result(() => NewGear(Unevaluated, "").CapacityRemaining) },
-				{ "Cyberware.CapacityRemaining, 5 with child " + Double, Result(() => CyberwareWithChild(Double).CapacityRemaining) },
-				{ "Gear.CapacityRemaining, 5 with child " + Double, Result(() => GearWithChild(Double).CapacityRemaining) },
-				{ "Armor.CapacityRemaining, 5 with mod " + Double, Result(() => ArmorWith(NewArmorMod(Double), null).CapacityRemaining) },
-				{ "Armor.CapacityRemaining, 5 with gear " + Double, Result(() => ArmorWith(null, NewGear("", Double)).CapacityRemaining) },
+				{ "Cyberware.CapacityRemaining, own " + Evaluated, Result(() => NewCyberware(Evaluated).CapacityRemaining) },
+				{ "Gear.CapacityRemaining, own " + Evaluated, Result(() => NewGear(Evaluated, "").CapacityRemaining) },
+				{ "Cyberware.CapacityRemaining, 5 with child " + Unevaluated, Result(() => CyberwareWithChild(Unevaluated).CapacityRemaining) },
+				{ "Cyberware.CapacityRemaining, 5 with child " + BothBracketed, Result(() => CyberwareWithChild(BothBracketed).CapacityRemaining) },
+				{ "Gear.PluginCapacity " + BothBracketed, Result(() => NewGear(BothBracketed, "").PluginCapacity) },
+				{ "Gear.PluginArmorCapacity " + BothBracketed, Result(() => NewGear("", BothBracketed).PluginArmorCapacity) },
+				{ "Gear.CapacityRemaining, 5 with child " + BothBracketed, Result(() => GearWithChild(BothBracketed).CapacityRemaining) },
+				{ "Armor.CapacityRemaining, 5 with mod " + BothBracketed, Result(() => ArmorWith(NewArmorMod(BothBracketed), null).CapacityRemaining) },
+				{ "Armor.CapacityRemaining, 5 with gear " + BothBracketed, Result(() => ArmorWith(null, NewGear("", BothBracketed)).CapacityRemaining) },
 			};
 
 			string[] differing = actual.Keys.Union(PinnedResults.Keys, StringComparer.Ordinal)
@@ -60,12 +72,10 @@ namespace Chummer.GoldenMaster.Tests
 			Assert.True(differing.Length == 0, "Capacity results differ from the pin:\n" + string.Join("\n", differing));
 		}
 
-		// A bracketed first half in shipped data would reach both quirks.
 		[Fact]
 		public void NoShippedCapacityHasABracketedFirstHalf()
 		{
-			string[] capacities = Directory.GetFiles(Path.Combine(AppHost.AppDirectory, "data"), "*.xml")
-				.Where(path => !Path.GetFileName(path).StartsWith("custom", StringComparison.OrdinalIgnoreCase))
+			string[] capacities = Directory.GetFiles(Path.Combine(Fixtures.RepoRoot, "Chummer", "data"), "*.xml", SearchOption.AllDirectories)
 				.SelectMany(path => XDocument.Load(path).Descendants()
 					.Where(element => element.Name.LocalName == "capacity" || element.Name.LocalName == "armorcapacity")
 					.Select(element => element.Value))
