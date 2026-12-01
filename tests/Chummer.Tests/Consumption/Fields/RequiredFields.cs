@@ -132,11 +132,16 @@ namespace Chummer.Tests.Consumption.Fields
 		private static RequiredFieldRule Reference(string name, string fileName, string itemXPath,
 			params string[] requiredFields)
 		{
-			// - a type declared here would drift from the registry's file and XPath unseen
+			EnsureNotAnEntityType(name);
+			return new RequiredFieldRule(name, fileName, itemXPath, requiredFields);
+		}
+
+		// - a type declared as a reference would drift from the registry's file and XPath unseen
+		// - public: no real declaration reaches the throw, only a test can
+		public static void EnsureNotAnEntityType(string name)
+		{
 			if (EntityTypes.All.Any(type => string.Equals(type.Name, name, StringComparison.Ordinal)))
 				throw new InvalidOperationException("'" + name + "' is an entity type: declare it with Rule, not Reference.");
-
-			return new RequiredFieldRule(name, fileName, itemXPath, requiredFields);
 		}
 
 		// One entity type's required-field rule, as read off its Create method.
