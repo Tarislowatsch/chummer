@@ -8,8 +8,8 @@ using Xunit;
 
 namespace Chummer.GoldenMaster.Tests
 {
-	// - the accessory lookup splices the node text: Weapon.DisplayName
-	// - the handler itself cannot run here: this pins what it is handed
+	// - the old accessory lookup spliced the node text: Weapon.DisplayName
+	// - the handler itself cannot run here: this pins why that lookup failed
 	[Collection(AppHost.Collection)]
 	public class VehicleWeaponLookupTests
 	{
@@ -68,7 +68,7 @@ namespace Chummer.GoldenMaster.Tests
 					.ToArray();
 			}
 
-			// The splice as frmCreate.cs and frmCareer.cs build it.
+			// The old splice of frmCreate.cs and frmCareer.cs, before the lookup by Name.
 			private static string Lookup(XmlDocument document, string text)
 			{
 				try

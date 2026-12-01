@@ -8,6 +8,7 @@ namespace Chummer.Tests.Consumption.Fields
 {
 	// - control text is typed or displayed, never a data key
 	// - a '"' in it ends the XPath literal early: XPathException
+	// - blind to '…' delimiters and to text passed on through a variable or property
 	public static class ControlTextLookups
 	{
 		// One value spliced between two literals that open and close an XPath string.
