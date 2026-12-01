@@ -10,16 +10,16 @@ namespace Chummer.Tests.Consumption.Expressions
 		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
-				{ "PackRuleIds(armorcapacity)", 7 },
-				{ "PackRuleIds(avail)", 15 },
-				{ "PackRuleIds(capacity)", 6 },
-				{ "PackRuleIds(cost)", 13 },
-				{ "PackRuleIds(ess)", 1 },
-				{ "RuleIds(armorcapacity)", 5 },
-				{ "RuleIds(avail)", 12 },
-				{ "RuleIds(capacity)", 6 },
-				{ "RuleIds(cost)", 11 },
-				{ "RuleIds(ess)", 2 },
+				{ nameof(ExpressionChecks.PackRuleIds) + "(armorcapacity)", 7 },
+				{ nameof(ExpressionChecks.PackRuleIds) + "(avail)", 15 },
+				{ nameof(ExpressionChecks.PackRuleIds) + "(capacity)", 6 },
+				{ nameof(ExpressionChecks.PackRuleIds) + "(cost)", 13 },
+				{ nameof(ExpressionChecks.PackRuleIds) + "(ess)", 1 },
+				{ nameof(ExpressionChecks.RuleIds) + "(armorcapacity)", 5 },
+				{ nameof(ExpressionChecks.RuleIds) + "(avail)", 12 },
+				{ nameof(ExpressionChecks.RuleIds) + "(capacity)", 6 },
+				{ nameof(ExpressionChecks.RuleIds) + "(cost)", 11 },
+				{ nameof(ExpressionChecks.RuleIds) + "(ess)", 2 },
 			};
 	}
 }
