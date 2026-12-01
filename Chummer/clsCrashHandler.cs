@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Security;
@@ -14,13 +15,16 @@ namespace Chummer
 	{
 		private const string Caption = "Chummer error";
 
+		// - a dialog keeps pumping messages: a Paint error would stack dialogs and logs
+		private static bool reporting;
+
 		// - first thing in Main: the mode cannot change once a window exists
 		// - ThreadException covers the UI thread, UnhandledException the start and other threads
 		public static void Install()
 		{
 			Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
-			Application.ThreadException += (sender, args) => Report(args.Exception, true);
-			AppDomain.CurrentDomain.UnhandledException += (sender, args) => Report(args.ExceptionObject as Exception, false);
+			Application.ThreadException += (sender, args) => AskToContinue(args.Exception);
+			AppDomain.CurrentDomain.UnhandledException += (sender, args) => ReportFatal(args.ExceptionObject as Exception);
 		}
 
 		public static string Describe(Exception exception, DateTime time)
@@ -34,19 +38,36 @@ namespace Chummer
 			return text.ToString();
 		}
 
-		// - null when the log cannot be written, e.g. a read-only install folder
-		public static string WriteLog(string directory, Exception exception, DateTime time)
+		// - the install folder first: users look for the log next to the program
+		// - an install under Program Files is read-only for users
+		public static string[] LogFolders()
 		{
-			string path = Path.Combine(directory, "crash_" + time.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) + ".txt");
-			try
+			return new[]
 			{
-				File.WriteAllText(path, Describe(exception, time));
-				return path;
-			}
-			catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+				Application.StartupPath,
+				Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Chummer"),
+			};
+		}
+
+		// - the first folder that takes the log wins, null when none does
+		public static string WriteLog(IEnumerable<string> folders, Exception exception, DateTime time)
+		{
+			string name = "crash_" + time.ToString("yyyyMMdd-HHmmss-fff", CultureInfo.InvariantCulture) + ".txt";
+			string text = Describe(exception, time);
+			foreach (string folder in folders)
 			{
-				return null;
+				try
+				{
+					Directory.CreateDirectory(folder);
+					string path = Path.Combine(folder, name);
+					File.WriteAllText(path, text);
+					return path;
+				}
+				catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is SecurityException)
+				{
+				}
 			}
+			return null;
 		}
 
 		// - the innermost message: a failed start shows only "type initializer threw" outside
@@ -55,31 +76,51 @@ namespace Chummer
 			return exception == null ? "No details available." : exception.GetBaseException().Message;
 		}
 
-		// - Continue keeps the half-done change, like the WinForms dialog did before
-		// - Exit after a fatal error: Windows would add its own crash dialog
-		private static void Report(Exception exception, bool canContinue)
+		private static string Message(Exception exception)
 		{
-			string log = WriteLog(Application.StartupPath, exception, DateTime.Now);
-			string message = "Chummer ran into an unexpected error."
+			string log = WriteLog(LogFolders(), exception, DateTime.Now);
+			return "Chummer ran into an unexpected error."
 				+ Environment.NewLine + Environment.NewLine
 				+ Cause(exception)
 				+ Environment.NewLine + Environment.NewLine
-				+ (log == null ? "The error log could not be written." : "Details were written to:" + Environment.NewLine + log);
+				+ (log == null ? "The error log could not be written." : "Details were written to:" + Environment.NewLine + log)
+				+ Environment.NewLine + Environment.NewLine;
+		}
 
-			if (!canContinue)
-			{
-				MessageBox.Show(message + Environment.NewLine + Environment.NewLine + "Chummer will now close.",
-					Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
-				Environment.Exit(1);
+		// - no button names in the text: Windows labels them in its own language
+		// - Environment.Exit: Application.Exit would run the save prompts on the half-done change
+		private static void AskToContinue(Exception exception)
+		{
+			if (reporting)
 				return;
-			}
 
-			DialogResult answer = MessageBox.Show(message + Environment.NewLine + Environment.NewLine
-				+ "Continue? Unsaved changes may be incomplete. Save under a new name to be safe."
-				+ Environment.NewLine + "Yes continues, No closes Chummer.",
-				Caption, MessageBoxButtons.YesNo, MessageBoxIcon.Error);
-			if (answer == DialogResult.No)
-				Application.Exit();
+			reporting = true;
+			try
+			{
+				DialogResult answer = MessageBox.Show(Message(exception)
+					+ "Continue working? Unsaved changes may be incomplete, save under a new name to be safe."
+					+ Environment.NewLine + "Otherwise Chummer closes at once and unsaved changes are lost.",
+					Caption, MessageBoxButtons.YesNo, MessageBoxIcon.Error);
+				if (answer == DialogResult.No)
+					Environment.Exit(1);
+			}
+			finally
+			{
+				reporting = false;
+			}
+		}
+
+		// - Exit even when the report fails: Windows would add its own crash dialog
+		private static void ReportFatal(Exception exception)
+		{
+			try
+			{
+				MessageBox.Show(Message(exception) + "Chummer will now close.", Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
+			finally
+			{
+				Environment.Exit(1);
+			}
 		}
 	}
 }

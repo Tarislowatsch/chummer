@@ -84,25 +84,6 @@ namespace Chummer.GoldenMaster.Tests
 			Assert.Equal("No details available.", CrashHandler.Cause(null));
 		}
 
-		[Fact]
-		public void WriteLogWritesTheDescriptionUnderATimestampedName()
-		{
-			string directory = Path.Combine(Path.GetTempPath(), "chummer-crash-" + Guid.NewGuid().ToString("N"));
-			Directory.CreateDirectory(directory);
-			try
-			{
-				Exception exception = Thrown();
-
-				string path = CrashHandler.WriteLog(directory, exception, Time);
-
-				Assert.Equal(Path.Combine(directory, "crash_20261201-090507-042.txt"), path);
-				Assert.Equal(CrashHandler.Describe(exception, Time), File.ReadAllText(path));
-			}
-			finally
-			{
-				Directory.Delete(directory, true);
-			}
-		}
 
 		// - Main cannot run in a test: the source must show the install
 		// - first statement: GlobalOptions and LanguageManager can throw at start
@@ -120,14 +101,82 @@ namespace Chummer.GoldenMaster.Tests
 			Assert.Equal("CrashHandler.Install();", first);
 		}
 
+
+		[Fact]
+		public void WriteLogWritesTheDescriptionUnderATimestampedName()
+		{
+			InTempRoot(root =>
+			{
+				Exception exception = Thrown();
+
+				string path = CrashHandler.WriteLog(new[] { root }, exception, Time);
+
+				Assert.Equal(Path.Combine(root, "crash_20261201-090507-042.txt"), path);
+				Assert.Equal(CrashHandler.Describe(exception, Time), File.ReadAllText(path));
+			});
+		}
+
+		// - the user folder may not exist yet on a first crash
+		[Fact]
+		public void WriteLogCreatesAMissingFolder()
+		{
+			InTempRoot(root =>
+			{
+				string folder = Path.Combine(root, "Chummer");
+
+				string path = CrashHandler.WriteLog(new[] { folder }, Thrown(), Time);
+
+				Assert.Equal(folder, Path.GetDirectoryName(path));
+			});
+		}
+
+		// - an install under Program Files is read-only: the log must land elsewhere
+		[Fact]
+		public void WriteLogFallsBackWhenTheFirstFolderFails()
+		{
+			InTempRoot(root =>
+			{
+				string path = CrashHandler.WriteLog(new[] { Blocked(root), root }, Thrown(), Time);
+
+				Assert.Equal(root, Path.GetDirectoryName(path));
+			});
+		}
+
 		// - a log that cannot be written must not raise a second error inside the handler
 		[Fact]
-		public void WriteLogReturnsNullWhenTheFolderIsMissing()
+		public void WriteLogReturnsNullWhenNoFolderWorks()
 		{
-			string directory = Path.Combine(Path.GetTempPath(), "chummer-crash-" + Guid.NewGuid().ToString("N"));
+			InTempRoot(root => Assert.Null(CrashHandler.WriteLog(new[] { Blocked(root) }, Thrown(), Time)));
+		}
 
-			Assert.Null(CrashHandler.WriteLog(directory, Thrown(), Time));
-			Assert.False(Directory.Exists(directory));
+		[Fact]
+		public void LogFoldersAreTheInstallFolderThenTheUserFolder()
+		{
+			string user = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Chummer");
+
+			Assert.Equal(new[] { System.Windows.Forms.Application.StartupPath, user }, CrashHandler.LogFolders());
+		}
+
+		// - a file where the folder should be: no folder can be created there
+		private static string Blocked(string root)
+		{
+			string file = Path.Combine(root, "blocked");
+			File.WriteAllText(file, string.Empty);
+			return Path.Combine(file, "logs");
+		}
+
+		private static void InTempRoot(Action<string> test)
+		{
+			string root = Path.Combine(Path.GetTempPath(), "chummer-crash-" + Guid.NewGuid().ToString("N"));
+			Directory.CreateDirectory(root);
+			try
+			{
+				test(root);
+			}
+			finally
+			{
+				Directory.Delete(root, true);
+			}
 		}
 	}
 }
