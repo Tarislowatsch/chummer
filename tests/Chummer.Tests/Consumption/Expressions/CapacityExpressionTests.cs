@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using Chummer.Tests.Consumption.Fields;
+using Chummer.Tests.Domain;
 using Chummer.Tests.Kernel;
 using Xunit;
 
@@ -139,12 +140,11 @@ namespace Chummer.Tests.Consumption.Expressions
 		[Fact]
 		public void EachRuleReachesTheMeasuredValues()
 		{
-			Dictionary<string, RequiredFields.RequiredFieldRule> entities = RequiredFields.Rules
-				.ToDictionary(rule => rule.Entity, StringComparer.Ordinal);
 			Dictionary<string, int> actual = CapacityExpressions.Rules.ToDictionary(rule => rule.Id, rule =>
 			{
-				XmlDocument document = Xml.Load(Path.Combine(DataPaths.ChummerDataDir, entities[rule.Entity].FileName));
-				return document.SelectNodes(entities[rule.Entity].ItemXPath).Cast<XmlNode>()
+				EntityType entity = EntityTypes.Named(rule.Entity);
+				XmlDocument document = Xml.Load(Path.Combine(DataPaths.ChummerDataDir, entity.FileName));
+				return document.SelectNodes(entity.ItemXPath).Cast<XmlNode>()
 					.Count(item => item[rule.Field] != null);
 			}, StringComparer.Ordinal);
 

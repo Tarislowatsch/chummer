@@ -52,7 +52,9 @@ namespace Chummer.Tests.Kernel
 		private static readonly string[] PinnedContextEdges =
 		{
 			"Consumption.Expressions -> Consumption.Fields",
+			"Consumption.Expressions -> Domain",
 			"Consumption.Fields -> Consumption.Bonus",
+			"Consumption.Fields -> Domain",
 			"Consumption.Fields -> Rulebook",
 			"Rulebook -> Consumption.Bonus",
 		};
