@@ -48,7 +48,7 @@ namespace Chummer.Tests.Rulebook
 
 			FailureReport.AssertNone(
 				source + " has " + unexpected.Length + " " + check.Rule.Id
-					+ " value(s) that " + check.Rule.Consumer + " cannot find",
+					+ " value(s) that " + check.Rule.Consumer.Display + " cannot find",
 				unexpected,
 				group => Entry(group.First()) + "  (" + group.Count() + "x, e.g. '"
 					+ group.First().ItemName + "')");
@@ -125,13 +125,15 @@ namespace Chummer.Tests.Rulebook
 			FailureReport.AssertNoneInFull("These rules check nothing", vacant);
 		}
 
-		// - catches a consumer removed or renamed, not a lookup condition changed around the snippet
+		// - catches a consumer moved, removed or renamed, not a lookup condition changed around the snippet
+		// - the carrier rules too: the kit underbarrel rule lives only there
 		[Fact]
 		public void EveryRuleStillHasItsConsumer()
 		{
-			string[] missing = CrossFileReferences.Rules
-				.Where(rule => CodeOf(rule.ConsumerFile).IndexOf(rule.Reads, StringComparison.Ordinal) < 0)
-				.Select(rule => rule.Id + ": " + rule.Consumer + " no longer contains " + rule.Reads)
+			string[] missing = CrossFileReferences.Rules.Concat(WeaponCarriers.Rules).Distinct()
+				.Select(rule => (rule.Id, Failure: SourceAnchors.FailureOf(rule.Consumer)))
+				.Where(rule => rule.Failure != null)
+				.Select(rule => rule.Id + ": " + rule.Failure)
 				.ToArray();
 
 			FailureReport.AssertNoneInFull("Re-read these consumers and fix or drop their rules", missing);
@@ -288,13 +290,6 @@ namespace Chummer.Tests.Rulebook
 					StringComparer.Ordinal);
 
 			PinReport.AssertEqual("Pack references per rule", PinnedPackReferenceCounts, actual);
-		}
-
-		// - every consumer sits directly in Chummer/, where several subfolders reuse file names
-		private static string CodeOf(string fileName)
-		{
-			SourceCorpus.SourceFile file = SourceCorpus.At(Path.Combine(DataPaths.RepoRoot, "Chummer", fileName));
-			return file == null ? "" : file.Source.JoinedCode;
 		}
 
 		private static IEnumerable<string> VacanciesOf(CrossFileReferences.ReferenceCheck check)

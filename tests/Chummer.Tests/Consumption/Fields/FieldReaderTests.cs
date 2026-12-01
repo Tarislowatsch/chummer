@@ -123,14 +123,14 @@ namespace Chummer.Tests.Consumption.Fields
 		}
 
 		[Fact]
-		public void EveryConsumerLineStillSelectsItsGroup()
+		public void EveryConsumerStillSelectsItsGroup()
 		{
 			string[] moved = FieldReaders.Readers
-				.Where(reader => !FieldReaders.ConsumerLineSelectsGroup(reader, NameLookups.AllLiterals))
-				.Select(reader => reader.Key + ": " + reader.Consumer)
+				.Select(reader => FieldReaders.ConsumerFailure(reader))
+				.Where(failure => failure != null)
 				.ToArray();
 
-			FailureReport.AssertNoneInFull("Re-read these consumers and fix the line", moved);
+			FailureReport.AssertNoneInFull("Re-read these consumers and fix their anchors", moved);
 		}
 
 		// - key "file handler/field": the field has no effect on the character

@@ -10,6 +10,8 @@ namespace Chummer.Tests.Rulebook
 	// - each case mirrors one lookup shape a rule in CrossFileReferences relies on
 	public class CrossFileReferenceDetectionTests
 	{
+		private static readonly SourceAnchor NoConsumer = new SourceAnchor("x.cs", "X.Read", "Read()");
+
 		private const string Weapons =
 			"<chummer><weapons>"
 			+ "<weapon><name>Spur</name><category>Cyberware Blades</category></weapon>"
@@ -92,7 +94,7 @@ namespace Chummer.Tests.Rulebook
 		[Fact]
 		public void ReferenceFoundOnlyInTheFallbackTargetResolves()
 		{
-			CrossFileReferences.ReferenceRule rule = new CrossFileReferences.ReferenceRule("test", "x.cs:1", "",
+			CrossFileReferences.ReferenceRule rule = new CrossFileReferences.ReferenceRule("test", NoConsumer,
 				"source.xml", "//quality/required/metatype", ByText(),
 				new[]
 				{
@@ -186,7 +188,7 @@ namespace Chummer.Tests.Rulebook
 		[Fact]
 		public void AnyFileRuleReadsReferencesFromEveryFile()
 		{
-			CrossFileReferences.ReferenceRule rule = new CrossFileReferences.ReferenceRule("test", "x.cs:1", "",
+			CrossFileReferences.ReferenceRule rule = new CrossFileReferences.ReferenceRule("test", NoConsumer,
 				CrossFileReferences.AnyFile, "//addweapon", ByText(), new[] { Target("weapons.xml", "/x") });
 
 			Assert.Single(CrossFileReferences.ReferencesIn("other.xml",
@@ -211,7 +213,7 @@ namespace Chummer.Tests.Rulebook
 		[Fact]
 		public void ListSeparatorOnACompositeKeyIsRejected()
 		{
-			Assert.Throws<System.ArgumentException>(() => new CrossFileReferences.ReferenceRule("test", "x.cs:1", "",
+			Assert.Throws<System.ArgumentException>(() => new CrossFileReferences.ReferenceRule("test", NoConsumer,
 				"source.xml", "//none", NameAndCategory(optionalCategory: false),
 				new[] { Target("gear.xml", "/chummer/gears/gear") }, ','));
 		}
@@ -281,20 +283,20 @@ namespace Chummer.Tests.Rulebook
 		private static CrossFileReferences.ReferenceRule Rule(CrossFileReferences.Target target,
 			IReadOnlyList<CrossFileReferences.KeyField> keyFields = null)
 		{
-			return new CrossFileReferences.ReferenceRule("test", "x.cs:1", "", "source.xml", "//none",
+			return new CrossFileReferences.ReferenceRule("test", NoConsumer, "source.xml", "//none",
 				keyFields ?? ByText(), new[] { target });
 		}
 
 		private static CrossFileReferences.ReferenceRule ListRule(CrossFileReferences.Target target)
 		{
-			return new CrossFileReferences.ReferenceRule("test", "x.cs:1", "", "source.xml", "//none",
+			return new CrossFileReferences.ReferenceRule("test", NoConsumer, "source.xml", "//none",
 				new[] { new CrossFileReferences.KeyField(".", ".", false) }, new[] { target }, ',');
 		}
 
 		private static CrossFileReferences.ReferenceRule WithSource(CrossFileReferences.ReferenceRule rule,
 			string sourceXPath)
 		{
-			return new CrossFileReferences.ReferenceRule(rule.Id, rule.Consumer, rule.Reads, rule.SourceFile,
+			return new CrossFileReferences.ReferenceRule(rule.Id, rule.Consumer, rule.SourceFile,
 				sourceXPath, rule.KeyFields, rule.Targets, rule.ListSeparator);
 		}
 

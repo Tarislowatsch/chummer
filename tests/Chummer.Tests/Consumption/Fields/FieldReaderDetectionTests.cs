@@ -55,7 +55,7 @@ namespace Chummer.Tests.Consumption.Fields
 			XmlDocument document = Xml.Parse("<chummer><metamagics><metamagic><name>M</name><required>"
 				+ "<oneof><quality>Q</quality></oneof></required></metamagic></metamagics></chummer>");
 			FieldReaders.RequirementReader powers = new FieldReaders.RequirementReader(
-				"powers.xml", "powers/power", "required/oneof", "frmSelectPower.cs:1", FieldReaders.ReadStyle.PathLiterals);
+				"powers.xml", "powers/power", "required/oneof", AnchorIn("frmSelectPower.cs"), FieldReaders.ReadStyle.PathLiterals);
 
 			FieldReaders.RequirementUse unread = Assert.Single(FieldReaders.UnreadRequirements(
 				FieldReaders.RequirementUsesIn("metamagic.xml", "metamagic.xml", document),
@@ -70,7 +70,7 @@ namespace Chummer.Tests.Consumption.Fields
 			XmlDocument document = Xml.Parse("<chummer><powers><power><name>P</name><required>"
 				+ "<oneof><quality>Q</quality></oneof></required></power></powers></chummer>");
 			FieldReaders.RequirementReader powers = new FieldReaders.RequirementReader(
-				"powers.xml", "powers/power", "required/oneof", "frmSelectPower.cs:1", FieldReaders.ReadStyle.PathLiterals);
+				"powers.xml", "powers/power", "required/oneof", AnchorIn("frmSelectPower.cs"), FieldReaders.ReadStyle.PathLiterals);
 
 			Assert.Empty(FieldReaders.UnreadRequirements(
 				FieldReaders.RequirementUsesIn("custom content/pack/custom_powers.xml", "powers.xml", document),
@@ -171,7 +171,7 @@ namespace Chummer.Tests.Consumption.Fields
 				new NameLookups.Literal("clsLog.cs:51", "required/allof/x"),
 			};
 			FieldReaders.RequirementReader metamagic = new FieldReaders.RequirementReader("metamagic.xml",
-				"metamagics/metamagic", "required/allof", "frmSelectMetamagic.cs:10", FieldReaders.ReadStyle.PathLiterals);
+				"metamagics/metamagic", "required/allof", AnchorIn("frmSelectMetamagic.cs"), FieldReaders.ReadStyle.PathLiterals);
 
 			Assert.Equal(
 				new[] { "frmSelectMetamagic.cs:12", "frmSelectMetamagic.cs:20", "frmSelectSpell.cs:30",
@@ -185,20 +185,41 @@ namespace Chummer.Tests.Consumption.Fields
 					.Select(literal => literal.Site));
 		}
 
-		[Theory]
-		[InlineData("frmSelectQuality.cs:529", true)]
-		[InlineData("frmSelectQuality.cs:530", false)]
-		public void AConsumerLineMustHoldTheGroupLiteral(string consumer, bool expected)
+		private static readonly string[] ConsumerSource =
 		{
-			NameLookups.Literal[] literals =
-			{
-				new NameLookups.Literal("frmSelectQuality.cs:529", "required/oneof"),
-				new NameLookups.Literal("frmSelectQuality.cs:530", "required/oneofx"),
-			};
-			FieldReaders.RequirementReader reader = new FieldReaders.RequirementReader("qualities.xml",
-				"qualities/quality", "required/oneof", consumer, FieldReaders.ReadStyle.NameDispatch);
+			"public class frmSelectQuality",
+			"{",
+			"	private bool RequirementMet(XmlNode objXmlQuality)",
+			"	{",
+			"		XmlNodeList objNear = objXmlQuality.SelectNodes(\"required/oneofx\");",
+			"		XmlNodeList objRequired = objXmlQuality.SelectNodes(\"required/oneof\");",
+			"	}",
+			"",
+			"	private void Other(XmlNode objXmlQuality)",
+			"	{",
+			"		XmlNodeList objAll = objXmlQuality.SelectNodes(\"required/allof\");",
+			"	}",
+			"}",
+		};
 
-			Assert.Equal(expected, FieldReaders.ConsumerLineSelectsGroup(reader, literals));
+		// - both halves: the anchor must resolve, then its line must select the group
+		[Theory]
+		[InlineData("SelectNodes(\"required/oneof\")", null)]
+		[InlineData("SelectNodes(\"required/oneofx\")", "frmSelectQuality.cs:5 selects no required/oneof")]
+		[InlineData("SelectNodes(\"required/allof\")", "snippet not in frmSelectQuality.RequirementMet")]
+		public void AConsumerMustResolveToALineThatSelectsTheGroup(string snippet, string failure)
+		{
+			FieldReaders.RequirementReader reader = new FieldReaders.RequirementReader("qualities.xml",
+				"qualities/quality", "required/oneof",
+				new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet", snippet),
+				FieldReaders.ReadStyle.NameDispatch);
+
+			string actual = FieldReaders.ConsumerFailure(reader, SourceLines.Of(ConsumerSource));
+
+			if (failure == null)
+				Assert.Null(actual);
+			else
+				Assert.EndsWith(failure, actual);
 		}
 
 		[Fact]
@@ -578,9 +599,14 @@ namespace Chummer.Tests.Consumption.Fields
 				() => FieldReaders.BranchOf("addskill", "x.cs", SourceLines.Of(HandlerSource)));
 		}
 
+		private static SourceAnchor AnchorIn(string file)
+		{
+			return new SourceAnchor(file, "X.Read", "Read()");
+		}
+
 		private static FieldReaders.RequirementReader Reader(string group, FieldReaders.ReadStyle style)
 		{
-			return new FieldReaders.RequirementReader("qualities.xml", "qualities/quality", group, "frmSelectQuality.cs:1", style);
+			return new FieldReaders.RequirementReader("qualities.xml", "qualities/quality", group, AnchorIn("frmSelectQuality.cs"), style);
 		}
 	}
 }

@@ -20,14 +20,15 @@ namespace Chummer.Tests.Consumption.Expressions
 				string[] drains = DrainExpressions.DrainValuesFor(consumer.DataFile).ToArray();
 				Assert.True(drains.Length > 0, consumer.DataFile + " yields no <drain> to check.");
 
+				string site = SiteOf(consumer.Start);
 				DrainExpressions.Chain chain;
-				Assert.True(chains.TryGetValue(consumer.Site, out chain), "No attribute chain starts at " + consumer.Site + ".");
+				Assert.True(chains.TryGetValue(site, out chain), "No attribute chain starts at " + site + ".");
 
 				foreach (string drain in drains)
 				{
 					string failure = DrainExpressions.FailureOf(drain, chain.Codes);
 					if (failure != null)
-						failures.Add(consumer.Site + ": " + consumer.DataFile + " '" + drain + "' " + failure);
+						failures.Add(site + ": " + consumer.DataFile + " '" + drain + "' " + failure);
 				}
 			}
 
@@ -38,16 +39,18 @@ namespace Chummer.Tests.Consumption.Expressions
 		[Fact]
 		public void EveryWideAttributeChainIsClassified()
 		{
-			string[] found = DrainExpressions.ApplicationChains()
+			DrainExpressions.Chain[] found = DrainExpressions.ApplicationChains()
 				.Where(chain => chain.Codes.Distinct(StringComparer.Ordinal).Count() >= DrainExpressions.MinimumChainCodes)
-				.Select(chain => chain.Site)
 				.ToArray();
-			string[] listed = DrainExpressions.Consumers.Select(consumer => consumer.Site)
-				.Concat(DrainExpressions.OtherChains.Keys)
+			string[] listed = DrainExpressions.Consumers.Select(consumer => consumer.Start)
+				.Concat(DrainExpressions.OtherChains.Select(other => other.Start))
+				.Select(SiteOf)
 				.ToArray();
 
-			string[] differences = found.Except(listed, StringComparer.Ordinal).Select(site => "unlisted " + site)
-				.Concat(listed.Except(found, StringComparer.Ordinal).Select(site => "no chain at " + site))
+			string[] differences = found.Where(chain => !listed.Contains(chain.Site, StringComparer.Ordinal))
+				.Select(chain => "unlisted " + chain.Site + " in " + chain.Member)
+				.Concat(listed.Except(found.Select(chain => chain.Site), StringComparer.Ordinal)
+					.Select(site => "no chain at " + site))
 				.ToArray();
 
 			FailureReport.AssertNoneInFull("Attribute chains and the consumer table disagree", differences);
@@ -58,19 +61,27 @@ namespace Chummer.Tests.Consumption.Expressions
 		[Fact]
 		public void OnlyTheKnownSitesReadDrain()
 		{
+			const string read = "[\"drain\"]";
 			Assert.Equal(
 				new[]
 				{
-					"clsCharacter.cs:1640",
-					"clsCharacter.cs:1666",
-					"frmCareer.cs:987",
-					"frmCareer.cs:1016",
-					"frmCareer.cs:19664",
-					"frmCareer.cs:19701",
-					"frmCreate.cs:13978",
-					"frmCreate.cs:14101",
-				},
+					new SourceAnchor("clsCharacter.cs", "Character.PrintToStream", read, 1, 2),
+					new SourceAnchor("clsCharacter.cs", "Character.PrintToStream", read, 2, 2),
+					new SourceAnchor("frmCareer.cs", "frmCareer.frmCareer_Load", read, 1, 2),
+					new SourceAnchor("frmCareer.cs", "frmCareer.frmCareer_Load", read, 2, 2),
+					new SourceAnchor("frmCareer.cs", "frmCareer.cboTradition_SelectedIndexChanged", read),
+					new SourceAnchor("frmCareer.cs", "frmCareer.cboStream_SelectedIndexChanged", read),
+					new SourceAnchor("frmCreate.cs", "frmCreate.cboTradition_SelectedIndexChanged", read),
+					new SourceAnchor("frmCreate.cs", "frmCreate.cboStream_SelectedIndexChanged", read),
+				}.Select(SiteOf),
 				DrainExpressions.DrainReadSites());
+		}
+
+		// - an anchor that does not resolve shows up as its own entry in the comparison
+		private static string SiteOf(SourceAnchor anchor)
+		{
+			SourceAnchors.Resolution resolution = SourceAnchors.Resolve(anchor);
+			return resolution.Failure == null ? resolution.Site : "unresolved " + SourceAnchors.FailureOf(anchor);
 		}
 	}
 }

@@ -15,62 +15,81 @@ namespace Chummer.Tests.Consumption.Expressions
 	{
 		public sealed class Consumer
 		{
-			public Consumer(string site, string dataFile)
+			public Consumer(SourceAnchor start, string dataFile)
 			{
-				Site = site;
+				Start = start;
 				DataFile = dataFile;
 			}
 
-			// - file:line of the chain's first Replace
-			public string Site { get; }
+			// - the chain's first Replace
+			public SourceAnchor Start { get; }
 
 			public string DataFile { get; }
 		}
+
+		private const string Print = "clsCharacter.cs";
+		private const string Career = "frmCareer.cs";
+		private const string Create = "frmCreate.cs";
+		private const string PrintDrain = "string strDrain = strDrainAtt.Replace(";
+		private const string FormDrain = "string strDrain = lblDrainAttributes.Text.Replace(";
+		private const string FormFading = "string strFading = lblFadingAttributes.Text.Replace(";
 
 		// - traditions feed the MAG chains, streams the RES chains
 		// - the forms read the label filled from <drain>, not the node itself
 		public static readonly IReadOnlyList<Consumer> Consumers = new[]
 		{
-			new Consumer("clsCharacter.cs:1643", "traditions.xml"),
-			new Consumer("clsCharacter.cs:1669", "streams.xml"),
-			new Consumer("frmCareer.cs:993", "traditions.xml"),
-			new Consumer("frmCareer.cs:1022", "streams.xml"),
-			new Consumer("frmCareer.cs:19113", "traditions.xml"),
-			new Consumer("frmCareer.cs:21980", "traditions.xml"),
-			new Consumer("frmCareer.cs:22017", "streams.xml"),
-			new Consumer("frmCreate.cs:13679", "traditions.xml"),
-			new Consumer("frmCreate.cs:16487", "traditions.xml"),
-			new Consumer("frmCreate.cs:16513", "streams.xml"),
+			new Consumer(new SourceAnchor(Print, "Character.PrintToStream", PrintDrain, 1, 2), "traditions.xml"),
+			new Consumer(new SourceAnchor(Print, "Character.PrintToStream", PrintDrain, 2, 2), "streams.xml"),
+			new Consumer(new SourceAnchor(Career, "frmCareer.frmCareer_Load", FormDrain), "traditions.xml"),
+			new Consumer(new SourceAnchor(Career, "frmCareer.frmCareer_Load", FormFading), "streams.xml"),
+			new Consumer(new SourceAnchor(Career, "frmCareer.treSpells_AfterSelect", FormDrain), "traditions.xml"),
+			new Consumer(new SourceAnchor(Career, "frmCareer.UpdateCharacterInfo", FormDrain), "traditions.xml"),
+			new Consumer(new SourceAnchor(Career, "frmCareer.UpdateCharacterInfo", FormFading), "streams.xml"),
+			new Consumer(new SourceAnchor(Create, "frmCreate.treSpells_AfterSelect", FormDrain), "traditions.xml"),
+			new Consumer(new SourceAnchor(Create, "frmCreate.UpdateCharacterInfo", FormDrain), "traditions.xml"),
+			new Consumer(new SourceAnchor(Create, "frmCreate.UpdateCharacterInfo", FormFading), "streams.xml"),
 		};
 
+		private const string DrainTip = "strTip = lblDrainAttributes.Text.Replace(";
+		private const string FadingTip = "strTip = lblFadingAttributes.Text.Replace(";
+		private const string DrainLabel = "lblDrainAttributes.Text = lblDrainAttributes.Text.Replace(\"BOD\"";
+		private const string FadingLabel = "lblFadingAttributes.Text = lblFadingAttributes.Text.Replace(\"BOD\"";
+		private const string AttributeTotal = "strAttributes = strAttributes.Replace(\"BOD\"";
+
 		// - every other chain wide enough to look like a drain consumer
-		public static readonly IReadOnlyDictionary<string, string> OtherChains =
-			new Dictionary<string, string>(StringComparer.Ordinal)
-			{
-				{ "clsImprovement.cs:1065", "ValueToInt bonus values" },
-				{ "frmCareer.cs:19126", "drain tooltip text" },
-				{ "frmCareer.cs:19665", "localizes the drain label" },
-				{ "frmCareer.cs:19702", "localizes the fading label" },
-				{ "frmCareer.cs:22031", "fading tooltip text" },
-				{ "frmCreate.cs:13692", "drain tooltip text" },
-				{ "frmCreate.cs:13979", "localizes the drain label" },
-				{ "frmCreate.cs:16527", "fading tooltip text" },
-				{ "frmSelectQuality.cs:664", "attributetotal requirements" },
-				{ "frmSelectQuality.cs:969", "attributetotal requirements" },
-			};
+		public static readonly IReadOnlyList<(SourceAnchor Start, string Reason)> OtherChains = new[]
+		{
+			(new SourceAnchor("clsImprovement.cs", "ImprovementManager.ValueToInt", "strValue = strValue.Replace(\"BOD\""),
+				"ValueToInt bonus values"),
+			(new SourceAnchor(Career, "frmCareer.treSpells_AfterSelect", DrainTip), "drain tooltip text"),
+			(new SourceAnchor(Career, "frmCareer.cboTradition_SelectedIndexChanged", DrainLabel), "localizes the drain label"),
+			(new SourceAnchor(Career, "frmCareer.cboStream_SelectedIndexChanged", FadingLabel), "localizes the fading label"),
+			(new SourceAnchor(Career, "frmCareer.UpdateCharacterInfo", FadingTip), "fading tooltip text"),
+			(new SourceAnchor(Create, "frmCreate.treSpells_AfterSelect", DrainTip), "drain tooltip text"),
+			(new SourceAnchor(Create, "frmCreate.cboTradition_SelectedIndexChanged", DrainLabel), "localizes the drain label"),
+			(new SourceAnchor(Create, "frmCreate.UpdateCharacterInfo", FadingTip), "fading tooltip text"),
+			(new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet", AttributeTotal, 1, 2),
+				"attributetotal requirements"),
+			(new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet", AttributeTotal, 2, 2),
+				"attributetotal requirements"),
+		};
 
 		// - fewer codes is a single-purpose formula: weapon damage STR, spell range MAG
 		public const int MinimumChainCodes = 5;
 
 		public sealed class Chain
 		{
-			public Chain(string site, IReadOnlyList<string> codes)
+			public Chain(string site, string member, IReadOnlyList<string> codes)
 			{
 				Site = site;
+				Member = member;
 				Codes = codes;
 			}
 
 			public string Site { get; }
+
+			// - what an anchor for an unlisted chain names
+			public string Member { get; }
 
 			// - in the order the consumer substitutes them
 			public IReadOnlyList<string> Codes { get; }
@@ -87,6 +106,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			IReadOnlyDictionary<string, string> english)
 		{
 			string[] code = source.Code;
+			string[] members = SourceMembers.EnclosingMembers(source);
 			List<string> codes = new List<string>();
 			int start = -1;
 
@@ -105,7 +125,7 @@ namespace Chummer.Tests.Consumption.Expressions
 				}
 
 				if (start >= 0)
-					yield return new Chain(fileName + ":" + (start + 1), codes.ToArray());
+					yield return new Chain(fileName + ":" + (start + 1), members[start], codes.ToArray());
 
 				start = -1;
 				codes.Clear();
