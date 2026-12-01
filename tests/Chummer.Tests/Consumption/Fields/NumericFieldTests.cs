@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Chummer.Tests.Domain;
@@ -10,8 +11,15 @@ namespace Chummer.Tests.Consumption.Fields
 	// - an unguarded Convert on a bad value closes the app, nothing upstream catches it
 	// - inside a Create's empty catch the same value turns into 0 without a word
 	// - the .xsd files type most of these fields as plain strings
-	public class NumericFieldTests
+	public class NumericFieldTests : ContractTests<NumericFields.Contract>
 	{
+		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
+			new Dictionary<string, int>(StringComparer.Ordinal)
+			{
+				{ nameof(NumericFields.Entities), 16 },
+				{ nameof(NumericFields.PackEntities), 15 },
+			};
+
 		[Theory]
 		[MemberData(nameof(NumericFields.Entities), MemberType = typeof(NumericFields))]
 		public void EveryValueACreateConvertsParsesAsItsType(string entity)

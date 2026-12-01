@@ -32,6 +32,16 @@ namespace Chummer.Tests.Kernel
 					contract => contract.IncludesPacks, StringComparer.Ordinal));
 		}
 
+		// - a contract without its ContractTests subclass has no case pins at all
+		[Fact]
+		public void EveryContractHasOneCasePinClass()
+		{
+			PinReport.AssertEqual("Case-pin classes per contract",
+				RuleCorpus.Contracts.ToDictionary(contract => contract.GetType().FullName, contract => 1,
+					StringComparer.Ordinal),
+				CasePins.TestClassesPerContract(CasePins.RunnableTypes));
+		}
+
 		// - names the failing contract and file in one place
 		[Fact]
 		public void EveryContractExtractsFromEveryFileInItsScope()

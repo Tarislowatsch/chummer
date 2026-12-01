@@ -6,8 +6,11 @@ using Xunit;
 
 namespace Chummer.Tests.Consumption.Bonus
 {
-	public class BonusValueTests
+	public class BonusValueTests : ContractTests<BonusValues.Contract>
 	{
+		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
+			new Dictionary<string, int>(StringComparer.Ordinal);
+
 		private static readonly IReadOnlyDictionary<string, string> KnownFailures =
 			new Dictionary<string, string>(StringComparer.Ordinal);
 

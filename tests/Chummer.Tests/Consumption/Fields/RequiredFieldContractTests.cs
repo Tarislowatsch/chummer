@@ -12,8 +12,16 @@ namespace Chummer.Tests.Consumption.Fields
 	// - Gear.Create reads <avail> unguarded (clsEquipment.cs:9552): a missing field closes the app
 	// - nothing on the way out catches the throw (clsXmlManager.cs:145 rethrows unfiltered)
 	// - the .xsd files were aligned with the data, never with what a Create dereferences
-	public class RequiredFieldContractTests
+	public class RequiredFieldContractTests : ContractTests<RequiredFields.Contract>
 	{
+		// - PackEntities: one case per pack file and rule that reaches an entry there
+		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
+			new Dictionary<string, int>(StringComparer.Ordinal)
+			{
+				{ nameof(RequiredFields.Entities), 29 },
+				{ nameof(RequiredFields.PackEntities), 18 },
+			};
+
 		[Theory]
 		[MemberData(nameof(RequiredFields.Entities), MemberType = typeof(RequiredFields))]
 		public void EveryEntryCarriesTheFieldsItsCreateReadsUnguarded(string entity)

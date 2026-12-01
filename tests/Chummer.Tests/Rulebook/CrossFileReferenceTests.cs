@@ -9,8 +9,15 @@ namespace Chummer.Tests.Rulebook
 {
 	// - the table is hand-read off the consumers: a lookup it does not list stays unchecked
 	// - the guards below catch a rule gone vacant or a consumer gone, not a missing rule
-	public class CrossFileReferenceTests
+	public class CrossFileReferenceTests : ContractTests<CrossFileReferences.Contract>
 	{
+		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
+			new Dictionary<string, int>(StringComparer.Ordinal)
+			{
+				{ nameof(CrossFileReferences.PackRuleIds), 16 },
+				{ nameof(CrossFileReferences.RuleIds), 100 },
+			};
+
 		// - fixing one changes the ranges a weapon shows: a behaviour change, not a tidy-up
 		// - format: <rule id>: <key>, copied from the failure output
 		private static readonly HashSet<string> KnownUnresolvedReferences = new HashSet<string>(StringComparer.Ordinal)
