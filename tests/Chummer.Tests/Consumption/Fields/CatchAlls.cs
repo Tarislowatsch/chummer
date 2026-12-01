@@ -22,7 +22,7 @@ namespace Chummer.Tests.Consumption.Fields
 			return CatchAll.Matches(string.Join("\n", source.Bare)).Count;
 		}
 
-		// - "path under Chummer/" -> catch-alls, exact: a ratchet that may only go down
+		// - "path under Chummer/" -> catch-alls, exact
 		// - a new catch-all fails here, a removed one must lower its entry
 		public static readonly IReadOnlyDictionary<string, int> KnownCatchAlls =
 			new Dictionary<string, int>(StringComparer.Ordinal)
