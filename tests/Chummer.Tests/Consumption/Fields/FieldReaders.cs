@@ -80,7 +80,7 @@ namespace Chummer.Tests.Consumption.Fields
 		// One consumer that reads one requirement group of one file.
 		public sealed class RequirementReader
 		{
-			public RequirementReader(string file, string itemPath, string group, string consumer, ReadStyle style)
+			public RequirementReader(string file, string itemPath, string group, SourceAnchor consumer, ReadStyle style)
 			{
 				File = file;
 				ItemPath = itemPath;
@@ -95,10 +95,8 @@ namespace Chummer.Tests.Consumption.Fields
 
 			public string Group { get; }
 
-			// - "file.cs:line" of the loop or the first literal it is read off
-			public string Consumer { get; }
-
-			public string ConsumerFile => Consumer.Substring(0, Consumer.IndexOf(':'));
+			// - the loop or the first literal it is read off
+			public SourceAnchor Consumer { get; }
 
 			public ReadStyle Style { get; }
 
@@ -110,19 +108,33 @@ namespace Chummer.Tests.Consumption.Fields
 		public static readonly IReadOnlyList<RequirementReader> Readers = new[]
 		{
 			new RequirementReader("echoes.xml", "echoes/echo", "required/allof",
-				"frmSelectMetamagic.cs:264", ReadStyle.PathLiterals),
+				new SourceAnchor("frmSelectMetamagic.cs", "frmSelectMetamagic.RequirementMet",
+					"SelectNodes(\"required/allof/metamagic\")"),
+				ReadStyle.PathLiterals),
 			new RequirementReader("metamagic.xml", "metamagics/metamagic", "required/allof",
-				"frmSelectMetamagic.cs:264", ReadStyle.PathLiterals),
+				new SourceAnchor("frmSelectMetamagic.cs", "frmSelectMetamagic.RequirementMet",
+					"SelectNodes(\"required/allof/metamagic\")"),
+				ReadStyle.PathLiterals),
 			new RequirementReader("powers.xml", "powers/power", "required/allof",
-				"frmSelectPower.cs:255", ReadStyle.PathLiterals),
+				new SourceAnchor("frmSelectPower.cs", "frmSelectPower.AcceptForm",
+					"SelectNodes(\"required/allof/quality\")"),
+				ReadStyle.PathLiterals),
 			new RequirementReader("powers.xml", "powers/power", "required/oneof",
-				"frmSelectPower.cs:274", ReadStyle.PathLiterals),
+				new SourceAnchor("frmSelectPower.cs", "frmSelectPower.AcceptForm",
+					"SelectNodes(\"required/oneof/quality\")"),
+				ReadStyle.PathLiterals),
 			new RequirementReader("qualities.xml", "qualities/quality", "forbidden/oneof",
-				"frmSelectQuality.cs:429", ReadStyle.NameDispatch),
+				new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet",
+					"SelectNodes(\"forbidden/oneof\")"),
+				ReadStyle.NameDispatch),
 			new RequirementReader("qualities.xml", "qualities/quality", "required/oneof",
-				"frmSelectQuality.cs:529", ReadStyle.NameDispatch),
+				new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet",
+					"SelectNodes(\"required/oneof\")"),
+				ReadStyle.NameDispatch),
 			new RequirementReader("qualities.xml", "qualities/quality", "required/allof",
-				"frmSelectQuality.cs:833", ReadStyle.NameDispatch),
+				new SourceAnchor("frmSelectQuality.cs", "frmSelectQuality.RequirementMet",
+					"SelectNodes(\"required/allof\")"),
+				ReadStyle.NameDispatch),
 		};
 
 		// One place a literal names a requirement block: bare, as a group, or with a tag below it.
@@ -193,17 +205,18 @@ namespace Chummer.Tests.Consumption.Fields
 		private static bool IsListed(string file, RequirementMention mention, RequirementReader[] readers,
 			IReadOnlyDictionary<string, string> extraReaders)
 		{
-			IEnumerable<RequirementReader> inFile = readers.Where(reader => reader.ConsumerFile == file);
+			IEnumerable<RequirementReader> inFile = readers.Where(reader => reader.Consumer.File == file);
 			bool read = mention.Group == null
 				? inFile.Any(reader => reader.Group.Split('/')[0] == mention.Block)
 				: inFile.Any(reader => reader.Group == mention.Group);
 			return read || extraReaders.ContainsKey(file + " " + mention.Display);
 		}
 
-		// - the line in Consumer must still hold the group's literal: a shifted file leaves a dead pointer
-		public static bool ConsumerLineSelectsGroup(RequirementReader reader, IEnumerable<NameLookups.Literal> literals)
+		// - the line the consumer anchor resolves to must hold the group's literal
+		public static bool ConsumerLineSelectsGroup(RequirementReader reader, string site,
+			IEnumerable<NameLookups.Literal> literals)
 		{
-			return literals.Any(literal => literal.Site == reader.Consumer
+			return literals.Any(literal => literal.Site == site
 				&& (literal.Text == reader.Group || literal.Text.StartsWith(reader.Group + "/", StringComparison.Ordinal)));
 		}
 
@@ -217,7 +230,7 @@ namespace Chummer.Tests.Consumption.Fields
 			{
 				string prefix = reader.Group + "/";
 				return new HashSet<string>(
-					NameLookups.LiteralsIn(reader.ConsumerFile, source)
+					NameLookups.LiteralsIn(reader.Consumer.File, source)
 						.Where(literal => literal.Text.StartsWith(prefix, StringComparison.Ordinal))
 						.Select(literal => Identifier.Match(literal.Text.Substring(prefix.Length)).Value)
 						.Where(tag => tag.Length > 0),
@@ -231,7 +244,7 @@ namespace Chummer.Tests.Consumption.Fields
 				.ToArray();
 			if (starts.Length != 1)
 			{
-				throw new InvalidOperationException(reader.Consumer + " must select \"" + reader.Group
+				throw new InvalidOperationException(reader.Consumer.Display + " must select \"" + reader.Group
 					+ "\" exactly once, found " + starts.Length);
 			}
 
@@ -250,7 +263,7 @@ namespace Chummer.Tests.Consumption.Fields
 		private static readonly Lazy<IReadOnlyDictionary<RequirementReader, IReadOnlyCollection<string>>> CachedTags =
 			new Lazy<IReadOnlyDictionary<RequirementReader, IReadOnlyCollection<string>>>(() =>
 				Readers.ToDictionary(reader => reader,
-					reader => TagsReadBy(reader, SourceCorpus.File(reader.ConsumerFile).Source)));
+					reader => TagsReadBy(reader, SourceCorpus.File(reader.Consumer.File).Source)));
 
 		// One child of a requirement group, or of the block itself when it has no group.
 		public sealed class RequirementUse
