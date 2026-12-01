@@ -3,7 +3,6 @@ using System.Xml;
 
 namespace Chummer.Tests.Kernel
 {
-	// One data file as a contract sees it during the single parse.
 	public sealed class ParsedFile
 	{
 		public ParsedFile(DataPaths.DataFile file, XmlDocument document)

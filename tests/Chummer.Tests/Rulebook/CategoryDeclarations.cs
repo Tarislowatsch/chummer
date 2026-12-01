@@ -161,7 +161,7 @@ namespace Chummer.Tests.Rulebook
 		{
 			List<CategoryContract> contracts = new List<CategoryContract>();
 
-			foreach (RuleCorpus.RuleFile file in RuleCorpus.Files)
+			foreach (RuleCorpus.RuleFile file in RuleCorpus.FilesExtracting<FileCategories>())
 			{
 				FileCategories categories = file.Slice<FileCategories>();
 				foreach (IGrouping<string, CategoryUsage> collection in categories.Usages
@@ -291,7 +291,6 @@ namespace Chummer.Tests.Rulebook
 				.Where(node => node.NodeType == XmlNodeType.Element && !IsDeclarationBlock(node.Name));
 		}
 
-		// One file's declaration blocks and the categories its catalogue entries use.
 		public sealed class FileCategories
 		{
 			public FileCategories(IReadOnlyDictionary<string, IReadOnlyCollection<string>> declarations,

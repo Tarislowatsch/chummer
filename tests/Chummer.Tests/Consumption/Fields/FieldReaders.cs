@@ -707,7 +707,6 @@ namespace Chummer.Tests.Consumption.Fields
 
 		public static IReadOnlyList<HandlerField> AllHandlerFields => CachedCorpus.Value.Fields;
 
-		// One file's element names, requirement uses and handler fields.
 		public sealed class FileReads
 		{
 			public FileReads(IReadOnlyList<ElementName> names, IReadOnlyList<RequirementUse> uses,

@@ -103,7 +103,7 @@ namespace Chummer.Tests.Consumption.Bonus
 		// - only files with a bonus tag: the rest would contribute empty, always-green cases
 		public static IEnumerable<object[]> TopLevelRuleXmlFilesWithBonuses()
 		{
-			return RuleCorpus.Files
+			return RuleCorpus.FilesExtracting<IReadOnlyList<BonusTag>>()
 				.Where(file => file.Slice<IReadOnlyList<BonusTag>>().Count > 0)
 				.Select(file => new object[] { file.FilePath });
 		}

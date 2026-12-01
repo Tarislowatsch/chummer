@@ -15,6 +15,16 @@ namespace Chummer.Tests.Kernel
 			Assert.Contains("'Armor.cost' declared 2 times", error.Message);
 		}
 
+		// - Checks-only consumers never call For
+		[Fact]
+		public void TwoChecksSharingAnIdAreRejectedWithoutALookup()
+		{
+			CheckIndex<string> index = new CheckIndex<string>(() => new[] { "Armor.cost", "Armor.cost" }, id => id);
+
+			InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => index.All);
+			Assert.Contains("'Armor.cost' declared 2 times", error.Message);
+		}
+
 		[Fact]
 		public void AnUnknownIdIsNamedInTheError()
 		{

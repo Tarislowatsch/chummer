@@ -234,9 +234,12 @@ namespace Chummer.Tests.Consumption.Fields
 			return nodes;
 		}
 
+		// - from the declarations, not the corpus: see RequiredFields.Entities
 		public static IEnumerable<object[]> Entities()
 		{
-			return TopLevel.All.Select(check => check.Entity)
+			return EntityTypes.All
+				.Where(type => ConvertedFields.ContainsKey(type.ClassName))
+				.Select(type => type.Name)
 				.OrderBy(entity => entity, StringComparer.Ordinal)
 				.Select(entity => new object[] { entity });
 		}

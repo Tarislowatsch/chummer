@@ -55,7 +55,8 @@ namespace Chummer.Tests.Rulebook
 
 		private static readonly Lazy<IReadOnlyList<RuleCollection>> CachedRuleCollections =
 			new Lazy<IReadOnlyList<RuleCollection>>(
-				() => RuleCorpus.Files.SelectMany(file => file.Slice<IReadOnlyList<RuleCollection>>()).ToArray());
+				() => RuleCorpus.FilesExtracting<IReadOnlyList<RuleCollection>>()
+					.SelectMany(file => file.Slice<IReadOnlyList<RuleCollection>>()).ToArray());
 
 		// - a collection qualifies when its items carry a direct <name> child, read off the data
 		// - that rule alone excludes <version>, the declaration blocks and skills.xml's wrappers

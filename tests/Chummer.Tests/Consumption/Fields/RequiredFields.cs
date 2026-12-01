@@ -202,9 +202,10 @@ namespace Chummer.Tests.Consumption.Fields
 			public IReadOnlyList<MissingField> MissingFields { get; }
 		}
 
+		// - from the declarations, not the corpus: a throwing contract then fails its cases, not discovery
 		public static IEnumerable<object[]> Entities()
 		{
-			return TopLevel.All.Select(contract => new object[] { contract.Rule.Entity });
+			return DeclaredRules.Value.Select(rule => new object[] { rule.Entity });
 		}
 
 		public static RequiredFieldContract ContractFor(string entity)

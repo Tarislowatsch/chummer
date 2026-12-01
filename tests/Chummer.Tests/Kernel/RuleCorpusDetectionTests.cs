@@ -22,10 +22,22 @@ namespace Chummer.Tests.Kernel
 			RuleCorpus.RuleFile file = RuleCorpus.Extract(Parsed(isPack: false),
 				new IFileContract[] { new Throwing(), new RootName() });
 
-			KeyNotFoundException error = Assert.Throws<KeyNotFoundException>(() => file.Slice<ThrowingSlice>());
-			Assert.Equal("No entity type named 'Lifestile'.", error.Message);
-			Assert.Same(error, file.FailureOf(typeof(ThrowingSlice)));
+			InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => file.Slice<ThrowingSlice>());
+			Assert.Contains("ThrowingSlice from probe.xml", error.Message);
+			Assert.Contains("No entity type named 'Lifestile'.", error.Message);
+			Assert.IsType<KeyNotFoundException>(error.InnerException);
+			Assert.Same(error.InnerException, file.FailureOf(typeof(ThrowingSlice)));
 			Assert.Equal("chummer", file.Slice<RootNameSlice>().Name);
+		}
+
+		[Fact]
+		public void EachSliceCallThrowsAFreshException()
+		{
+			RuleCorpus.RuleFile file = RuleCorpus.Extract(Parsed(isPack: false), new IFileContract[] { new Throwing() });
+
+			Exception first = Assert.Throws<InvalidOperationException>(() => file.Slice<ThrowingSlice>());
+			Exception second = Assert.Throws<InvalidOperationException>(() => file.Slice<ThrowingSlice>());
+			Assert.NotSame(first, second);
 		}
 
 		// - packs reach a contract only when it asks for them
@@ -54,6 +66,32 @@ namespace Chummer.Tests.Kernel
 		public void APrivateContractIsNotDiscovered()
 		{
 			Assert.Empty(RuleCorpus.ContractsAmong(new[] { typeof(RootName), typeof(Throwing) }));
+		}
+
+		[Fact]
+		public void AnOpenGenericContractIsNotDiscovered()
+		{
+			Assert.Empty(RuleCorpus.ContractsAmong(new[] { typeof(OpenProbe<>) }));
+		}
+
+		// - public: the visibility filter would already hide a private probe
+		// - the real registration sees it too: there the generic filter keeps it out
+		public sealed class OpenProbe<TSlice> : FileContract<TSlice>
+		{
+			public override TSlice Extract(ParsedFile file)
+			{
+				return default(TSlice);
+			}
+		}
+
+		// - otherwise the cached error fails every corpus consumer without naming the culprit
+		[Fact]
+		public void AContractThatCannotBeCreatedIsNamed()
+		{
+			InvalidOperationException error = Assert.Throws<InvalidOperationException>(
+				() => RuleCorpus.Instantiate(typeof(NeedsArgument)));
+
+			Assert.Contains(typeof(NeedsArgument).FullName, error.Message);
 		}
 
 		private static ParsedFile Parsed(bool isPack)
@@ -109,6 +147,21 @@ namespace Chummer.Tests.Kernel
 			public override PackRootNameSlice Extract(ParsedFile file)
 			{
 				return new PackRootNameSlice(file.Document.DocumentElement.Name);
+			}
+		}
+
+		private sealed class NeedsArgument : FileContract<RootNameSlice>
+		{
+			private readonly string _name;
+
+			public NeedsArgument(string name)
+			{
+				_name = name;
+			}
+
+			public override RootNameSlice Extract(ParsedFile file)
+			{
+				return new RootNameSlice(_name);
 			}
 		}
 

@@ -12,24 +12,28 @@ namespace Chummer.Tests.Kernel
 
 		public CheckIndex(Func<IEnumerable<TCheck>> gather, Func<TCheck, string> idOf)
 		{
-			_checks = new Lazy<IReadOnlyList<TCheck>>(() => gather().ToArray());
-			_byId = new Lazy<IReadOnlyDictionary<string, TCheck>>(() =>
+			// - checked for All too: a consumer that never looks up an id must still see duplicates
+			_checks = new Lazy<IReadOnlyList<TCheck>>(() =>
 			{
-				CaseIds.EnsureUnique(_checks.Value.Select(idOf), "These checks share a case id");
-				return _checks.Value.ToDictionary(idOf, StringComparer.Ordinal);
+				TCheck[] checks = gather().ToArray();
+				CaseIds.EnsureUnique(checks.Select(idOf), "These checks share a case id");
+				return checks;
 			});
+			_byId = new Lazy<IReadOnlyDictionary<string, TCheck>>(
+				() => _checks.Value.ToDictionary(idOf, StringComparer.Ordinal));
 		}
 
 		public IReadOnlyList<TCheck> All => _checks.Value;
 
-		// - throws naming the id: a declared rule whose file was never scanned has no check
+		// - the cause depends on the contract: a typo, a stale id or an unscanned file
 		public TCheck For(string id)
 		{
 			TCheck check;
 			if (_byId.Value.TryGetValue(id, out check))
 				return check;
 
-			throw new InvalidOperationException("No check '" + id + "': its file was not scanned.");
+			throw new InvalidOperationException("No check '" + id + "': no rule declares this id, "
+				+ "or the file it reads was not scanned.");
 		}
 	}
 }
