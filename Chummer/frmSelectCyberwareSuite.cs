@@ -81,7 +81,7 @@ namespace Chummer
 
 			_lstCyberware.Clear();
 
-			XmlNode objXmlSuite = _objXmlDocument.SelectSingleNode("/chummer/suites/suite[name = \"" + lstCyberware.Text + "\"]");
+			XmlNode objXmlSuite = _objXmlDocument.SelectSingleNode("/chummer/suites/suite[name = " + XPathLiteral.Of(lstCyberware.Text) + "]");
 			lblGrade.Text = objXmlSuite["grade"].InnerText;
 
 			decimal decTotalESS = 0.0m;
