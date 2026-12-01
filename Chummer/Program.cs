@@ -13,6 +13,7 @@ namespace Chummer
         [STAThread]
         static void Main()
         {
+            CrashHandler.Install();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 			ObsoleteRegistryValues.DeleteFromCurrentUser();

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using Xunit;
 
@@ -84,6 +85,22 @@ namespace Chummer.GoldenMaster.Tests
 			{
 				Directory.Delete(directory, true);
 			}
+		}
+
+		// - Main cannot run in a test: the source must show the install
+		// - first statement: GlobalOptions and LanguageManager can throw at start
+		[Fact]
+		public void MainInstallsTheHandlerFirst()
+		{
+			string[] lines = File.ReadAllLines(Path.Combine(Fixtures.RepoRoot, "Chummer", "Program.cs"));
+			int main = Array.FindIndex(lines, line => line.Contains("static void Main("));
+			Assert.True(main >= 0, "Program.cs has no Main");
+
+			string first = lines.Skip(main + 1)
+				.Select(line => line.Trim())
+				.First(line => line.Length > 0 && line != "{" && !line.StartsWith("//", StringComparison.Ordinal));
+
+			Assert.Equal("CrashHandler.Install();", first);
 		}
 
 		// - a log that cannot be written must not raise a second error inside the handler
