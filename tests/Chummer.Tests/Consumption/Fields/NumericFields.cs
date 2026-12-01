@@ -234,23 +234,32 @@ namespace Chummer.Tests.Consumption.Fields
 			return nodes;
 		}
 
+		// - from the declarations, not the corpus: see RequiredFields.Entities
 		public static IEnumerable<object[]> Entities()
 		{
-			return CachedChecksByEntity.Value.Keys
+			return EntityTypes.All
+				.Where(type => ConvertedFields.ContainsKey(type.ClassName))
+				.Select(type => type.Name)
 				.OrderBy(entity => entity, StringComparer.Ordinal)
 				.Select(entity => new object[] { entity });
 		}
 
 		public static NumericFieldCheck CheckFor(string entity)
 		{
-			return CachedChecksByEntity.Value[entity];
+			return TopLevel.For(entity);
 		}
 
-		private static readonly Lazy<IReadOnlyDictionary<string, NumericFieldCheck>>
-			CachedChecksByEntity =
-				new Lazy<IReadOnlyDictionary<string, NumericFieldCheck>>(
-					() => RuleCorpus.Files.SelectMany(file => file.NumericFieldChecks)
-						.ToDictionary(check => check.Entity, StringComparer.Ordinal));
+		private static readonly CheckIndex<NumericFieldCheck> TopLevel = new CheckIndex<NumericFieldCheck>(
+			() => RuleCorpus.Files.SelectMany(file => file.Slice<IReadOnlyList<NumericFieldCheck>>()),
+			check => check.Entity);
+
+		public sealed class Contract : FileContract<IReadOnlyList<NumericFieldCheck>>
+		{
+			public override IReadOnlyList<NumericFieldCheck> Extract(ParsedFile file)
+			{
+				return ChecksIn(file.FileName, file.FilePath, file.Document);
+			}
+		}
 
 		// - inside the single parse, scoped by the entity types' XPaths
 		public static IReadOnlyList<NumericFieldCheck> ChecksIn(string fileName, string xmlPath,
@@ -275,23 +284,17 @@ namespace Chummer.Tests.Consumption.Fields
 
 		public static IEnumerable<object[]> PackEntities()
 		{
-			return PackFiles.Paired()
-				.SelectMany(file => PackChecksIn(file.FilePath))
-				.Select(check => new object[] { check.FilePath, check.Entity });
+			return Packs.Cases();
 		}
 
 		public static NumericFieldCheck PackCheckFor(string packPath, string entity)
 		{
-			return PackChecksIn(packPath)
-				.Single(check => string.Equals(check.Entity, entity, StringComparison.Ordinal));
+			return Packs.For(packPath, entity);
 		}
 
-		// - only rules that reach an entry, as for the required-field contracts
-		private static IEnumerable<NumericFieldCheck> PackChecksIn(string packPath)
-		{
-			return ChecksIn(PackFiles.For(packPath).BaseFileName, packPath, Xml.Load(packPath))
-				.Where(check => check.ItemCount > 0);
-		}
+		private static readonly PackChecks<NumericFieldCheck> Packs = new PackChecks<NumericFieldCheck>(
+			(pack, document) => ChecksIn(pack.BaseFileName, pack.FilePath, document).Where(check => check.ItemCount > 0),
+			check => check.Entity);
 
 		// - public so the detection tests can drive it with hand-built XML
 		// - absent is skipped: the Create guards that read or the required-field contract pins it

@@ -142,7 +142,7 @@ namespace Chummer.Tests.Rulebook
 		{
 			IReadOnlyDictionary<string, IReadOnlyCollection<string>> declarations =
 				CategoryDeclarationsVisibleTo(file, pack);
-			ILookup<string, XmlNode> packCollections = RuleCorpus.CatalogueCollectionsIn(pack.DocumentElement)
+			ILookup<string, XmlNode> packCollections = CategoryDeclarations.CatalogueCollectionsIn(pack.DocumentElement)
 				.ToLookup(collection => collection.Name, StringComparer.Ordinal);
 			IEnumerable<string> baseCollections = CategoryDeclarations.CategoryKeyedCollections()
 				.Where(testCase => string.Equals(Path.GetFileName((string)testCase[0]), file.BaseFileName,

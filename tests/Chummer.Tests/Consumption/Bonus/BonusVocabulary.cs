@@ -103,14 +103,14 @@ namespace Chummer.Tests.Consumption.Bonus
 		// - only files with a bonus tag: the rest would contribute empty, always-green cases
 		public static IEnumerable<object[]> TopLevelRuleXmlFilesWithBonuses()
 		{
-			return RuleCorpus.Files
-				.Where(file => file.BonusTags.Count > 0)
+			return RuleCorpus.FilesExtracting<IReadOnlyList<BonusTag>>()
+				.Where(file => file.Slice<IReadOnlyList<BonusTag>>().Count > 0)
 				.Select(file => new object[] { file.FilePath });
 		}
 
 		public static IReadOnlyList<BonusTag> BonusTagsFor(string xmlPath)
 		{
-			return RuleCorpus.FileAt(xmlPath).BonusTags;
+			return RuleCorpus.FileAt(xmlPath).Slice<IReadOnlyList<BonusTag>>();
 		}
 
 		public static IEnumerable<object[]> PackFilesWithBonuses()
@@ -123,6 +123,14 @@ namespace Chummer.Tests.Consumption.Bonus
 		public static IReadOnlyList<BonusTag> BonusTagsInPack(string packPath)
 		{
 			return BonusTagsIn(PackFiles.For(packPath).BaseFileName, Xml.Load(packPath));
+		}
+
+		public sealed class Contract : FileContract<IReadOnlyList<BonusTag>>
+		{
+			public override IReadOnlyList<BonusTag> Extract(ParsedFile file)
+			{
+				return BonusTagsIn(file.FileName, file.Document);
+			}
 		}
 
 		// - public so the detection tests can drive it with hand-built XML

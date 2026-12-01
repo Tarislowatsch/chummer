@@ -707,23 +707,43 @@ namespace Chummer.Tests.Consumption.Fields
 
 		public static IReadOnlyList<HandlerField> AllHandlerFields => CachedCorpus.Value.Fields;
 
-		// - XmlDocument is not safe under xUnit's parallel classes: only immutable records leave here
+		public sealed class FileReads
+		{
+			public FileReads(IReadOnlyList<ElementName> names, IReadOnlyList<RequirementUse> uses,
+				IReadOnlyList<HandlerField> fields)
+			{
+				Names = names;
+				Uses = uses;
+				Fields = fields;
+			}
+
+			public IReadOnlyList<ElementName> Names { get; }
+
+			public IReadOnlyList<RequirementUse> Uses { get; }
+
+			public IReadOnlyList<HandlerField> Fields { get; }
+		}
+
+		// - the packs too: a user copies them into data/, where the readers meet them
+		public sealed class Contract : FileContract<FileReads>
+		{
+			public override bool IncludesPacks => true;
+
+			public override FileReads Extract(ParsedFile file)
+			{
+				return new FileReads(ElementNamesIn(file.Label, file.Document),
+					RequirementUsesIn(file.Label, file.BaseFileName, file.Document),
+					HandlerFieldsIn(file.Label, file.BaseFileName, file.Document, IndexedHandlers));
+			}
+		}
+
 		private static readonly Lazy<(IReadOnlyList<ElementName> Names, IReadOnlyList<RequirementUse> Uses,
 			IReadOnlyList<HandlerField> Fields)> CachedCorpus =
 			new Lazy<(IReadOnlyList<ElementName>, IReadOnlyList<RequirementUse>, IReadOnlyList<HandlerField>)>(() =>
 			{
-				List<ElementName> names = new List<ElementName>();
-				List<RequirementUse> uses = new List<RequirementUse>();
-				List<HandlerField> fields = new List<HandlerField>();
-				foreach (DataPaths.DataFile file in DataPaths.DataFilesWithPacks)
-				{
-					XmlDocument document = Xml.Load(file.FilePath);
-					names.AddRange(ElementNamesIn(file.Label, document));
-					uses.AddRange(RequirementUsesIn(file.Label, file.BaseFileName, document));
-					fields.AddRange(HandlerFieldsIn(file.Label, file.BaseFileName, document, IndexedHandlers));
-				}
-
-				return (names, uses, fields);
+				FileReads[] reads = RuleCorpus.FilesWithPacks.Select(file => file.Slice<FileReads>()).ToArray();
+				return (reads.SelectMany(read => read.Names).ToArray(), reads.SelectMany(read => read.Uses).ToArray(),
+					reads.SelectMany(read => read.Fields).ToArray());
 			});
 
 		// - path below the document element, e.g. "mods/mod" for vehicles.xml

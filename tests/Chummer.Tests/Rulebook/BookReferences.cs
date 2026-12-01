@@ -46,14 +46,14 @@ namespace Chummer.Tests.Rulebook
 		// - the exact-count guard in DataPathsTests keeps that omission from quietly growing
 		public static IEnumerable<object[]> TopLevelRuleXmlFilesCitingBooks()
 		{
-			return RuleCorpus.Files
-				.Where(file => file.BookReferences.Count > 0)
+			return RuleCorpus.FilesExtracting<IReadOnlyList<BookReference>>()
+				.Where(file => file.Slice<IReadOnlyList<BookReference>>().Count > 0)
 				.Select(file => new object[] { file.FilePath });
 		}
 
 		public static IReadOnlyList<BookReference> For(string xmlPath)
 		{
-			return RuleCorpus.FileAt(xmlPath).BookReferences;
+			return RuleCorpus.FileAt(xmlPath).Slice<IReadOnlyList<BookReference>>();
 		}
 
 		// - every <source>, at any depth, the opposite axis from the anchored uniqueness check
@@ -64,6 +64,14 @@ namespace Chummer.Tests.Rulebook
 			return document.SelectNodes("//source").Cast<XmlNode>()
 				.Select(node => new BookReference(node.InnerText, RuleCorpus.NearestItemName(node)))
 				.ToArray();
+		}
+
+		public sealed class Contract : FileContract<IReadOnlyList<BookReference>>
+		{
+			public override IReadOnlyList<BookReference> Extract(ParsedFile file)
+			{
+				return In(file.Document);
+			}
 		}
 
 		// - one implementation for the real files and the hand-built cases that prove it works

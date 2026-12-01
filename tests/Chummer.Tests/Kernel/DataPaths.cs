@@ -103,15 +103,18 @@ namespace Chummer.Tests.Kernel
 		// One data file as Load merges it: top-level, or a pack file merged into its base.
 		public sealed class DataFile
 		{
-			public DataFile(string path, string baseFileName)
+			public DataFile(string path, string baseFileName, bool isPack)
 			{
 				FilePath = path;
 				BaseFileName = baseFileName;
+				IsPack = isPack;
 			}
 
 			public string FilePath { get; }
 
 			public string BaseFileName { get; }
+
+			public bool IsPack { get; }
 
 			public string Label => FilePath.Substring(ChummerDataDir.Length + 1).Replace('\\', '/');
 		}
@@ -140,9 +143,9 @@ namespace Chummer.Tests.Kernel
 
 		private static readonly Lazy<IReadOnlyList<DataFile>> CachedDataFilesWithPacks =
 			new Lazy<IReadOnlyList<DataFile>>(() => TopLevelRuleXmlFiles()
-				.Select(path => new DataFile(path, Path.GetFileName(path)))
+				.Select(path => new DataFile(path, Path.GetFileName(path), false))
 				.Concat(PackFiles.Paired()
-					.Select(pack => new DataFile(pack.FilePath, pack.BaseFileName)))
+					.Select(pack => new DataFile(pack.FilePath, pack.BaseFileName, true)))
 				.ToArray());
 
 		// - File.Exists pairing lets character.xsd and improvements.xml drop out on their own
