@@ -479,16 +479,22 @@ namespace Chummer.Tests.Consumption.Bonus
 			return new BonusValueCheck(failures, reached, cutShort.Distinct(StringComparer.Ordinal).ToArray());
 		}
 
-		// - XmlDocument is not safe under xUnit's parallel classes: only immutable records leave here
+		// - the packs too: a user copies them into data/, where ValueToInt meets them
+		public sealed class Contract : FileContract<BonusValueCheck>
+		{
+			public override bool IncludesPacks => true;
+
+			public override BonusValueCheck Extract(ParsedFile file)
+			{
+				return CheckIn(file.Label, file.BaseFileName, file.Document);
+			}
+		}
+
 		public static BonusValueCheck Corpus => CachedCorpus.Value;
 
 		private static readonly Lazy<BonusValueCheck> CachedCorpus = new Lazy<BonusValueCheck>(() =>
 		{
-			BonusValueCheck[] checks = DataPaths.DataFilesWithPacks.Select(file =>
-			{
-				XmlDocument document = Xml.Load(file.FilePath);
-				return CheckIn(file.Label, file.BaseFileName, document);
-			}).ToArray();
+			BonusValueCheck[] checks = RuleCorpus.FilesWithPacks.Select(file => file.Slice<BonusValueCheck>()).ToArray();
 
 			return new BonusValueCheck(
 				checks.SelectMany(check => check.Failures).ToArray(),

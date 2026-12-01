@@ -31,6 +31,8 @@ namespace Chummer.Tests.Kernel
 	{
 		Type SliceType { get; }
 
+		bool IncludesPacks { get; }
+
 		object Extract(ParsedFile file);
 	}
 
@@ -38,6 +40,9 @@ namespace Chummer.Tests.Kernel
 	// - a public subclass registers itself: RuleCorpus finds it by reflection
 	public abstract class FileContract<TSlice> : IFileContract
 	{
+		// - false: top-level files only, the packs are checked per pack (see PackChecks)
+		public virtual bool IncludesPacks => false;
+
 		public abstract TSlice Extract(ParsedFile file);
 
 		Type IFileContract.SliceType => typeof(TSlice);

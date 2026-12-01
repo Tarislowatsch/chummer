@@ -41,7 +41,7 @@ namespace Chummer.Tests.Kernel
 					return (TSlice)slice;
 
 				throw new InvalidOperationException("No registered contract extracts " + typeof(TSlice).Name
-					+ " from " + File.Label + ".");
+					+ " from " + File.Label + (File.IsPack ? " (a pack file)." : "."));
 			}
 
 			// - null when the slice was extracted or never attempted
@@ -52,7 +52,11 @@ namespace Chummer.Tests.Kernel
 			}
 		}
 
-		public static IReadOnlyList<RuleFile> Files => CachedFiles.Value.All;
+		// - the top-level files, as Load reads them before any pack
+		public static IReadOnlyList<RuleFile> Files => CachedFiles.Value.TopLevel;
+
+		// - top-level files first, then every pack paired with one, see DataPaths.DataFilesWithPacks
+		public static IReadOnlyList<RuleFile> FilesWithPacks => CachedFiles.Value.All;
 
 		public static RuleFile FileAt(string xmlPath)
 		{
@@ -93,16 +97,16 @@ namespace Chummer.Tests.Kernel
 
 		// - parsed once, for every contract: the suite was reparsing the same documents several times over
 		// - cached as immutable records: XmlDocument is not safe under xUnit's parallel classes
-		private static readonly Lazy<(IReadOnlyList<RuleFile> All, IReadOnlyDictionary<string, RuleFile> ByPath)>
-			CachedFiles =
-			new Lazy<(IReadOnlyList<RuleFile>, IReadOnlyDictionary<string, RuleFile>)>(() =>
+		private static readonly Lazy<(IReadOnlyList<RuleFile> TopLevel, IReadOnlyList<RuleFile> All,
+			IReadOnlyDictionary<string, RuleFile> ByPath)> CachedFiles =
+			new Lazy<(IReadOnlyList<RuleFile>, IReadOnlyList<RuleFile>, IReadOnlyDictionary<string, RuleFile>)>(() =>
 			{
-				RuleFile[] all = DataPaths.TopLevelRuleXmlFiles()
-					.Select(path => new DataPaths.DataFile(path, Path.GetFileName(path)))
+				RuleFile[] all = DataPaths.DataFilesWithPacks
 					.Select(file => Extract(new ParsedFile(file, Xml.Load(file.FilePath)), Contracts))
 					.ToArray();
 
-				return (all, all.ToDictionary(file => file.FilePath, StringComparer.Ordinal));
+				return (all.Where(file => !file.File.IsPack).ToArray(), all,
+					all.ToDictionary(file => file.FilePath, StringComparer.Ordinal));
 			});
 
 		// - public so the detection tests can drive it with hand-built XML and probe contracts
@@ -112,7 +116,7 @@ namespace Chummer.Tests.Kernel
 			Dictionary<Type, object> slices = new Dictionary<Type, object>();
 			Dictionary<Type, ExceptionDispatchInfo> failures = new Dictionary<Type, ExceptionDispatchInfo>();
 
-			foreach (IFileContract contract in contracts)
+			foreach (IFileContract contract in contracts.Where(contract => contract.IncludesPacks || !file.File.IsPack))
 			{
 				try
 				{

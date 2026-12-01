@@ -11,7 +11,7 @@ namespace Chummer.Tests.Kernel
 		[Fact]
 		public void AContractsSliceIsServedByItsType()
 		{
-			RuleCorpus.RuleFile file = RuleCorpus.Extract(Parsed(), new IFileContract[] { new RootName() });
+			RuleCorpus.RuleFile file = RuleCorpus.Extract(Parsed(isPack: false), new IFileContract[] { new RootName() });
 
 			Assert.Equal("chummer", file.Slice<RootNameSlice>().Name);
 		}
@@ -19,13 +19,25 @@ namespace Chummer.Tests.Kernel
 		[Fact]
 		public void AThrowingContractFailsOnlyItsOwnSlice()
 		{
-			RuleCorpus.RuleFile file = RuleCorpus.Extract(Parsed(),
+			RuleCorpus.RuleFile file = RuleCorpus.Extract(Parsed(isPack: false),
 				new IFileContract[] { new Throwing(), new RootName() });
 
 			KeyNotFoundException error = Assert.Throws<KeyNotFoundException>(() => file.Slice<ThrowingSlice>());
 			Assert.Equal("No entity type named 'Lifestile'.", error.Message);
 			Assert.Same(error, file.FailureOf(typeof(ThrowingSlice)));
 			Assert.Equal("chummer", file.Slice<RootNameSlice>().Name);
+		}
+
+		// - packs reach a contract only when it asks for them
+		[Fact]
+		public void ATopLevelContractSkipsPackFiles()
+		{
+			RuleCorpus.RuleFile file = RuleCorpus.Extract(Parsed(isPack: true),
+				new IFileContract[] { new RootName(), new PackRootName() });
+
+			InvalidOperationException error = Assert.Throws<InvalidOperationException>(() => file.Slice<RootNameSlice>());
+			Assert.Contains("(a pack file)", error.Message);
+			Assert.Equal("chummer", file.Slice<PackRootNameSlice>().Name);
 		}
 
 		[Fact]
@@ -44,15 +56,25 @@ namespace Chummer.Tests.Kernel
 			Assert.Empty(RuleCorpus.ContractsAmong(new[] { typeof(RootName), typeof(Throwing) }));
 		}
 
-		private static ParsedFile Parsed()
+		private static ParsedFile Parsed(bool isPack)
 		{
-			string path = Path.Combine(DataPaths.ChummerDataDir, "probe.xml");
-			return new ParsedFile(new DataPaths.DataFile(path, "probe.xml"), Xml.Parse("<chummer />"));
+			string path = Path.Combine(DataPaths.ChummerDataDir, isPack ? "custom/pack/custom_probe.xml" : "probe.xml");
+			return new ParsedFile(new DataPaths.DataFile(path, "probe.xml", isPack), Xml.Parse("<chummer />"));
 		}
 
 		private sealed class RootNameSlice
 		{
 			public RootNameSlice(string name)
+			{
+				Name = name;
+			}
+
+			public string Name { get; }
+		}
+
+		private sealed class PackRootNameSlice
+		{
+			public PackRootNameSlice(string name)
 			{
 				Name = name;
 			}
@@ -77,6 +99,16 @@ namespace Chummer.Tests.Kernel
 			public override RootNameSlice Extract(ParsedFile file)
 			{
 				return new RootNameSlice(file.Document.DocumentElement.Name);
+			}
+		}
+
+		private sealed class PackRootName : FileContract<PackRootNameSlice>
+		{
+			public override bool IncludesPacks => true;
+
+			public override PackRootNameSlice Extract(ParsedFile file)
+			{
+				return new PackRootNameSlice(file.Document.DocumentElement.Name);
 			}
 		}
 
