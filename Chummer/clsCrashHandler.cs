@@ -29,7 +29,6 @@ namespace Chummer
 			text.AppendLine("Time: " + time.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
 			text.AppendLine("Version: " + typeof(CrashHandler).Assembly.GetName().Version);
 			text.AppendLine("Culture: " + Thread.CurrentThread.CurrentCulture.Name + ", UI " + Thread.CurrentThread.CurrentUICulture.Name);
-			text.AppendLine("OS: " + Environment.OSVersion.VersionString);
 			text.AppendLine();
 			text.Append(exception == null ? "No exception object." : exception.ToString());
 			return text.ToString();
@@ -50,13 +49,20 @@ namespace Chummer
 			}
 		}
 
+		// - the innermost message: a failed start shows only "type initializer threw" outside
+		public static string Cause(Exception exception)
+		{
+			return exception == null ? "No details available." : exception.GetBaseException().Message;
+		}
+
 		// - Continue keeps the half-done change, like the WinForms dialog did before
+		// - Exit after a fatal error: Windows would add its own crash dialog
 		private static void Report(Exception exception, bool canContinue)
 		{
 			string log = WriteLog(Application.StartupPath, exception, DateTime.Now);
 			string message = "Chummer ran into an unexpected error."
 				+ Environment.NewLine + Environment.NewLine
-				+ (exception == null ? "No details available." : exception.Message)
+				+ Cause(exception)
 				+ Environment.NewLine + Environment.NewLine
 				+ (log == null ? "The error log could not be written." : "Details were written to:" + Environment.NewLine + log);
 
@@ -64,6 +70,7 @@ namespace Chummer
 			{
 				MessageBox.Show(message + Environment.NewLine + Environment.NewLine + "Chummer will now close.",
 					Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+				Environment.Exit(1);
 				return;
 			}
 

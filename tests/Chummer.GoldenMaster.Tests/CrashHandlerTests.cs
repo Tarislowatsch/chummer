@@ -3,6 +3,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Xml;
 using Xunit;
 
 namespace Chummer.GoldenMaster.Tests
@@ -65,6 +66,22 @@ namespace Chummer.GoldenMaster.Tests
 		public void DescribeToleratesAMissingException()
 		{
 			Assert.EndsWith("No exception object.", CrashHandler.Describe(null, Time));
+		}
+
+		// - a broken books.xml showed only the outer TypeInitializationException in the dialog
+		[Fact]
+		public void CauseIsTheInnermostMessage()
+		{
+			Exception exception = new TypeInitializationException("Chummer.GlobalOptions",
+				new InvalidOperationException("wrapper", new XmlException("Unexpected end of file.")));
+
+			Assert.Equal("Unexpected end of file.", CrashHandler.Cause(exception));
+		}
+
+		[Fact]
+		public void CauseToleratesAMissingException()
+		{
+			Assert.Equal("No details available.", CrashHandler.Cause(null));
 		}
 
 		[Fact]
