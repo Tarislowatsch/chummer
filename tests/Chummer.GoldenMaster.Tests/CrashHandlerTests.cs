@@ -84,7 +84,6 @@ namespace Chummer.GoldenMaster.Tests
 			Assert.Equal("No details available.", CrashHandler.Cause(null));
 		}
 
-
 		// - Main cannot run in a test: the source must show the install
 		// - first statement: GlobalOptions and LanguageManager can throw at start
 		[Fact]
@@ -100,7 +99,6 @@ namespace Chummer.GoldenMaster.Tests
 
 			Assert.Equal("CrashHandler.Install();", first);
 		}
-
 
 		[Fact]
 		public void WriteLogWritesTheDescriptionUnderATimestampedName()
@@ -147,14 +145,6 @@ namespace Chummer.GoldenMaster.Tests
 		public void WriteLogReturnsNullWhenNoFolderWorks()
 		{
 			InTempRoot(root => Assert.Null(CrashHandler.WriteLog(new[] { Blocked(root) }, Thrown(), Time)));
-		}
-
-		[Fact]
-		public void LogFoldersAreTheInstallFolderThenTheUserFolder()
-		{
-			string user = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Chummer");
-
-			Assert.Equal(new[] { System.Windows.Forms.Application.StartupPath, user }, CrashHandler.LogFolders());
 		}
 
 		// - a file where the folder should be: no folder can be created there

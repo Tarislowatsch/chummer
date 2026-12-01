@@ -15,8 +15,10 @@ namespace Chummer
 	{
 		private const string Caption = "Chummer error";
 
-		// - a dialog keeps pumping messages: a Paint error would stack dialogs and logs
+		// - the dialog pumps messages: a repeating Paint error would stack dialogs
+		// - only the first nested error is logged: a timer error must not vanish
 		private static bool reporting;
+		private static bool nestedLogged;
 
 		// - first thing in Main: the mode cannot change once a window exists
 		// - ThreadException covers the UI thread, UnhandledException the start and other threads
@@ -40,7 +42,7 @@ namespace Chummer
 
 		// - the install folder first: users look for the log next to the program
 		// - an install under Program Files is read-only for users
-		public static string[] LogFolders()
+		private static string[] LogFolders()
 		{
 			return new[]
 			{
@@ -76,9 +78,13 @@ namespace Chummer
 			return exception == null ? "No details available." : exception.GetBaseException().Message;
 		}
 
-		private static string Message(Exception exception)
+		private static string WriteLog(Exception exception)
 		{
-			string log = WriteLog(LogFolders(), exception, DateTime.Now);
+			return WriteLog(LogFolders(), exception, DateTime.Now);
+		}
+
+		private static string Message(Exception exception, string log)
+		{
 			return "Chummer ran into an unexpected error."
 				+ Environment.NewLine + Environment.NewLine
 				+ Cause(exception)
@@ -92,12 +98,17 @@ namespace Chummer
 		private static void AskToContinue(Exception exception)
 		{
 			if (reporting)
+			{
+				if (!nestedLogged)
+					WriteLog(exception);
+				nestedLogged = true;
 				return;
+			}
 
 			reporting = true;
 			try
 			{
-				DialogResult answer = MessageBox.Show(Message(exception)
+				DialogResult answer = MessageBox.Show(Message(exception, WriteLog(exception))
 					+ "Continue working? Unsaved changes may be incomplete, save under a new name to be safe."
 					+ Environment.NewLine + "Otherwise Chummer closes at once and unsaved changes are lost.",
 					Caption, MessageBoxButtons.YesNo, MessageBoxIcon.Error);
@@ -107,6 +118,7 @@ namespace Chummer
 			finally
 			{
 				reporting = false;
+				nestedLogged = false;
 			}
 		}
 
@@ -115,7 +127,7 @@ namespace Chummer
 		{
 			try
 			{
-				MessageBox.Show(Message(exception) + "Chummer will now close.", Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+				MessageBox.Show(Message(exception, WriteLog(exception)) + "Chummer will now close.", Caption, MessageBoxButtons.OK, MessageBoxIcon.Error);
 			}
 			finally
 			{
