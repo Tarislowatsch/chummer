@@ -124,6 +124,18 @@ namespace Chummer.Tests.Consumption.Fields
 				EntityTypes.All.Select(type => type.Name).Where(name => !ruled.Contains(name)).ToArray());
 		}
 
+		// - a dropped reference rule takes its nested nodes out of the check: no registry stands behind it
+		// - 6 = 5 nested references + the built-in <mount>
+		// - bumping the number is only correct for a deliberately added reference
+		[Fact]
+		public void TheReferenceRulesAreExactlyTheKnownSix()
+		{
+			HashSet<string> types = new HashSet<string>(EntityTypes.All.Select(type => type.Name),
+				StringComparer.Ordinal);
+
+			Assert.Equal(6, RequiredFields.Rules.Count(rule => !types.Contains(rule.Entity)));
+		}
+
 		// - an overlap or a gap checks a gear entry against the wrong Create's contract or against none
 		// - pins the partition over the real file, not the detection tests' hand-built one
 		[Fact]

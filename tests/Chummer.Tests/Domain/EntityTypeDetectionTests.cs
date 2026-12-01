@@ -29,7 +29,7 @@ namespace Chummer.Tests.Domain
 			Assert.Equal(new[] { "Armour: named by an entity type, but declares no Create(XmlNode ...)" }, mismatches);
 		}
 
-		// - the old count guard was red for a second Create in a known class
+		// - two Creates in one class leave it unclear which one a contract was read off
 		[Fact]
 		public void ASecondCreateInARegisteredClassIsReported()
 		{

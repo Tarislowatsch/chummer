@@ -119,15 +119,6 @@ namespace Chummer.Tests.Kernel
 			Assert.Equal(20, CategoryDeclarations.CategoryKeyedCollections().Count());
 		}
 
-		// - a rule dropped from the hand-written table takes one entity type's whole contract with it
-		// - 29 = 21 Create methods + 2 second-file rules + 5 nested references + 1 built-in <mount>
-		// - bumping the number is only correct for a deliberately added rule
-		[Fact]
-		public void RequiredFieldRulesCoverEveryEntityType()
-		{
-			Assert.Equal(29, RequiredFields.Rules.Count);
-		}
-
 		// - the data-side theory cannot notice books.xml quietly losing a code no entry cites
 		// - the next entry to cite the lost code would then look like the defect
 		[Fact]

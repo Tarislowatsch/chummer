@@ -14,7 +14,8 @@ namespace Chummer.Tests.Consumption.Fields
 		// - per entity type, the elements its Create dereferences unguarded, cited to the exact lines
 		// - the empty catch is the only optionality marker the code has
 		// - hand-derived, not parsed from C#: telling real guards from guard-shaped reads takes judgement
-		private static readonly IReadOnlyList<RequiredFieldRule> DeclaredRules = new[]
+		private static readonly Lazy<IReadOnlyList<RequiredFieldRule>> DeclaredRules =
+			new Lazy<IReadOnlyList<RequiredFieldRule>>(() => new[]
 		{
 			// clsUnique.cs:1036-1051
 			Rule("Quality",
@@ -119,7 +120,7 @@ namespace Chummer.Tests.Consumption.Fields
 			Reference("WeaponAccessory built into a weapon", "weapons.xml",
 				"/chummer/accessories/accessory[name = /chummer/weapons/weapon/accessories/accessory]",
 				"mount"),
-		};
+		});
 
 		private static RequiredFieldRule Rule(string entity, params string[] requiredFields)
 		{
@@ -225,7 +226,7 @@ namespace Chummer.Tests.Consumption.Fields
 		}
 
 		// - every declared rule, matched or not, for the guards that watch the table itself
-		public static IReadOnlyList<RequiredFieldRule> Rules => DeclaredRules;
+		public static IReadOnlyList<RequiredFieldRule> Rules => DeclaredRules.Value;
 
 		// - the rule table drifts permissive only: a dropped field stays green, nobody checks it
 		// - so this hashes, per class, every read of the Create parameter plus the try/catch around it
@@ -298,36 +299,22 @@ namespace Chummer.Tests.Consumption.Fields
 
 		private static IReadOnlyList<RequiredFieldContract> BuildContracts()
 		{
-			EnsureEntityNamesAreUnique(DeclaredRules);
+			EnsureEntityNamesAreUnique(DeclaredRules.Value);
 
 			RequiredFieldContract[] contracts = RuleCorpus.Files
 				.SelectMany(file => file.RequiredFieldContracts)
 				.ToArray();
 
-			EnsureEveryRuleWasEvaluated(DeclaredRules, contracts);
+			EnsureEveryRuleWasEvaluated(DeclaredRules.Value, contracts);
 
 			return contracts;
 		}
 
-		// - a duplicated name makes xUnit drop a case while the count guard still reports 29
-		// - the lookup then throws a keyless ArgumentException out of a Lazy, blaming nothing
-		// - checked on the declarations, before the corpus: that is where the mistake is made
+		// - a reference name must not collide with a type name either
 		public static void EnsureEntityNamesAreUnique(IEnumerable<RequiredFieldRule> declared)
 		{
-			string[] duplicated = declared
-				.GroupBy(rule => rule.Entity, StringComparer.Ordinal)
-				.Where(group => group.Count() > 1)
-				.Select(group => "'" + group.Key + "' declared " + group.Count() + " times")
-				.OrderBy(entry => entry, StringComparer.Ordinal)
-				.ToArray();
-
-			if (duplicated.Length > 0)
-			{
-				throw new InvalidOperationException(
-					"These required-field rules share an entity name. It identifies a theory case, "
-					+ "so xUnit would drop the collision and one rule would silently stop being "
-					+ "checked:\n  " + string.Join("\n  ", duplicated));
-			}
+			CaseIds.EnsureUnique(declared.Select(rule => rule.Entity),
+				"These required-field rules share a name, so one of them would stop being checked");
 		}
 
 		// - a mistyped file name produces no contract, no theory case and no failure
@@ -357,7 +344,7 @@ namespace Chummer.Tests.Consumption.Fields
 		internal static IReadOnlyList<RequiredFieldContract> ContractsIn(string fileName,
 			string xmlPath, XmlDocument document)
 		{
-			return DeclaredRules
+			return DeclaredRules.Value
 				.Where(rule => string.Equals(rule.FileName, fileName, StringComparison.Ordinal))
 				.Select(rule => Evaluate(rule, xmlPath, document))
 				.ToArray();

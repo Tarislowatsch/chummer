@@ -100,23 +100,10 @@ namespace Chummer.Tests.Domain
 				return DeclaredTypes.ToDictionary(type => type.Name, StringComparer.Ordinal);
 			});
 
-		// - a duplicated name makes xUnit drop a case in every contract keyed by it
-		// - net48's ArgumentException from ToDictionary would not even name the key
 		public static void EnsureNamesAreUnique(IEnumerable<EntityType> declared)
 		{
-			string[] duplicated = declared
-				.GroupBy(type => type.Name, StringComparer.Ordinal)
-				.Where(group => group.Count() > 1)
-				.Select(group => "'" + group.Key + "' declared " + group.Count() + " times")
-				.OrderBy(entry => entry, StringComparer.Ordinal)
-				.ToArray();
-
-			if (duplicated.Length > 0)
-			{
-				throw new InvalidOperationException(
-					"These entity types share a name, so every contract keyed by it would drop one:\n  "
-					+ string.Join("\n  ", duplicated));
-			}
+			CaseIds.EnsureUnique(declared.Select(type => type.Name),
+				"These entity types share a name, so every contract keyed by it would drop one");
 		}
 
 		// - matches only a declaration: a call site never names the parameter type
