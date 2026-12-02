@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -10,7 +11,7 @@ namespace Chummer.Tests.Kernel
 		private static readonly Regex LinePointer = new Regex(@"\w\.cs:\d", RegexOptions.Compiled);
 
 		// - detection tests are exempt: their sites point into hand-built source
-		// - comments are exempt: they check nothing
+		// - comments have their own guard below
 		[Fact]
 		public void NoTestCodeNamesAnApplicationLine()
 		{
@@ -23,6 +24,23 @@ namespace Chummer.Tests.Kernel
 				.ToArray();
 
 			FailureReport.AssertNone("Name these places with a SourceAnchor", pointers);
+		}
+
+		// - a comment checks nothing, but Phase 4 would send its reader to the wrong line
+		// - detection tests included: their comments cite real code
+		[Fact]
+		public void NoTestCommentNamesAnApplicationLine()
+		{
+			string[] pointers = SourceCorpus.TestProjectFiles
+				.SelectMany(file =>
+				{
+					string[] raw = File.ReadAllLines(file.Path);
+					return SourceAnchors.CommentPointerLines(raw)
+						.Select(number => file.Name + ":" + number + " " + raw[number - 1].Trim());
+				})
+				.ToArray();
+
+			FailureReport.AssertNone("Name these places by member, not by line", pointers);
 		}
 	}
 }
