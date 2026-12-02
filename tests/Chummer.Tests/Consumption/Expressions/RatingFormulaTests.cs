@@ -11,13 +11,14 @@ namespace Chummer.Tests.Consumption.Expressions
 	// - "Rating * 200" then costs nothing, whatever the book says
 	public class RatingFormulaTests
 	{
-		private static readonly string[] Fields = { "cost", "avail", "capacity", "armorcapacity", "ess" };
+		private static readonly string[] Fields = { "cost", "avail", "capacity", "armorcapacity", "ess", "slots" };
 
 		// - format: <file label>/<name>, one line per entry
 		private static readonly HashSet<string> KnownUnrated = new HashSet<string>(StringComparer.Ordinal)
 		{
-			// - kept as ChummerGenSR4 ships it, decided 02.12.2026
+			// - kept as ChummerGenSR4 ships them, decided 02.12.2026
 			"gear.xml/Missile: Inferno",
+			"vehicles.xml/Mercedes Commando Faux Frame",
 		};
 
 		[Fact]
