@@ -7,8 +7,7 @@ using Xunit;
 
 namespace Chummer.GoldenMaster.Tests
 {
-	// - a "+" marks an amount to add, anything else is a factor on the base value
-	// - Mercedes Commando Faux Frame is the one shipped mod that adds a negative amount
+	// Mercedes Commando Faux Frame is the one shipped mod that adds a negative amount.
 	[Collection(AppHost.Collection)]
 	public class VehicleModBonusTests
 	{

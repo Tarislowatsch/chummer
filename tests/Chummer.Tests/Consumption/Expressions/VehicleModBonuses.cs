@@ -9,19 +9,18 @@ using Chummer.Tests.Kernel;
 namespace Chummer.Tests.Consumption.Expressions
 {
 	// - Vehicle.TotalAccel and TotalSpeed read a mod's <accel> and <speed> bonus
-	// - a "+" marks an amount to add, anything else is a factor on the base value
 	public static class VehicleModBonuses
 	{
 		public static readonly IReadOnlyList<string> Getters = new[] { "Vehicle.TotalAccel", "Vehicle.TotalSpeed" };
 
-		public static XmlDocument Load()
+		// - packs included: a pack's mod reaches the same getters
+		// - "<file> <mod> <field> = '<value>'" for the failure lines
+		public static IEnumerable<(string Label, XmlNode Bonus)> Bonuses()
 		{
-			return Xml.Load(Path.Combine(DataPaths.ChummerDataDir, "vehicles.xml"));
-		}
-
-		public static IEnumerable<XmlNode> Bonuses(XmlDocument vehicles)
-		{
-			return vehicles.SelectNodes("/chummer/mods/mod/bonus/accel | /chummer/mods/mod/bonus/speed").Cast<XmlNode>();
+			return DataPaths.FilesWithPacks("vehicles.xml").SelectMany(path => Xml.Load(path)
+				.SelectNodes("/chummer/mods/mod/bonus/accel | /chummer/mods/mod/bonus/speed").Cast<XmlNode>()
+				.Select(bonus => (Path.GetFileName(path) + " " + bonus.ParentNode.ParentNode["name"].InnerText + " "
+					+ bonus.Name + " = '" + bonus.InnerText + "'", bonus)));
 		}
 
 		// - port of both getters: throws exactly where they would

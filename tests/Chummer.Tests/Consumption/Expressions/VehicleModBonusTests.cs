@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Chummer.Tests.Consumption.Expressions
 {
-	// - deliberately no allowlist: vehicles.xml is clean since the Faux Frame fix
+	// - deliberately no allowlist: the files are clean since the Faux Frame fix
 	public class VehicleModBonusTests
 	{
 		// - two ratings: a formula that only breaks on one is still caught
@@ -15,9 +15,9 @@ namespace Chummer.Tests.Consumption.Expressions
 		public void EveryBonusEvaluates()
 		{
 			List<string> failures = new List<string>();
-			XmlNode[] bonuses = VehicleModBonuses.Bonuses(VehicleModBonuses.Load()).ToArray();
+			(string Label, XmlNode Bonus)[] bonuses = VehicleModBonuses.Bonuses().ToArray();
 
-			foreach (XmlNode bonus in bonuses)
+			foreach ((string label, XmlNode bonus) in bonuses)
 			{
 				foreach (int rating in new[] { 1, 6 })
 				{
@@ -27,8 +27,7 @@ namespace Chummer.Tests.Consumption.Expressions
 					}
 					catch (Exception exception)
 					{
-						failures.Add(bonus.ParentNode.ParentNode["name"].InnerText + " " + bonus.Name + " = '"
-							+ bonus.InnerText + "' at " + rating + ": " + exception.GetType().Name);
+						failures.Add(label + " at " + rating + ": " + exception.GetType().Name);
 					}
 				}
 			}
@@ -37,14 +36,14 @@ namespace Chummer.Tests.Consumption.Expressions
 			FailureReport.AssertNone("These vehicle mod bonuses throw in Vehicle.TotalAccel or TotalSpeed", failures);
 		}
 
-		// - an unmarked -15 evaluates fine but drives the value to 0: it was meant as an amount
+		// - an unmarked -15 parses as a factor and zeroes the value
 		[Fact]
 		public void EveryFactorIsAFraction()
 		{
-			string[] outOfRange = VehicleModBonuses.Bonuses(VehicleModBonuses.Load())
-				.Where(bonus => !bonus.InnerText.Contains("+"))
-				.Where(bonus => Math.Abs(Convert.ToDecimal(bonus.InnerText, Cultures.Application)) >= 1)
-				.Select(bonus => bonus.ParentNode.ParentNode["name"].InnerText + " " + bonus.Name + " = '" + bonus.InnerText + "'")
+			string[] outOfRange = VehicleModBonuses.Bonuses()
+				.Where(entry => !entry.Bonus.InnerText.Contains("+"))
+				.Where(entry => Math.Abs(Convert.ToDecimal(entry.Bonus.InnerText, Cultures.Application)) >= 1)
+				.Select(entry => entry.Label)
 				.ToArray();
 
 			FailureReport.AssertNone("These factors reach 100 % or more: mark an amount with +", outOfRange);
