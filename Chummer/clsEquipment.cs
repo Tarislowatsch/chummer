@@ -1844,14 +1844,14 @@ namespace Chummer
 				// Run through the child items and increase the Avail by any Mod whose Avail contains "+".
 				foreach (Gear objChild in _lstGear)
 				{
-					if (objChild.Avail.Contains("+") && !objChild.IncludedInParent)
+					if (!objChild.IncludedInParent)
 						intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
 				}
 
 				// Run through the child items and increase the Avail by any Mod whose Avail contains "+".
 				foreach (ArmorMod objChild in _lstArmorMods)
 				{
-					if (objChild.Avail.Contains("+") && !objChild.IncludedInArmor)
+					if (!objChild.IncludedInArmor)
 						intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
 				}
 
@@ -3449,8 +3449,7 @@ namespace Chummer
 				// Run through the child items and increase the Avail by any Mod whose Avail contains "+".
 				foreach (Cyberware objChild in _objChildren)
 				{
-					if (objChild.Avail.Contains("+"))
-						intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
+					intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
 				}
 
 				// Avail cannot go below 0. This typically happens when an item with Avail 0 is given the Second Hand category.
@@ -11173,8 +11172,7 @@ namespace Chummer
 			// Run through the child items and increase the Avail by any Mod whose Avail contains "+".
 			foreach (Gear objChild in _objChildren)
 			{
-				if (objChild.Avail.StartsWith("+"))
-					intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
+				intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
 			}
 
 			// Add any Avail modifier that comes from its Parent.
@@ -15903,11 +15901,15 @@ namespace Chummer
 	/// </summary>
 	internal static class ChildAvail
 	{
+		// - only a leading "+" is a surcharge: "Rating + 1" is an absolute avail and adds nothing
 		// - the child's own Rating is evaluated, as "+(Rating)F" needs
 		// - a child's F outranks the parent's R, never the other way round
 		public static int Value(string strChildAvail, int intRating, ref string strAvailText)
 		{
-			string strExpression = strChildAvail.Substring(strChildAvail.IndexOf('+') + 1);
+			if (!strChildAvail.StartsWith("+"))
+				return 0;
+
+			string strExpression = strChildAvail.Substring(1);
 			if (strExpression.EndsWith("R") || strExpression.EndsWith("F"))
 			{
 				if (strAvailText != "F")

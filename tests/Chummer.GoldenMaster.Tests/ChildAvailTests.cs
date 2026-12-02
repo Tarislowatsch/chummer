@@ -21,13 +21,13 @@ namespace Chummer.GoldenMaster.Tests
 			{
 				{ "Armor Jacket with Anti-Removal Device R2", "4F" },
 				{ "Armor Jacket with Area", "4R" },
-				{ "Armor Jacket with White Noise Generator R2", "3" },
+				{ "Armor Jacket with White Noise Generator R2", "2" },
 				{ "Commercial Explosive with Anti-Removal Device R2", "10F" },
 				{ "Commercial Explosive with Anti-Removal Device R6", "14F" },
 				{ "Commercial Explosive with Area", "10R" },
 				{ "Cyberware 4 with child +(Rating)F R2", "6F" },
 				{ "Cyberware 4 with child +2R", "6R" },
-				{ "Cyberware 4 with child Rating + 1 R2", "5" },
+				{ "Cyberware 4 with child Rating + 1 R2", "4" },
 			};
 
 		[Fact]
