@@ -5503,7 +5503,7 @@
 		<gear>
 			<name>Screen Capture Spray</name>
 			<category>Spy Toys</category>
-			<rating>0</rating>
+			<rating>6</rating>
 			<avail>Rating + 8</avail>
 			<cost>Rating * 200</cost>
 			<source>SG</source>

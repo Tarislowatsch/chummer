@@ -18,7 +18,6 @@ namespace Chummer.Tests.Consumption.Expressions
 		{
 			// - kept as ChummerGenSR4 ships it, decided 02.12.2026
 			"gear.xml/Missile: Inferno",
-			"gear.xml/Screen Capture Spray",
 		};
 
 		[Fact]
