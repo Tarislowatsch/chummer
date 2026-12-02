@@ -16,25 +16,24 @@ namespace Chummer.GoldenMaster.Tests
 
 		// - "language | case" -> weapons in weapons.xml allowing the code, read off the running code
 		// - the mod case is Ares Predator IV (SA) with Firing Selection Change, Small Mod (FA)
-		// - fr allows SA only because its translation of SA is SA
 		private static readonly IReadOnlyDictionary<string, string> PinnedAnswers =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "de | BF allowed", "0" },
-				{ "de | FA allowed", "0" },
-				{ "de | SA allowed", "0" },
-				{ "de | SS allowed", "0" },
-				{ "de | mod adds FA", "refused" },
+				{ "de | BF allowed", "138" },
+				{ "de | FA allowed", "120" },
+				{ "de | SA allowed", "250" },
+				{ "de | SS allowed", "117" },
+				{ "de | mod adds FA", "allowed" },
 				{ "en-us | BF allowed", "138" },
 				{ "en-us | FA allowed", "120" },
 				{ "en-us | SA allowed", "250" },
 				{ "en-us | SS allowed", "117" },
 				{ "en-us | mod adds FA", "allowed" },
-				{ "fr | BF allowed", "0" },
-				{ "fr | FA allowed", "0" },
+				{ "fr | BF allowed", "138" },
+				{ "fr | FA allowed", "120" },
 				{ "fr | SA allowed", "250" },
-				{ "fr | SS allowed", "0" },
-				{ "fr | mod adds FA", "refused" },
+				{ "fr | SS allowed", "117" },
+				{ "fr | mod adds FA", "allowed" },
 				{ "jp | BF allowed", "138" },
 				{ "jp | FA allowed", "120" },
 				{ "jp | SA allowed", "250" },

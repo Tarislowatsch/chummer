@@ -5928,19 +5928,8 @@ namespace Chummer
 		{
 			get
 			{
-				List<string> lstModes = new List<string>();
-				string[] strModes = _strMode.Split('/');
+				List<string> lstModes = ModeCodes();
 				string strReturn = "";
-
-				// Move the contents of the array to a list so it's easier to work with.
-				foreach (string strMode in strModes)
-					lstModes.Add(strMode);
-
-				foreach (WeaponMod objMod in _lstWeaponMods)
-				{
-					if (objMod.AddMode != "")
-						lstModes.Add(objMod.AddMode);
-				}
 
 				if (lstModes.Contains("SS"))
 					strReturn += LanguageManager.Instance.GetString("String_ModeSingleShot") + "/";
@@ -5967,13 +5956,22 @@ namespace Chummer
 		/// <param name="strFindMode">Firing mode to find.</param>
 		public bool AllowMode(string strFindMode)
 		{
-			string[] strModes = CalculatedMode.Split('/');
-			foreach (string strMode in strModes)
+			// CalculatedMode is translated: compare against the codes it is built from.
+			return ModeCodes().Contains(strFindMode);
+		}
+
+		/// <summary>
+		/// The untranslated mode codes of the Weapon and its Modifications.
+		/// </summary>
+		private List<string> ModeCodes()
+		{
+			List<string> lstModes = new List<string>(_strMode.Split('/'));
+			foreach (WeaponMod objMod in _lstWeaponMods)
 			{
-				if (strMode == strFindMode)
-					return true;
+				if (objMod.AddMode != "")
+					lstModes.Add(objMod.AddMode);
 			}
-			return false;
+			return lstModes;
 		}
 
 		/// <summary>
