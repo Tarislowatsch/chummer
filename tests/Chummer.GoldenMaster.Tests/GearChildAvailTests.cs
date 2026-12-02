@@ -17,8 +17,8 @@ namespace Chummer.GoldenMaster.Tests
 		private static readonly IReadOnlyDictionary<string, string> PinnedAvails =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "Commercial Explosive with Anti-Removal Device R2", "FormatException" },
-				{ "Commercial Explosive with Anti-Removal Device R6", "FormatException" },
+				{ "Commercial Explosive with Anti-Removal Device R2", "10F" },
+				{ "Commercial Explosive with Anti-Removal Device R6", "14F" },
 				{ "Commercial Explosive with Area", "10R" },
 			};
 

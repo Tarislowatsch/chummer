@@ -11226,14 +11226,17 @@ namespace Chummer
 			{
 				if (objChild.Avail.StartsWith("+"))
 				{
-					if (objChild.Avail.Contains("R") || objChild.Avail.Contains("F"))
+					string strChildAvail = objChild.Avail.Substring(1);
+					if (strChildAvail.EndsWith("R") || strChildAvail.EndsWith("F"))
 					{
 						if (strAvailText != "F")
-							strAvailText = objChild.Avail.Substring(objChild.Avail.Length - 1);
-						intAvail += Convert.ToInt32(objChild.Avail.Replace("F", string.Empty).Replace("R", string.Empty));
+							strAvailText = strChildAvail.Substring(strChildAvail.Length - 1);
+						strChildAvail = strChildAvail.Substring(0, strChildAvail.Length - 1);
 					}
-					else
-						intAvail += Convert.ToInt32(objChild.Avail);
+
+					// A child's avail can depend on its own Rating, as "+(Rating)F" does.
+					XPathNavigator navChild = new XmlDocument().CreateNavigator();
+					intAvail += Convert.ToInt32(navChild.Evaluate(strChildAvail.Replace("Rating", objChild.Rating.ToString())));
 				}
 			}
 
