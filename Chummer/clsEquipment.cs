@@ -1841,14 +1841,12 @@ namespace Chummer
 				else
 					intAvail = Convert.ToInt32(strCalculated);
 
-				// Run through the child items and increase the Avail by any Mod whose Avail contains "+".
 				foreach (Gear objChild in _lstGear)
 				{
 					if (!objChild.IncludedInParent)
 						intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
 				}
 
-				// Run through the child items and increase the Avail by any Mod whose Avail contains "+".
 				foreach (ArmorMod objChild in _lstArmorMods)
 				{
 					if (!objChild.IncludedInArmor)
@@ -3446,7 +3444,6 @@ namespace Chummer
 				else
 					intAvail = Convert.ToInt32(strCalculated);
 
-				// Run through the child items and increase the Avail by any Mod whose Avail contains "+".
 				foreach (Cyberware objChild in _objChildren)
 				{
 					intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
@@ -11169,7 +11166,6 @@ namespace Chummer
 			else
 				intAvail = Convert.ToInt32(strCalculated);
 
-			// Run through the child items and increase the Avail by any Mod whose Avail contains "+".
 			foreach (Gear objChild in _objChildren)
 			{
 				intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
