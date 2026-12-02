@@ -1,4 +1,4 @@
-﻿﻿using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows.Forms;
@@ -15,16 +15,19 @@ namespace Chummer.GoldenMaster.Tests
 		// - case -> parent's TotalAvail or exception type, read off the running code
 		// - Commercial Explosive is 8R at its minimum rating 3, Armor Jacket 2
 		// - gear goes onto armor without a category filter: the device reaches a jacket too
+		// - an absolute avail with a "+" inside, as White Noise Generator has, is no surcharge
 		private static readonly IReadOnlyDictionary<string, string> PinnedAvails =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
 				{ "Armor Jacket with Anti-Removal Device R2", "4F" },
 				{ "Armor Jacket with Area", "4R" },
+				{ "Armor Jacket with White Noise Generator R2", "3" },
 				{ "Commercial Explosive with Anti-Removal Device R2", "10F" },
 				{ "Commercial Explosive with Anti-Removal Device R6", "14F" },
 				{ "Commercial Explosive with Area", "10R" },
 				{ "Cyberware 4 with child +(Rating)F R2", "6F" },
 				{ "Cyberware 4 with child +2R", "6R" },
+				{ "Cyberware 4 with child Rating + 1 R2", "5" },
 			};
 
 		[Fact]
@@ -34,11 +37,13 @@ namespace Chummer.GoldenMaster.Tests
 			{
 				{ "Armor Jacket with Anti-Removal Device R2", ArmorWithGear("Anti-Removal Device", 2) },
 				{ "Armor Jacket with Area", ArmorWithGear("Area", 0) },
+				{ "Armor Jacket with White Noise Generator R2", ArmorWithGear("White Noise Generator", 2) },
 				{ "Commercial Explosive with Anti-Removal Device R2", GearWithChild("Anti-Removal Device", 2) },
 				{ "Commercial Explosive with Anti-Removal Device R6", GearWithChild("Anti-Removal Device", 6) },
 				{ "Commercial Explosive with Area", GearWithChild("Area", 0) },
 				{ "Cyberware 4 with child +(Rating)F R2", CyberwareWithChild("+(Rating)F", 2) },
 				{ "Cyberware 4 with child +2R", CyberwareWithChild("+2R", 0) },
+				{ "Cyberware 4 with child Rating + 1 R2", CyberwareWithChild("Rating + 1", 2) },
 			};
 
 			string[] differing = actual.Keys.Union(PinnedAvails.Keys, StringComparer.Ordinal)
