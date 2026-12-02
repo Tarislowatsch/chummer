@@ -7,8 +7,8 @@ using Xunit;
 
 namespace Chummer.Tests.Rulebook
 {
-	// - undeclared values are unreachable: dropdown frmSelectWeapon.cs:47, query frmSelectWeapon.cs:82
-	// - translation matches the block (clsXmlManager.cs:226): raw text prints (clsEquipment.cs:304)
+	// - undeclared values are unreachable: frmSelectWeapon lists and queries by the block
+	// - translation matches the block (XmlManager.Load): raw text prints (ArmorMod.Print)
 	// - scope is set in CategoryDeclarations.BlockOverrides, off the consuming code
 	public class CategoryDeclarationTests : ContractTests<CategoryDeclarations.Contract>
 	{

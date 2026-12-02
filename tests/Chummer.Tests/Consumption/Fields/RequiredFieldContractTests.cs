@@ -9,8 +9,8 @@ using Xunit;
 
 namespace Chummer.Tests.Consumption.Fields
 {
-	// - Gear.Create reads <avail> unguarded (clsEquipment.cs:9552): a missing field closes the app
-	// - nothing on the way out catches the throw (clsXmlManager.cs:145 rethrows unfiltered)
+	// - Gear.Create reads <avail> unguarded: a missing field closes the app
+	// - nothing on the way out catches the throw (XmlManager.Load rethrows unfiltered)
 	// - the .xsd files were aligned with the data, never with what a Create dereferences
 	public class RequiredFieldContractTests : ContractTests<RequiredFields.Contract>
 	{

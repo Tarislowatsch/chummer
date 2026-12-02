@@ -39,7 +39,7 @@ namespace Chummer.Tests.Localization
 			Assert.Equal(1486, UiStringKeys.EnglishKeys.Count);
 		}
 
-		// - RefreshStrings adds every key to a Dictionary (clsLanguageManager.cs:140)
+		// - LanguageManager.RefreshStrings adds every key to a Dictionary
 		// - a repeat throws there: the catch exits the application at startup
 		[Fact]
 		public void EnglishKeysAreUnique()
@@ -51,7 +51,7 @@ namespace Chummer.Tests.Localization
 			FailureReport.AssertNone("en-us.xml declares these keys more than once", repeated);
 		}
 
-		// - a translation overwrites per key: the last repeat wins (clsLanguageManager.cs:176-177)
+		// - a translation overwrites per key: the last repeat wins (LanguageManager.Load)
 		// - exact: a removed repeat must leave this list in the same change
 		private static readonly IReadOnlyDictionary<string, string> KnownTranslationRepeats =
 			new Dictionary<string, string>(StringComparer.Ordinal)

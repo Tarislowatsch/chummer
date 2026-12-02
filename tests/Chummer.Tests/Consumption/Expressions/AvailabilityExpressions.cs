@@ -12,20 +12,20 @@ namespace Chummer.Tests.Consumption.Expressions
 		// - the selection dialogs parse the raw XML on their own and are not replayed here
 		public static readonly IReadOnlyList<ExpressionChecks.ExpressionRule> Rules = new[]
 		{
-			// clsEquipment.cs:697
+			// ArmorMod.TotalAvail
 			Rule("ArmorMod", ArmorMod),
-			// clsEquipment.cs:1812
+			// Armor.TotalAvail
 			Rule("Armor", Armor),
-			// - clsEquipment.cs:3380, Bioware through the same class
+			// - Cyberware.TotalAvail, Bioware through the same class
 			Rule("Cyberware", Cyberware),
 			Rule("Bioware", Cyberware),
-			// - clsEquipment.cs:11156, inherited by both commlink classes
+			// - Gear.TotalAvail, inherited by both commlink classes
 			Rule("Gear", Gear),
 			Rule("Commlink", Gear),
 			Rule("OperatingSystem", Gear),
-			// clsEquipment.cs:14137
+			// VehicleMod.TotalAvail
 			Rule("VehicleMod", VehicleMod),
-			// - clsEquipment.cs:7173, :7732, :8697, :15272 only translate and return the raw text
+			// - TotalAvail of Weapon and its mods, Vehicle.CalculatedAvail: translated raw text
 			Rule("Weapon", RawText),
 			Rule("WeaponAccessory", RawText),
 			Rule("WeaponMod", RawText),
@@ -205,7 +205,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return Convert.ToInt32(calculated).ToString();
 		}
 
-		// - frmCreate.cs:21767, every TotalAvail result passes it in ValidateCharacter
+		// - frmCreate.GetAvailInt, every TotalAvail result passes it in ValidateCharacter
 		// - Replace drops every R or F, not just the last: "24FF" parses here
 		public static int GetAvailInt(string avail)
 		{

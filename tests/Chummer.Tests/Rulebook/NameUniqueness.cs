@@ -11,7 +11,7 @@ namespace Chummer.Tests.Rulebook
 	public static class NameUniqueness
 	{
 		// - the app keys packs by name AND category at every lookup site
-		// - sites: frmSelectPACKSKit.cs:111 and :715, frmCreatePACKSKit.cs:51, frmCreate.cs:20300
+		// - sites: frmSelectPACKSKit (twice), frmCreatePACKSKit.cmdOK_Click, frmCreate.AddPACKSKit
 		// - anything absent here is keyed by <name> alone
 		private static readonly IReadOnlyDictionary<string, string[]> CompositeKeyFields =
 			new Dictionary<string, string[]>(StringComparer.Ordinal)

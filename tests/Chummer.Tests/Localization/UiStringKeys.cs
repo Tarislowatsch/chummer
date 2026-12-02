@@ -8,7 +8,7 @@ using Chummer.Tests.Kernel;
 
 namespace Chummer.Tests.Localization
 {
-	// - GetString indexes a dictionary filled from en-us.xml only (clsLanguageManager.cs:140, :440)
+	// - GetString indexes a dictionary filled from en-us.xml only (RefreshStrings)
 	// - an unknown key throws KeyNotFoundException: most calls have no try
 	public static class UiStringKeys
 	{
@@ -21,7 +21,7 @@ namespace Chummer.Tests.Localization
 				.Select(entry => entry.Key)
 				.ToArray());
 
-		// - the options dialog lists every lang/*.xml with a /chummer/name (frmOptions.cs:157-167)
+		// - the options dialog lists every lang/*.xml with a /chummer/name (frmOptions_Load)
 		// - en-us.xml is the base the others override, not a translation
 		public static IReadOnlyList<string> TranslationLanguages => CachedTranslationLanguages.Value;
 
@@ -67,7 +67,7 @@ namespace Chummer.Tests.Localization
 				.OrderBy(repeat => repeat.Key, StringComparer.Ordinal);
 		}
 
-		// - RefreshStrings reads objNode["key"] and objNode["text"] unguarded (clsLanguageManager.cs:139-140)
+		// - RefreshStrings reads objNode["key"] and objNode["text"] unguarded
 		// - public so the detection tests can drive it with hand-built XML
 		public static IEnumerable<string> EntriesMissingKeyOrText(IEnumerable<EnglishStrings.Entry> entries)
 		{
@@ -200,30 +200,30 @@ namespace Chummer.Tests.Localization
 		// - hand-written: the variable part's origin has to be traced through the code
 		public static readonly IReadOnlyList<ComposedForm> ComposedForms = new[]
 		{
-			// - frmSelectWeaponAccessory.cs:91 and six copies in frmCreate/frmCareer, split on '/'
-			// - every file: PACKS kits copy packs.xml's <mount> too (frmCreate.cs:21063, :21429)
+			// - frmSelectWeaponAccessory and six copies in frmCreate/frmCareer, split on '/'
+			// - every file: PACKS kits copy packs.xml's <mount> too (frmCreate.AddPACKSKit)
 			Form("\"String_Mount\" + strCurrentMount", "String_Mount", "",
 				"every data and pack file //mount",
 				() => AllDataValues("//mount").SelectMany(MountParts)),
-			// SkillControl.cs:649 and :653
+			// SkillControl.RefreshControl, twice
 			Form("\"String_Attribute\" + _objSkill.Attribute + \"Short\"", "String_Attribute", "Short",
 				"skills.xml //skill/attribute", () => DataValues("skills.xml", "//skill/attribute")),
-			// Skill.DisplayAttribute, clsUnique.cs:3138
+			// Skill.DisplayAttribute
 			Form("\"String_Attribute\" + Attribute + \"Short\"", "String_Attribute", "Short",
 				"skills.xml //skill/attribute", () => DataValues("skills.xml", "//skill/attribute")),
-			// - Skill.Print (clsUnique.cs:1871) passes the skill's attribute
-			// - frmSelectAttribute.cs:193 gets bonus lists (clsImprovement.cs:1416, :1502)
+			// - Skill.Print passes the skill's attribute
+			// - frmSelectAttribute.LimitToList gets bonus lists from CreateImprovements
 			// - frmCreateImprovement only adds and removes fixed attributes in code
 			Form("\"String_Attribute\" + strAttribute + \"Short\"", "String_Attribute", "Short",
 				"skills.xml //skill/attribute and every data and pack file's selectattribute/swapskillattribute",
 				() => DataValues("skills.xml", "//skill/attribute").Concat(AllDataValues(
 					"//bonus/selectattribute/attribute | //bonus/swapskillattribute/attribute"))),
-			// frmSelectPACKSKit.cs:127, element names upper-cased
+			// frmSelectPACKSKit.lstKits_SelectedIndexChanged, element names upper-cased
 			Form("\"String_Attribute\" + objXmlAttribute.Name.ToUpper() + \"Short\"", "String_Attribute", "Short",
 				"packs.xml //attributes/* element names",
 				() => Nodes("packs.xml", "//attributes/*")
 					.Select(node => node.Name.ToUpperInvariant())),
-			// clsUnique.cs:7271
+			// Contact.Print
 			Form("\"String_\" + _objContactType.ToString()", "String_", "",
 				"enum ContactType in clsUnique.cs",
 				() => EnumMembers(SourceCorpus.File("clsUnique.cs").Source.JoinedCode,

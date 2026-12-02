@@ -132,7 +132,7 @@ namespace Chummer.Tests.Consumption.Bonus
 				},
 			};
 
-		// - clsImprovement.cs:1568, ESS and "-natural" bypass ValueToInt with a plain Convert.ToInt32
+		// - "specificattribute" in CreateImprovements: ESS and "-natural" skip ValueToInt
 		private static void SpecificAttribute(XmlNode bonus, Reader reader)
 		{
 			foreach (XmlNode attribute in bonus.SelectNodes("specificattribute"))
@@ -188,7 +188,7 @@ namespace Chummer.Tests.Consumption.Bonus
 		public static IEnumerable<string> ReplayedHandlers =>
 			PortedBranches.Keys.Concat(SimpleHandlers).OrderBy(handler => handler, StringComparer.Ordinal);
 
-		// clsImprovement.cs:1106
+		// ImprovementManager.NodeExists
 		public static bool NodeExists(XmlNode node, string name)
 		{
 			try
@@ -201,7 +201,7 @@ namespace Chummer.Tests.Consumption.Bonus
 			}
 		}
 
-		// - clsImprovement.cs:1060, with the thread culture made explicit
+		// - ImprovementManager.ValueToInt, with the thread culture made explicit
 		// - attribute stands in for every TotalValue the code substitutes
 		public static int ValueToInt(string value, int rating, int attribute, CultureInfo threadCulture)
 		{
@@ -354,8 +354,8 @@ namespace Chummer.Tests.Consumption.Bonus
 		}
 
 		// - min..max of the owner's rating or levels
-		// - no number: 0 for unrated cyberware (frmSelectCyberware.cs:254), up to MAG for "levels yes"
-		// - qualities always get 1 (clsUnique.cs:1094): the open sweep can err red, never silent
+		// - no number: 0 for unrated cyberware (frmSelectCyberware), up to MAG for "levels yes"
+		// - qualities always get 1 (Quality.Create): the open sweep can err red, never silent
 		public static IReadOnlyList<int> RatingsOf(XmlNode root)
 		{
 			XmlNode owner = root.ParentNode;

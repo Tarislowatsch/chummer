@@ -75,7 +75,7 @@ namespace Chummer.Tests.Rulebook
 		}
 
 		// - one implementation for the real files and the hand-built cases that prove it works
-		// - ordinal and verbatim: Options.BookXPath() (clsOptions.cs:2086-2090) compares exactly
+		// - ordinal and verbatim: CharacterOptions.BookXPath compares exactly
 		// - rebuilt here: a caller's comparer must not loosen the comparison
 		public static IEnumerable<BookReference> Undeclared(
 			IEnumerable<BookReference> references, IEnumerable<string> declaredCodes)

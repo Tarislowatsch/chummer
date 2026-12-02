@@ -38,7 +38,7 @@ namespace Chummer.Tests.Rulebook
 		}
 
 		// - falling back to <categories> would check mods against the vehicle vocabulary
-		// - clsEquipment.cs:13453 already has exactly that bug
+		// - VehicleMod.Create already has exactly that bug
 		[Fact]
 		public void RedirectDoesNotFallBackToTheDefaultBlock()
 		{

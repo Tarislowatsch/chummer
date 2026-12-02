@@ -280,15 +280,15 @@ namespace Chummer.Tests.Consumption.Fields
 				{ "clsEquipment.cs {strXPath}", 2 },
 				// skills or knowledgeskills, metamagics or echoes
 				{ "clsUnique.cs {strXPath}", 3 },
-				// override merge (:168), same collection as the override file
+				// override merge in XmlManager.Load, same collection as the override file
 				{ "clsXmlManager.cs /chummer/{objNode.Name}/{objType.Name}", 1 },
-				// translation pass (:193 ff.) and Verify (:659), the file's own collections
+				// translation pass in Load and XmlManager.Verify, the file's own collections
 				{ "clsXmlManager.cs /chummer/{objType.Name}/{objChild.Name}", 6 },
-				// translation pass for skill specs (:244)
+				// translation pass for skill specs
 				{ "clsXmlManager.cs /chummer/{objType.Name}/skill", 1 },
-				// custom-content merge (:353), same collection
+				// custom-content merge, same collection
 				{ "clsXmlManager.cs /chummer/{objChild.ParentNode.Name}/{objChild.Name}", 1 },
-				// Verify (:456), relative to the language root
+				// XmlManager.Verify, relative to the language root
 				{ "clsXmlManager.cs {objType.Name}/{objChild.Name}", 1 },
 				// cyberware or bioware
 				{ "frmCareer.cs /chummer/{strType}s/{strType}", 2 },
@@ -298,7 +298,7 @@ namespace Chummer.Tests.Consumption.Fields
 				// metamagics/metamagic or echoes/echo
 				{ "frmSelectMetamagic.cs /chummer/{_strRoot}/{_strNode}", 1 },
 				{ "frmSelectMetamagic.cs /chummer/{strParent}/{strChild}", 2 },
-				// - built apart, then used in "/chummer/skills/skill[" + strFilter + "]" (:71)
+				// - built apart, then used in "/chummer/skills/skill[" + strFilter + "]"
 				{ "frmSelectSkill.cs (filter built in strFilter)", 1 },
 			};
 

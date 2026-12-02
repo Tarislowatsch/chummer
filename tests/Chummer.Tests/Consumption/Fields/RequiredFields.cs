@@ -11,100 +11,85 @@ namespace Chummer.Tests.Consumption.Fields
 	// - a field a Create dereferences unguarded is a crash on the click that adds its entry
 	public static class RequiredFields
 	{
-		// - per entity type, the elements its Create dereferences unguarded, cited to the exact lines
+		// - per entity type, the elements its Create dereferences unguarded
 		// - the empty catch is the only optionality marker the code has
 		// - hand-derived, not parsed from C#: telling real guards from guard-shaped reads takes judgement
 		private static readonly Lazy<IReadOnlyList<RequiredFieldRule>> DeclaredRules =
 			new Lazy<IReadOnlyList<RequiredFieldRule>>(() => new[]
 		{
-			// clsUnique.cs:1036-1051
 			Rule("Quality",
 				"name", "bp", "category", "source", "page"),
-			// clsUnique.cs:3565-3576
 			Rule("Spell",
 				"name", "descriptor", "category", "type", "range", "damage", "duration", "dv",
 				"source", "page"),
-			// clsUnique.cs:4732-4734
 			Rule("Metamagic",
 				"name", "source", "page"),
 			Rule("Echo",
 				"name", "source", "page"),
-			// - clsUnique.cs:5582-5589, with <maxrating> present-but-empty allowed (:5589 tests for "")
+			// <maxrating> may be present but empty: Create tests it for ""
 			Rule("TechProgram",
 				"name", "category", "source", "page", "capacity", "skill", "maxrating"),
-			// clsUnique.cs:6172-6176, same empty-but-present <maxrating> as above
+			// same empty-but-present <maxrating> as above
 			Rule("TechProgramOption",
 				"name", "source", "page", "maxrating"),
-			// clsUnique.cs:6535-6537
 			Rule("MartialArt",
 				"name", "source", "page"),
-			// clsUnique.cs:6781
 			Rule("MartialArtAdvantage",
 				"name"),
-			// clsUnique.cs:6932-6934
 			Rule("MartialArtManeuver",
 				"name", "source", "page"),
-			// clsUnique.cs:7539-7546
 			Rule("CritterPower",
 				"name", "category", "type", "action", "range", "duration", "source", "page"),
-			// clsEquipment.cs:82-92
 			Rule("ArmorMod",
 				"name", "category", "armorcapacity", "b", "i", "maxrating", "avail", "cost",
 				"source", "page"),
-			// - clsEquipment.cs:946-953, plus :977 reading <cost> unguarded to test it for a variable price
+			// <cost> is read unguarded to test it for a variable price
 			Rule("Armor",
 				"name", "category", "b", "i", "armorcapacity", "avail", "cost", "source", "page"),
-			// clsEquipment.cs:2364-2375, plus :2450 reading <cost> unguarded
+			// <cost> is read unguarded as well
 			Rule("Cyberware",
 				"name", "category", "ess", "capacity", "avail", "cost", "source", "page"),
 			Rule("Bioware",
 				"name", "category", "ess", "capacity", "avail", "cost", "source", "page"),
-			// clsEquipment.cs:4235-4261
 			Rule("Weapon",
 				"name", "category", "type", "reach", "damage", "ap", "mode", "ammo", "rc",
 				"avail", "cost", "source", "page"),
-			// clsEquipment.cs:7246-7257
 			Rule("WeaponAccessory",
 				"name", "avail", "cost", "source", "page"),
-			// clsEquipment.cs:7927-7938
 			Rule("WeaponMod",
 				"name", "slots", "avail", "cost", "source", "page"),
-			// clsEquipment.cs:8863-8868
 			Rule("Lifestyle",
 				"name", "cost", "dice", "multiplier", "source", "page"),
-			// clsEquipment.cs:9552-9665
 			Rule("Gear",
 				"name", "category", "avail", "rating", "source", "page"),
-			// - clsEquipment.cs:11952-11996, the Gear fields plus <response>/<signal>
+			// - the Gear fields plus <response>/<signal>
 			// - the base class reads those two in a try, this override reads them unguarded
 			Rule("Commlink",
 				"name", "category", "avail", "rating", "source", "page", "response", "signal"),
-			// - clsEquipment.cs:12819-12856, likewise with <firewall>/<system> as the unguarded pair
+			// - likewise with <firewall>/<system> as the unguarded pair
 			Rule("OperatingSystem",
 				"name", "category", "avail", "rating", "source", "page", "firewall", "system"),
-			// clsEquipment.cs:13336-13437
 			Rule("VehicleMod",
 				"name", "category", "slots", "avail", "source", "page"),
-			// clsEquipment.cs:14406-14425
 			Rule("Vehicle",
 				"name", "category", "handling", "accel", "speed", "pilot", "body", "armor",
 				"sensor", "avail", "cost", "source", "page"),
 
 			// - nested reference nodes a Create walks, held to the fields it reads off them
-			// - clsEquipment.cs:9935 resolves a child by name AND category, then recurses (:9968)
+			// - Gear.CreateChildren resolves a child by name AND category, then recurses
 			// - descendant axis: one anchored depth would leave deeper <usegear> nodes unchecked
 			Reference("Gear child <usegear> reference", "gear.xml",
 				"/chummer/gears/gear//gears/usegear",
 				"name", "category"),
-			// - clsEquipment.cs:9827-9828, a second child shape read in place rather than resolved
+			// - Gear.Create reads a second child shape in place rather than resolving it
 			Reference("Gear child <gear> reference", "gear.xml",
 				"/chummer/gears/gear/gears/gear",
 				"name", "category"),
-			// clsEquipment.cs:14540
+			// Vehicle.Create
 			Reference("Vehicle built-in weapon reference", "vehicles.xml",
 				"/chummer/vehicles/vehicle/weapons/weapon",
 				"name"),
-			// - clsEquipment.cs:14595 and :14617 guard the wrapper but not the <name> inside
+			// - Vehicle.Create guards the wrapper but not the <name> inside
 			// - no vehicle uses either today, so both rules match nothing
 			// - declared anyway: the first entry to reach the live path must not arrive unchecked
 			Reference("Vehicle built-in weapon accessory reference", "vehicles.xml",
@@ -114,7 +99,7 @@ namespace Chummer.Tests.Consumption.Fields
 				"/chummer/vehicles/vehicle/weapons/weapon/mods/mod",
 				"name"),
 
-			// - clsEquipment.cs:4346 reads <mount> only while a weapon builds the accessory in
+			// - Weapon.Create reads <mount> only while a weapon builds the accessory in
 			// - required of a referenced accessory and of no other
 			// - the node-set comparison is true when any weapon's reference matches the <name>
 			Reference("WeaponAccessory built into a weapon", "weapons.xml",
@@ -369,7 +354,7 @@ namespace Chummer.Tests.Consumption.Fields
 		}
 
 		// - presence, not content: an empty element satisfies this, as the code tolerates it
-		// - clsUnique.cs:5589 tests <maxrating>'s text for "", so empty is a value the data uses
+		// - TechProgram.Create tests <maxrating>'s text for "": empty is a value the data uses
 		// - XmlNode's indexer, the call Create makes: direct children only, exact ordinal match
 		public static IEnumerable<MissingField> MissingFieldsIn(XmlNode item,
 			IReadOnlyList<string> requiredFields)

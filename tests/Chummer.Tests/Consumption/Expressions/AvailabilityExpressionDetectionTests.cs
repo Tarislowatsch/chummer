@@ -69,7 +69,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			Assert.Empty(FailuresFor("Vehicle", "<vehicle><avail>24FF</avail></vehicle>"));
 		}
 
-		// - Gear turns an empty avail into "0" (clsEquipment.cs:11158), the others do not
+		// - Gear turns an empty avail into "0" (Gear.TotalAvail), the others do not
 		[Fact]
 		public void EmptyAvailIsGearOnly()
 		{

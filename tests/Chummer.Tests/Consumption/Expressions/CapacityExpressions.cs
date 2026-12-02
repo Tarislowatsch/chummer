@@ -8,12 +8,12 @@ using Chummer.Tests.Kernel;
 namespace Chummer.Tests.Consumption.Expressions
 {
 	// - the calculators return text, the CapacityRemaining getters parse it without a try
-	// - the forms show both on selection, unguarded (frmCreate.cs:16956)
+	// - the forms show both on selection, unguarded (frmCreate.RefreshSelectedCyberware)
 	public static class CapacityExpressions
 	{
 		public static readonly IReadOnlyList<ExpressionChecks.ExpressionRule> Rules = new[]
 		{
-			// - Create copies the field verbatim: clsEquipment.cs:84, :950, :2371, :9578, :9585
+			// - Create copies the field verbatim
 			new ExpressionChecks.ExpressionRule("ArmorMod", "armorcapacity", ArmorMod),
 			new ExpressionChecks.ExpressionRule("Armor", "armorcapacity", Armor),
 			new ExpressionChecks.ExpressionRule("Cyberware", "capacity", Cyberware),
@@ -24,7 +24,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			new ExpressionChecks.ExpressionRule("Gear", "armorcapacity", GearArmor),
 			new ExpressionChecks.ExpressionRule("Commlink", "armorcapacity", GearArmor),
 			new ExpressionChecks.ExpressionRule("OperatingSystem", "armorcapacity", GearArmor),
-			// - clsUnique.cs:5586
+			// TechProgram.Create
 			new ExpressionChecks.ExpressionRule("TechProgram", "capacity", TechProgram),
 		};
 
@@ -98,7 +98,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			GearChild(calculated);
 		}
 
-		// - maxrating 0 means "up to RES" (frmCreate.cs:4465): every rating up to the limit
+		// - maxrating 0 means "up to RES" (frmCreate.nudRES_ValueChanged): every rating up to it
 		private static void TechProgram(XmlNode item, int rating)
 		{
 			string capacity = ExpressionChecks.FieldOf(item, "capacity");
@@ -187,7 +187,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return squareBrackets ? "[" + result + "]" : result;
 		}
 
-		// clsEquipment.cs:762
+		// ArmorMod.CalculatedCapacity
 		public static string CalculatedArmorModCapacity(string capacity, int rating)
 		{
 			if (capacity.Contains("/["))
@@ -201,7 +201,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return capacity;
 		}
 
-		// clsEquipment.cs:3524
+		// Cyberware.CalculatedCapacity
 		public static string CalculatedCyberwareCapacity(string capacity, int rating)
 		{
 			if (capacity.Contains("/["))
@@ -223,7 +223,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return capacity;
 		}
 
-		// - clsEquipment.cs:11262, the Rating branch floors to a whole number of at least 1
+		// - Gear.CalculatedCapacity, the Rating branch floors to a whole number of at least 1
 		public static string CalculatedGearCapacity(string capacity, int rating)
 		{
 			if (capacity.Contains("/["))
@@ -241,7 +241,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return capacity == "" ? "0" : capacity;
 		}
 
-		// clsEquipment.cs:11355
+		// Gear.CalculatedArmorCapacity
 		public static string CalculatedGearArmorCapacity(string capacity, int rating)
 		{
 			if (capacity.Contains("/["))
@@ -251,7 +251,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return capacity == "" ? "0" : capacity;
 		}
 
-		// clsUnique.cs:6109
+		// TechProgram.CalculatedCapacity
 		public static int CalculatedTechProgramCapacity(string capacity, int rating)
 		{
 			if (!capacity.Contains("Rating"))
@@ -262,7 +262,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return Convert.ToInt32(Math.Ceiling(Convert.ToDouble(result, Cultures.Application)));
 		}
 
-		// - Armor.CapacityRemaining (clsEquipment.cs:1945, :1963) deducts mods and gear alike
+		// - Armor.CapacityRemaining deducts mods and gear alike
 		public static int ArmorChild(string calculated)
 		{
 			string capacity = calculated;
@@ -275,7 +275,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return Convert.ToInt32(capacity);
 		}
 
-		// - Cyberware.CapacityRemaining (clsEquipment.cs:4006), the item as the parent
+		// - Cyberware.CapacityRemaining, the item as the parent
 		public static int CyberwareParent(string capacity, string calculated)
 		{
 			if (capacity.Contains("/["))
@@ -304,7 +304,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return Convert.ToInt32(capacity);
 		}
 
-		// - Gear.CapacityRemaining (clsEquipment.cs:11748), the item as the parent
+		// - Gear.CapacityRemaining, the item as the parent
 		public static int GearParent(string capacity, string calculated)
 		{
 			if (capacity.Contains("[") && !capacity.Contains("/["))
@@ -324,7 +324,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return Convert.ToInt32(capacity.Contains("[") ? StripBrackets(capacity) : "0");
 		}
 
-		// - frmSelectArmorMod.cs:275, outside any try
+		// - frmSelectArmorMod.UpdateSelectedArmor, outside any try
 		// - the Standard style evaluates, the others never read the expression
 		public static void SelectArmorMod(string capacity, int rating)
 		{
@@ -335,7 +335,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			EvaluateToString(Compile(StripBrackets(expression), rating));
 		}
 
-		// - frmSelectCyberware.cs:854, outside any try except the first half of "/["
+		// - frmSelectCyberware.UpdateCyberwareInfo, outside any try except the first half of "/["
 		// - the plain branch compiles before it checks for FixedValues or "[*]"
 		public static void SelectCyberware(string capacity, int rating)
 		{
@@ -360,7 +360,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			EvaluateToString(compiled);
 		}
 
-		// - frmSelectGear.cs:984, the whole Standard branch sits in a try that shows "0"
+		// - frmSelectGear.UpdateGearInfo: the whole Standard branch sits in a try that shows "0"
 		// - the original prints in the thread culture: under de-DE "2,5" skips the '.' rounding
 		public static void SelectGear(string capacity, int rating)
 		{

@@ -34,7 +34,7 @@ namespace Chummer.Tests.Consumption.Expressions
 
 		private static readonly Regex MetatypeField = new Regex(@"^objXmlMetatype\[""(\w+)""\]\.InnerText$", RegexOptions.Compiled);
 
-		// - frmMetatype.cs:287 allows Force up to 100, SpiritControl twice the MAG or RES
+		// - frmMetatype allows Force up to 100, SpiritControl twice the MAG or RES
 		// - 0 is what every caller passes for a critter without Force
 		public const int MaximumForce = 100;
 
@@ -165,7 +165,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			}
 		}
 
-		// - SpiritControl.cs:831, throwing FallsBackToOne where the original swallows the error
+		// - SpiritControl.ExpressionToString, but FallsBackToOne throws where it swallows
 		// - public so the detection tests can drive it with hand-built values
 		public static string ExpressionToString(string strIn, int intForce, int intOffset)
 		{

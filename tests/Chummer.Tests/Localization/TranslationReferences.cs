@@ -7,7 +7,7 @@ using Chummer.Tests.Kernel;
 
 namespace Chummer.Tests.Localization
 {
-	// - a port of the translation pass in XmlManager.Load (clsXmlManager.cs:184-313)
+	// - a port of the translation pass in XmlManager.Load
 	// - a translation whose lookup misses is dropped without a word: the item shows in English
 	// - completeness is not checked: an untranslated item is unfinished work, not a defect
 	public static class TranslationReferences

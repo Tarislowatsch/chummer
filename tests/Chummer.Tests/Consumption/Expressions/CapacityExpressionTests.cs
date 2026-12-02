@@ -88,8 +88,8 @@ namespace Chummer.Tests.Consumption.Expressions
 			PinReport.AssertEqual("Capacity literals per member", PinnedFieldReads, actual);
 		}
 
-		// - usegear/capacity at any depth: CreateChildren recurses (clsEquipment.cs:9968)
-		// - wrapped in brackets (:9963), then deducted from its parent like any plugin
+		// - usegear/capacity at any depth: Gear.CreateChildren recurses
+		// - wrapped in brackets, then deducted from its parent like any plugin
 		// - exact count: a moved path must not leave this green with no value checked
 		[Fact]
 		public void EveryChildGearCapacityOverrideParses()

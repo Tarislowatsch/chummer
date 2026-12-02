@@ -93,10 +93,10 @@ namespace Chummer.Tests.Consumption.Fields
 		private static readonly IReadOnlyDictionary<string, Func<string, bool>> DivertedValues =
 			new Dictionary<string, Func<string, bool>>(StringComparer.Ordinal)
 			{
-				// clsUnique.cs:5589 and :6176 convert <maxrating> only when it is not ""
+				// both Create methods convert <maxrating> only when it is not ""
 				{ "TechProgram.maxrating", value => value.Length == 0 },
 				{ "TechProgramOption.maxrating", value => value.Length == 0 },
-				// - clsEquipment.cs:976 hands "Variable(...)" to a parser of its own
+				// - Armor.Create hands "Variable(...)" to a parser of its own
 				{ "Armor.cost", value => value.StartsWith("Variable", StringComparison.Ordinal) },
 			};
 

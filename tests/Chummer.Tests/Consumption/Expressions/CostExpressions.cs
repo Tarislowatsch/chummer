@@ -13,26 +13,26 @@ namespace Chummer.Tests.Consumption.Expressions
 		// - the selection dialogs parse the raw XML on their own and are not replayed here
 		public static readonly IReadOnlyList<ExpressionChecks.ExpressionRule> Rules = new[]
 		{
-			// clsEquipment.cs:852
+			// ArmorMod.TotalCost
 			Rule("ArmorMod", ArmorMod),
-			// - clsEquipment.cs:976-990, only the Variable parse: the plain value is NumericFields'
+			// - Armor.Create, only the Variable parse: the plain value is NumericFields'
 			Rule("Armor", Armor),
-			// - Create at clsEquipment.cs:2448, then TotalCost :3744 and OwnCost :3921
+			// - Cyberware.Create, then TotalCost and OwnCost
 			Rule("Cyberware", Cyberware),
 			Rule("Bioware", Cyberware),
-			// clsEquipment.cs:7808 and :7833
+			// WeaponAccessory.TotalCost and OwnCost
 			Rule("WeaponAccessory", WeaponAccessory),
-			// clsEquipment.cs:8745
+			// WeaponMod.TotalCost
 			Rule("WeaponMod", WeaponMod),
-			// - Create at clsEquipment.cs:9706, then TotalCost :11515 and OwnCost :11611
-			// - not CalculatedCost (:11440): it only runs on the parent of a "Gear Cost" child
+			// - Gear.Create, then TotalCost and OwnCost
+			// - not CalculatedCost: it only runs on the parent of a "Gear Cost" child
 			Rule("Gear", (item, rating) => Gear(item, rating, true)),
-			// - the commlink Creates (:11957, :12824) take <cost> as is, without the Variable step
+			// - Commlink.Create and OperatingSystem.Create take <cost> as is, no Variable step
 			Rule("Commlink", (item, rating) => Gear(item, rating, false)),
 			Rule("OperatingSystem", (item, rating) => Gear(item, rating, false)),
-			// - Create at clsEquipment.cs:13404, then TotalCost :14202 and OwnCost :14249
+			// - VehicleMod.Create, then TotalCost and OwnCost
 			Rule("VehicleMod", VehicleMod),
-			// clsEquipment.cs:15617 and :15661
+			// Vehicle.TotalCost and OwnCost
 			Rule("Vehicle", Vehicle),
 		};
 
@@ -78,7 +78,7 @@ namespace Chummer.Tests.Consumption.Expressions
 		}
 
 		// - the plain branch sits in an empty catch: the port labels that as SilentlyDiscarded
-		// - a "*1.5" plugin multiplier skips it: its parent reads it as a factor (:3744)
+		// - a "*1.5" plugin multiplier skips it: the parent's TotalCost reads it as a factor
 		private static void Cyberware(XmlNode item, int rating)
 		{
 			string cost = ResolveVariable(ExpressionChecks.FieldOf(item, "cost"));
