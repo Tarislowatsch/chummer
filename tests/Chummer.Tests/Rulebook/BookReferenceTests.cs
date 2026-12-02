@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Chummer.Tests.Kernel;
@@ -9,8 +10,23 @@ namespace Chummer.Tests.Rulebook
 	// - a code books.xml does not declare never matches an enabled book: the entry is unbuyable
 	// - filter sites: frmSelectWeapon.cs:82, frmSelectArmorMod.cs:58, frmSelectProgramOption.cs:37
 	// - deliberately no allowlist: the data is clean today
-	public class BookReferenceTests
+	public class BookReferenceTests : ContractTests<BookReferences.Contract>
 	{
+		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
+			new Dictionary<string, int>(StringComparer.Ordinal)
+			{
+				// - derivable: 27 top-level files minus the four carrying no <source>
+				{ nameof(BookReferences.TopLevelRuleXmlFilesCitingBooks), 23 },
+			};
+
+		// - the data-side theory cannot notice books.xml quietly losing a code no entry cites
+		// - the next entry to cite the lost code would then look like the defect
+		[Fact]
+		public void BookCodesFindsEveryDeclaredBook()
+		{
+			Assert.Equal(42, BookReferences.BookCodes.Count);
+		}
+
 		[Theory]
 		[MemberData(nameof(BookReferences.TopLevelRuleXmlFilesCitingBooks), MemberType = typeof(BookReferences))]
 		public void EverySourceCitesADeclaredBook(string xmlPath)

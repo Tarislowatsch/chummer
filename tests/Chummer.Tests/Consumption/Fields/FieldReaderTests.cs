@@ -7,8 +7,11 @@ using Xunit;
 
 namespace Chummer.Tests.Consumption.Fields
 {
-	public class FieldReaderTests
+	public class FieldReaderTests : ContractTests<FieldReaders.Contract>
 	{
+		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
+			new Dictionary<string, int>(StringComparer.Ordinal);
+
 		// - key "file name": the name appears in no literal of the code
 		// - vehicles.xml: a mod's body and pilot limits are never checked
 		// - powers.xml: Enhanced Perception's INT cap on levels is never enforced

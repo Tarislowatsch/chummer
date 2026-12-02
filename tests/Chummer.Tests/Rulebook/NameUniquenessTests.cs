@@ -10,8 +10,15 @@ namespace Chummer.Tests.Rulebook
 	// - <name> is the de-facto primary key: the data has no ids or guids
 	// - a duplicate makes the second entry unreachable through name-based XPath lookups
 	// - only direct children of the wrapper are entries: nested <cyberware> nodes are references
-	public class NameUniquenessTests
+	public class NameUniquenessTests : ContractTests<NameUniqueness.Contract>
 	{
+		// - the allowlist guard below catches a dropped file in only 8 of 42 collections
+		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
+			new Dictionary<string, int>(StringComparer.Ordinal)
+			{
+				{ nameof(NameUniqueness.TopLevelRuleXmlCollections), 42 },
+			};
+
 		// - gear lookups also filter by category: a rename breaks saves that store the second entry
 		// - format: <file>/<collection>/<key>, one line per entry
 		private static readonly HashSet<string> KnownDuplicates = new HashSet<string>(StringComparer.Ordinal)

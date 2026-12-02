@@ -11,6 +11,20 @@ namespace Chummer.Tests.Rulebook
 	// - the schema check for pack files sits in XsdSchemaValidationTests, as a second data source
 	public class CustomContentTests
 	{
+		// - derivable: every pack file, since each base file it pairs with has a schema
+		[Fact]
+		public void PackXmlWithSchemaFilesFindsEveryPair()
+		{
+			Assert.Equal(23, CustomContent.PackXmlWithSchemaFiles().Count());
+		}
+
+		// - derivable: 23 pack files minus the five books files, which cite nothing
+		[Fact]
+		public void PackFilesCitingBooksFindsEveryCitingFile()
+		{
+			Assert.Equal(18, CustomContent.PackFilesCitingBooks().Count());
+		}
+
 		// - format: <pack file>/<collection>/<name>, copied verbatim from the failure output
 		private static readonly HashSet<string> KnownDiscardedEntries = new HashSet<string>(StringComparer.Ordinal)
 		{

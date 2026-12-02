@@ -71,13 +71,9 @@ namespace Chummer.Tests.Kernel
 					.ToArray());
 		}
 
-		// - kernel imports left: DataPathsTests until the pins move
-		// - pinned per file so the list can only shrink
+		// - empty: the kernel is shared, a context it imports would close a cycle
 		private static readonly IReadOnlyDictionary<string, string> PinnedKernelImports =
-			new Dictionary<string, string>(StringComparer.Ordinal)
-			{
-				{ "DataPathsTests.cs", "Consumption.Bonus, Consumption.Expressions, Consumption.Fields, Localization, Rulebook" },
-			};
+			new Dictionary<string, string>(StringComparer.Ordinal);
 
 		[Fact]
 		public void TheKernelImportsOnlyThePinnedContexts()

@@ -9,8 +9,17 @@ namespace Chummer.Tests.Consumption.Bonus
 {
 	// - the .xsd files enumerate the tags the data uses, never the ones the code reads
 	// - deliberately no allowlist: every tag in the data has a consumer today
-	public class BonusVocabularyTests
+	public class BonusVocabularyTests : ContractTests<BonusVocabulary.Contract>
 	{
+		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
+			new Dictionary<string, int>(StringComparer.Ordinal)
+			{
+				// - aprilfools metatypes, datahaven1 critters, rigger4 cyberware
+				{ nameof(BonusVocabulary.PackFilesWithBonuses), 3 },
+				// - derivable: 18 files carry a <bonus>, plus improvements.xml through <internal>
+				{ nameof(BonusVocabulary.TopLevelRuleXmlFilesWithBonuses), 19 },
+			};
+
 		[Theory]
 		[MemberData(nameof(BonusVocabulary.TopLevelRuleXmlFilesWithBonuses), MemberType = typeof(BonusVocabulary))]
 		public void EveryBonusTagHasACodePathThatReadsIt(string xmlPath)

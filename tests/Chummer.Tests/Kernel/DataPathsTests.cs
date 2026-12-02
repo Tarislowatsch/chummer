@@ -1,10 +1,5 @@
 ﻿using System.IO;
 using System.Linq;
-using Chummer.Tests.Consumption.Bonus;
-using Chummer.Tests.Consumption.Expressions;
-using Chummer.Tests.Consumption.Fields;
-using Chummer.Tests.Localization;
-using Chummer.Tests.Rulebook;
 using Xunit;
 
 namespace Chummer.Tests.Kernel
@@ -47,36 +42,6 @@ namespace Chummer.Tests.Kernel
 			Assert.Equal(4, DataPaths.PartialStylesheets().Count);
 		}
 
-		// - a broken extraction finds no calls: an empty set has no missing keys
-		// - a floor, not exact: this counts code, which every later phase edits (2798 today)
-		[Fact]
-		public void UiStringCallsFindsTheLiteralCalls()
-		{
-			int literal = UiStringKeys.AllCalls.Count(call => UiStringKeys.LiteralKey(call.Argument) != null);
-
-			Assert.True(literal >= 2500, "Only " + literal + " literal GetString calls found.");
-		}
-
-		// - 28 calls in the 8 forms of UiStringKeys.ComposedForms
-		[Fact]
-		public void UiStringCallsFindsEveryComposedCall()
-		{
-			Assert.Equal(28, UiStringKeys.AllCalls.Count(call => UiStringKeys.LiteralKey(call.Argument) == null
-				&& !UiStringKeys.IsTagLookup(call.Argument)));
-		}
-
-		[Fact]
-		public void UiStringCallsFindsEveryTagLookup()
-		{
-			Assert.Equal(25, UiStringKeys.AllCalls.Count(call => UiStringKeys.IsTagLookup(call.Argument)));
-		}
-
-		[Fact]
-		public void EnglishKeysFindsEveryKey()
-		{
-			Assert.Equal(1486, UiStringKeys.EnglishKeys.Count);
-		}
-
 		// - exact count, not ">N": this file set is small and enumerable
 		// - a dropped pair must fail immediately, not slip under a threshold
 		// - bumping the number is only correct for a deliberate new data file plus schema
@@ -84,47 +49,6 @@ namespace Chummer.Tests.Kernel
 		public void TopLevelRuleXmlWithSchemaFilesFindsAllPairs()
 		{
 			Assert.Equal(26, DataPaths.TopLevelRuleXmlWithSchemaFiles().Count());
-		}
-
-		// - NameUniquenessTests' allowlist guard catches a dropped file in only 8 of 42 collections
-		// - a discovery gap would leave spells.xml or qualities.xml unchecked while staying green
-		// - bumping the number is only correct for a deliberate new collection wrapper
-		[Fact]
-		public void TopLevelRuleXmlCollectionsFindsEveryNamedCollection()
-		{
-			Assert.Equal(42, NameUniqueness.TopLevelRuleXmlCollections().Count());
-		}
-
-		// - derivable: 27 top-level files minus the four carrying no <source>
-		// - a file dropped from the scan would leave its book references unchecked
-		[Fact]
-		public void TopLevelRuleXmlFilesCitingBooksFindsEveryCitingFile()
-		{
-			Assert.Equal(23, BookReferences.TopLevelRuleXmlFilesCitingBooks().Count());
-		}
-
-		// - derivable: 18 files carry a <bonus>, plus improvements.xml through <internal>
-		// - a file dropped from the scan would leave its bonus tags unchecked
-		[Fact]
-		public void TopLevelRuleXmlFilesWithBonusesFindsEveryBonusFile()
-		{
-			Assert.Equal(19, BonusVocabulary.TopLevelRuleXmlFilesWithBonuses().Count());
-		}
-
-		// - derivable: 24 collections carry <category>, 2 are exempt, 2 sit in files with no block
-		// - any of the three rules quietly changing scope makes the number stop adding up
-		[Fact]
-		public void CategoryKeyedCollectionsCoversEveryGovernedCollection()
-		{
-			Assert.Equal(20, CategoryDeclarations.CategoryKeyedCollections().Count());
-		}
-
-		// - the data-side theory cannot notice books.xml quietly losing a code no entry cites
-		// - the next entry to cite the lost code would then look like the defect
-		[Fact]
-		public void BookCodesFindsEveryDeclaredBook()
-		{
-			Assert.Equal(42, BookReferences.BookCodes.Count);
 		}
 
 		// - 23 files in 6 packs: a discovery gap would drop a whole pack from every pack check
@@ -147,55 +71,6 @@ namespace Chummer.Tests.Kernel
 		public void FilesWithPacksRejectsAMisspelledBaseFile()
 		{
 			Assert.Throws<FileNotFoundException>(() => DataPaths.FilesWithPacks("metatypes.xml", "Critters.xml"));
-		}
-
-		// - derivable: every pack file, since each base file it pairs with has a schema
-		[Fact]
-		public void PackXmlWithSchemaFilesFindsEveryPair()
-		{
-			Assert.Equal(23, CustomContent.PackXmlWithSchemaFiles().Count());
-		}
-
-		// - derivable: 23 pack files minus the five books files, which cite nothing
-		[Fact]
-		public void PackFilesCitingBooksFindsEveryCitingFile()
-		{
-			Assert.Equal(18, CustomContent.PackFilesCitingBooks().Count());
-		}
-
-		// - a pack scoped by the wrong file name reaches no rule: its pack theories run zero cases
-		// - one case per pack file and rule that reaches an entry there
-		[Fact]
-		public void PackEntitiesFindsEveryRuleAPackReaches()
-		{
-			Assert.Equal(18, RequiredFields.PackEntities().Count());
-		}
-
-		[Fact]
-		public void PackNumericEntitiesFindsEveryRuleAPackReaches()
-		{
-			Assert.Equal(15, NumericFields.PackEntities().Count());
-		}
-
-		// - per field: a total would hide one field losing what another gains
-		[Fact]
-		public void PackExpressionRuleIdsFindsEveryRuleAPackReaches()
-		{
-			Assert.Equal(new[] { 15, 13, 1, 6, 7 }, new[] { "avail", "cost", "ess", "capacity", "armorcapacity" }
-				.Select(field => ExpressionChecks.PackRuleIds(field).Count()));
-		}
-
-		// - aprilfools metatypes, datahaven1 critters, rigger4 cyberware
-		[Fact]
-		public void PackFilesWithBonusesFindsEveryBonusFile()
-		{
-			Assert.Equal(3, BonusVocabulary.PackFilesWithBonuses().Count());
-		}
-
-		[Fact]
-		public void PackReferenceRuleIdsFindsEveryRuleAPackUses()
-		{
-			Assert.Equal(16, CrossFileReferences.PackRuleIds().Count());
 		}
 	}
 }

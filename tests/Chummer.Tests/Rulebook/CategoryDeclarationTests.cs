@@ -10,8 +10,15 @@ namespace Chummer.Tests.Rulebook
 	// - undeclared values are unreachable: dropdown frmSelectWeapon.cs:47, query frmSelectWeapon.cs:82
 	// - translation matches the block (clsXmlManager.cs:226): raw text prints (clsEquipment.cs:304)
 	// - scope is set in CategoryDeclarations.BlockOverrides, off the consuming code
-	public class CategoryDeclarationTests
+	public class CategoryDeclarationTests : ContractTests<CategoryDeclarations.Contract>
 	{
+		protected override IReadOnlyDictionary<string, int> PinnedCases { get; } =
+			new Dictionary<string, int>(StringComparer.Ordinal)
+			{
+				// - derivable: 24 collections carry <category>, 2 are exempt, 2 sit in files with no block
+				{ nameof(CategoryDeclarations.CategoryKeyedCollections), 20 },
+			};
+
 		// - declaring one of these is a visible behaviour change to make deliberately, not a tidy-up
 		// - format: <file>/<collection>/<category>, one line per entry
 		private static readonly HashSet<string> KnownUndeclaredCategories = new HashSet<string>(StringComparer.Ordinal)
