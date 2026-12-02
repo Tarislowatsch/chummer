@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Xunit;
 
 namespace Chummer.Tests.Kernel
@@ -116,13 +117,18 @@ namespace Chummer.Tests.Kernel
 		[InlineData("// at 12:30, a ratio of 1:20", false)]
 		public void OnlyALineNumberInACommentCounts(string line, bool cited)
 		{
-			Assert.Equal(cited ? new[] { 1 } : new int[0], SourceAnchors.CommentPointerLines(new[] { line }));
+			Assert.Equal(cited ? new[] { 1 } : new int[0], CommentPointerLines(line));
 		}
 
 		[Fact]
 		public void ABlockCommentCountsOnEveryLine()
 		{
-			Assert.Equal(new[] { 2 }, SourceAnchors.CommentPointerLines(new[] { "/*", "  clsUnique.cs:5589", "*/" }));
+			Assert.Equal(new[] { 2 }, CommentPointerLines("/*", "  clsUnique.cs:5589", "*/"));
+		}
+
+		private static IEnumerable<int> CommentPointerLines(params string[] raw)
+		{
+			return SourceAnchors.CommentPointerLines(raw, SourceLines.Of(raw).Code);
 		}
 	}
 }

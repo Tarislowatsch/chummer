@@ -128,16 +128,19 @@ namespace Chummer.Tests.Kernel
 			return new Resolution(anchor.File, 0, failure);
 		}
 
-		// - a file name with a line number, or a bare line number continuing one
-		private static readonly Regex LinePointer = new Regex(@"\w\.cs:\d|(?<![\w.]):\d{2,}", RegexOptions.Compiled);
+		// - a file name with a line number: one pattern for the code and the comment guard
+		public const string FileLinePattern = @"\w\.cs:\d";
+
+		// - comments also continue a pointer with a bare line number
+		private static readonly Regex CommentPointer =
+			new Regex(FileLinePattern + @"|(?<![\w.]):\d{2,}", RegexOptions.Compiled);
 
 		// - 1-based lines whose comment cites a line number
 		// - a hit the lexed code lacks sits in a comment
-		public static IEnumerable<int> CommentPointerLines(string[] raw)
+		public static IEnumerable<int> CommentPointerLines(string[] raw, string[] code)
 		{
-			SourceLines lexed = SourceLines.Of(raw);
 			return Enumerable.Range(0, raw.Length)
-				.Where(i => LinePointer.Matches(raw[i]).Count > LinePointer.Matches(lexed.Code[i]).Count)
+				.Where(i => CommentPointer.Matches(raw[i]).Count > CommentPointer.Matches(code[i]).Count)
 				.Select(i => i + 1);
 		}
 
