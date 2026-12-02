@@ -15689,7 +15689,17 @@ namespace Chummer
 					{
 						// Multiply the Vehicle's base Speed by the Modification's Speed multiplier.
 						if (objMod.Bonus.InnerXml.Contains("<speed>"))
-							decSpeed += (Convert.ToDecimal(_intSpeed, GlobalOptions.Instance.CultureInfo) * Convert.ToDecimal(objMod.Bonus["speed"].InnerText, GlobalOptions.Instance.CultureInfo));
+						{
+							// A "+" marks an amount to add instead, as in TotalAccel.
+							if (objMod.Bonus["speed"].InnerText.Contains("+"))
+							{
+								XPathNavigator nav = new XmlDocument().CreateNavigator();
+								XPathExpression xprSpeed = nav.Compile(objMod.Bonus["speed"].InnerText.Replace("Rating", objMod.Rating.ToString()).Replace("+", string.Empty));
+								decSpeed += Convert.ToDecimal(nav.Evaluate(xprSpeed), GlobalOptions.Instance.CultureInfo);
+							}
+							else
+								decSpeed += (Convert.ToDecimal(_intSpeed, GlobalOptions.Instance.CultureInfo) * Convert.ToDecimal(objMod.Bonus["speed"].InnerText, GlobalOptions.Instance.CultureInfo));
+						}
 					}
 				}
 

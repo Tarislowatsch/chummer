@@ -7,8 +7,8 @@ using Xunit;
 
 namespace Chummer.GoldenMaster.Tests
 {
-	// - TotalAccel adds a "+" bonus and multiplies anything else, TotalSpeed always multiplies
-	// - Mercedes Commando Faux Frame is the one shipped mod with a plain negative modifier
+	// - a "+" marks an amount to add, anything else is a factor on the base value
+	// - Mercedes Commando Faux Frame is the one shipped mod that adds a negative amount
 	[Collection(AppHost.Collection)]
 	public class VehicleModBonusTests
 	{
@@ -21,7 +21,7 @@ namespace Chummer.GoldenMaster.Tests
 			{
 				{ "no mod", "20/50, 195" },
 				{ "Lighter Than Air", "10/25, 98" },
-				{ "Mercedes Commando Faux Frame", "FormatException, 0" },
+				{ "Mercedes Commando Faux Frame", "15/45, 180" },
 				{ "Turbocharger R2", "30/70, 195" },
 			};
 

@@ -15375,8 +15375,8 @@
 			<avail>14R</avail>
 			<cost>6500</cost>
 			<bonus>
-				<accel>-5/-5</accel>
-				<speed>-15</speed>
+				<accel>+-5/+-5</accel>
+				<speed>+-15</speed>
 			</bonus>
 			<source>ARG</source>
 			<page>0</page>
