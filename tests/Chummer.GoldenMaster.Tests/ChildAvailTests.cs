@@ -18,12 +18,12 @@ namespace Chummer.GoldenMaster.Tests
 		private static readonly IReadOnlyDictionary<string, string> PinnedAvails =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "Armor Jacket with Anti-Removal Device R2", "FormatException" },
+				{ "Armor Jacket with Anti-Removal Device R2", "4F" },
 				{ "Armor Jacket with Area", "4R" },
 				{ "Commercial Explosive with Anti-Removal Device R2", "10F" },
 				{ "Commercial Explosive with Anti-Removal Device R6", "14F" },
 				{ "Commercial Explosive with Area", "10R" },
-				{ "Cyberware 4 with child +(Rating)F R2", "ArgumentOutOfRangeException" },
+				{ "Cyberware 4 with child +(Rating)F R2", "6F" },
 				{ "Cyberware 4 with child +2R", "6R" },
 			};
 

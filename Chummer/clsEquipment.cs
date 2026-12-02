@@ -1845,32 +1845,14 @@ namespace Chummer
 				foreach (Gear objChild in _lstGear)
 				{
 					if (objChild.Avail.Contains("+") && !objChild.IncludedInParent)
-					{
-						if (objChild.Avail.Contains("R") || objChild.Avail.Contains("F"))
-						{
-							if (strAvailText != "F")
-								strAvailText = objChild.Avail.Substring(objChild.Avail.Length - 1);
-							intAvail += Convert.ToInt32(objChild.Avail.Replace("F", string.Empty).Replace("R", string.Empty));
-						}
-						else
-							intAvail += Convert.ToInt32(objChild.Avail);
-					}
+						intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
 				}
 
 				// Run through the child items and increase the Avail by any Mod whose Avail contains "+".
 				foreach (ArmorMod objChild in _lstArmorMods)
 				{
 					if (objChild.Avail.Contains("+") && !objChild.IncludedInArmor)
-					{
-						if (objChild.Avail.Contains("R") || objChild.Avail.Contains("F"))
-						{
-							if (strAvailText != "F")
-								strAvailText = objChild.Avail.Substring(objChild.Avail.Length - 1);
-							intAvail += Convert.ToInt32(objChild.Avail.Replace("F", string.Empty).Replace("R", string.Empty));
-						}
-						else
-							intAvail += Convert.ToInt32(objChild.Avail);
-					}
+						intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
 				}
 
 				strReturn = intAvail.ToString() + strAvailText;
@@ -3468,40 +3450,7 @@ namespace Chummer
 				foreach (Cyberware objChild in _objChildren)
 				{
 					if (objChild.Avail.Contains("+"))
-					{
-						string strChildAvail = objChild.Avail;
-						if (objChild.Avail.Contains("Rating"))
-						{
-							strChildAvail = strChildAvail.Replace("Rating", objChild.Rating.ToString());
-							string strChildAvailText = "";
-							if (strChildAvail.Contains("R") || strChildAvail.Contains("F"))
-							{
-								strChildAvailText = strChildAvail.Substring(objChild.Avail.Length - 1);
-								strChildAvail = strChildAvail.Replace(strChildAvailText, string.Empty);
-							}
-
-							// If the availability is determined by the Rating, evaluate the expression.
-							XmlDocument objXmlDocument = new XmlDocument();
-							XPathNavigator nav = objXmlDocument.CreateNavigator();
-
-							string strChildAvailExpr = strChildAvail;
-
-							// Remove the "+" since the expression can't be evaluated if it starts with this.
-							XPathExpression xprAvail = nav.Compile(strChildAvailExpr.Replace("+", ""));
-							strChildAvail = "+" + nav.Evaluate(xprAvail);
-							if (strChildAvailText != "")
-								strChildAvail += strChildAvailText;
-						}
-
-						if (strChildAvail.Contains("R") || strChildAvail.Contains("F"))
-						{
-							if (strAvailText != "F")
-								strAvailText = strChildAvail.Substring(objChild.Avail.Length - 1);
-							intAvail += Convert.ToInt32(strChildAvail.Replace("F", string.Empty).Replace("R", string.Empty));
-						}
-						else
-							intAvail += Convert.ToInt32(strChildAvail);
-					}
+						intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
 				}
 
 				// Avail cannot go below 0. This typically happens when an item with Avail 0 is given the Second Hand category.
@@ -11225,19 +11174,7 @@ namespace Chummer
 			foreach (Gear objChild in _objChildren)
 			{
 				if (objChild.Avail.StartsWith("+"))
-				{
-					string strChildAvail = objChild.Avail.Substring(1);
-					if (strChildAvail.EndsWith("R") || strChildAvail.EndsWith("F"))
-					{
-						if (strAvailText != "F")
-							strAvailText = strChildAvail.Substring(strChildAvail.Length - 1);
-						strChildAvail = strChildAvail.Substring(0, strChildAvail.Length - 1);
-					}
-
-					// A child's avail can depend on its own Rating, as "+(Rating)F" does.
-					XPathNavigator navChild = new XmlDocument().CreateNavigator();
-					intAvail += Convert.ToInt32(navChild.Evaluate(strChildAvail.Replace("Rating", objChild.Rating.ToString())));
-				}
+					intAvail += ChildAvail.Value(objChild.Avail, objChild.Rating, ref strAvailText);
 			}
 
 			// Add any Avail modifier that comes from its Parent.
@@ -15959,5 +15896,27 @@ namespace Chummer
 			return objReturn;
 		}
 		#endregion
+	}
+
+	/// <summary>
+	/// A child's "+" avail as its parent adds it.
+	/// </summary>
+	internal static class ChildAvail
+	{
+		// - the child's own Rating is evaluated, as "+(Rating)F" needs
+		// - a child's F outranks the parent's R, never the other way round
+		public static int Value(string strChildAvail, int intRating, ref string strAvailText)
+		{
+			string strExpression = strChildAvail.Substring(strChildAvail.IndexOf('+') + 1);
+			if (strExpression.EndsWith("R") || strExpression.EndsWith("F"))
+			{
+				if (strAvailText != "F")
+					strAvailText = strExpression.Substring(strExpression.Length - 1);
+				strExpression = strExpression.Substring(0, strExpression.Length - 1);
+			}
+
+			XPathNavigator nav = new XmlDocument().CreateNavigator();
+			return Convert.ToInt32(nav.Evaluate(strExpression.Replace("Rating", intRating.ToString())));
+		}
 	}
 }

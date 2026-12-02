@@ -14,10 +14,10 @@ namespace Chummer.Tests.Consumption.Expressions
 		private static readonly IReadOnlyDictionary<string, string> PinnedFingerprints =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "Armor.TotalAvail", "FC931D43347A4C5D" },
+				{ "Armor.TotalAvail", "4CCE05B8D088F79A" },
 				{ "ArmorMod.TotalAvail", "0C9601AFEEBECFA6" },
-				{ "Cyberware.TotalAvail", "B075F614972C0718" },
-				{ "Gear.TotalAvail", "A4D649AFBD0B77DD" },
+				{ "Cyberware.TotalAvail", "2AA7ECEA2048FDFD" },
+				{ "Gear.TotalAvail", "2FF9B305ABBF0A8D" },
 				{ "Vehicle.CalculatedAvail", "3CE4E755BFA18399" },
 				{ "VehicleMod.TotalAvail", "5ADAB36A9D97789A" },
 				{ "Weapon.TotalAvail", "92E0764828135116" },
