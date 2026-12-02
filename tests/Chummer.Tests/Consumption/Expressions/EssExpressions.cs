@@ -5,11 +5,11 @@ using Chummer.Tests.Kernel;
 
 namespace Chummer.Tests.Consumption.Expressions
 {
-	// - CalculatedESS (clsEquipment.cs:3622) and the selection dialog read ess without a try
+	// - Cyberware.CalculatedESS and the selection dialog read ess without a try
 	// - grade, suite and improvement multipliers are runtime state and not replayed
 	public static class EssExpressions
 	{
-		// - Create copies <ess> verbatim (clsEquipment.cs:2370), bioware shares the class
+		// - Cyberware.Create copies <ess> verbatim, bioware shares the class
 		public static readonly IReadOnlyList<ExpressionChecks.ExpressionRule> Rules = new[]
 		{
 			new ExpressionChecks.ExpressionRule("Cyberware", "ess", Ess),
@@ -31,7 +31,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			}
 		}
 
-		// - a "[*]" entry may also be added as a subsystem, always at rating 0 (clsEquipment.cs:2539)
+		// - a "[*]" entry may also be added as a subsystem, always at rating 0 (Cyberware.Create)
 		// - every other entry passes the selection dialog first
 		private static void Ess(XmlNode item, int rating)
 		{
@@ -52,7 +52,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			return ess.Replace("FixedValues(", string.Empty).Replace(")", string.Empty).Split(',');
 		}
 
-		// - frmSelectCyberware.cs:838, outside any try: every value but FixedValues runs as XPath
+		// - frmSelectCyberware.UpdateCyberwareInfo, outside any try: all but FixedValues is XPath
 		// - a decimal comma throws here, CalculatedESS instead reads "0,2" as 2
 		public static double Select(string ess, int rating)
 		{

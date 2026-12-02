@@ -175,7 +175,7 @@ namespace Chummer.Tests.Rulebook
 			return carries;
 		}
 
-		// - Load writes the override's InnerXml over the base item (clsXmlManager.cs:170)
+		// - Load writes the override's InnerXml over the base item
 		private static IEnumerable<string> ReplacedInData(IEnumerable<KeyValuePair<PackFiles.PackFile, XmlDocument>> packs)
 		{
 			return packs.Where(pack => pack.Key.IsOverride)

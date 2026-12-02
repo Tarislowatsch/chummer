@@ -15,7 +15,7 @@ namespace Chummer.Tests.Kernel
 
 		public static string CustomContentDir => Path.Combine(DataPaths.ChummerDataDir, "custom content");
 
-		// - clsXmlManager.cs:155 and :337 skip both merges for this one file
+		// - XmlManager.Load skips both merges for this one file
 		private const string FileWithoutPackMerge = "improvements.xml";
 
 		public sealed class PackFile
@@ -63,7 +63,7 @@ namespace Chummer.Tests.Kernel
 		}
 
 		// - public so the detection tests can drive it with made-up names
-		// - mirrors Load's globs "custom*_<base>" and "override*_<base>" (clsXmlManager.cs:158, :340)
+		// - mirrors the globs "custom*_<base>" and "override*_<base>" in XmlManager.Load
 		// - case-insensitive like Directory.GetFiles on Windows
 		public static PackFile Classify(string path, IEnumerable<string> baseFileNames)
 		{

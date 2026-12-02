@@ -8,7 +8,7 @@ using Xunit;
 namespace Chummer.Tests.Rulebook
 {
 	// - a code books.xml does not declare never matches an enabled book: the entry is unbuyable
-	// - filter sites: frmSelectWeapon.cs:82, frmSelectArmorMod.cs:58, frmSelectProgramOption.cs:37
+	// - filtered by BookXPath() in frmSelectWeapon, frmSelectArmorMod, frmSelectProgramOption
 	// - deliberately no allowlist: the data is clean today
 	public class BookReferenceTests : ContractTests<BookReferences.Contract>
 	{

@@ -5,7 +5,7 @@ using System.Linq;
 namespace Chummer.Tests.Localization
 {
 	// - the reverse of the key checks: en-us.xml keys no reader reaches
-	// - GetString is the only reader of the dictionary (clsLanguageManager.cs:440)
+	// - LanguageManager.GetString is the only reader of the dictionary
 	public static class UiKeyReads
 	{
 		// - one implementation for the real code and the hand-built cases

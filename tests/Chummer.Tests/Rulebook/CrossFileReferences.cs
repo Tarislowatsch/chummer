@@ -421,7 +421,7 @@ namespace Chummer.Tests.Rulebook
 		private static readonly Target[] AttributeOfSkill = In("skills.xml", "/chummer/skills/skill/attribute");
 		private static readonly Target[] CategoryOfSpell = In("spells.xml", "/chummer/spells/spell/category");
 
-		// - a knowledge skill takes its category from the declared list (SkillControl.cs:364)
+		// - a knowledge skill takes a declared category (SkillControl.KnowledgeSkill)
 		private static readonly Target[] CategoryOfAnySkill =
 		{
 			new Target("skills.xml", "/chummer/skills/skill/category"),
@@ -509,12 +509,12 @@ namespace Chummer.Tests.Rulebook
 			Rule("weapon useskill", At("clsEquipment.cs", "Weapon.DicePool",
 				"strSkill = _strUseSkill"),
 				"weapons.xml", "/chummer/weapons/weapon/useskill", Skills),
-			// - a miss returns -1 and the range shows empty (clsEquipment.cs:6581, :6664)
+			// - a miss returns -1 and the range shows empty (Weapon.Range)
 			// - an explicit range is a claim on any weapon, melee included
 			Rule("weapon range", At("clsEquipment.cs", "Weapon.Range",
 				"strRangeCategory = _strRange"),
 				"weapons.xml", "/chummer/weapons/weapon/range[. != '']", RangeCategories, ByTextToText),
-			// - an empty range falls back as well: Create copies it verbatim (clsEquipment.cs:4287)
+			// - an empty range falls back as well: Weapon.Create copies it verbatim
 			// - melee weapons have no range by design, the empty display is correct for them
 			// - an explicit <range /> on a Gear weapon skips the rule: see GearWeaponsWithoutRange
 			Rule("weapon range by category", At("clsEquipment.cs", "Weapon.Range",
@@ -523,14 +523,14 @@ namespace Chummer.Tests.Rulebook
 				"/chummer/weapons/weapon[type != 'Melee' and string(range) = '' and not(category = 'Gear' and range)]/category",
 				RangeCategories, ByTextToText),
 
-			// - a missed grade falls back to "Standard" without a word (clsEquipment.cs:2327)
+			// - a missed grade falls back to "Standard" without a word (ConvertToCyberwareGrade)
 			Rule("bioware forcegrade", At("frmSelectCyberware.cs", "frmSelectCyberware.lstCyberware_SelectedIndexChanged",
 				"cboGrade.SelectedValue = objXmlCyberware[\"forcegrade\"]"),
 				"bioware.xml", "/chummer/biowares/bioware/forcegrade", BiowareGrades),
 			Rule("cyberware suite grade", At("frmCreate.cs", "frmCreate.AddCyberwareSuite",
 				"ConvertToCyberwareGrade(objXmlSuite[\"grade\"]"),
 				"cyberware.xml", "/chummer/suites/suite/grade", CyberwareGrades),
-			// - CreateSuiteCyberware recurses into the children (frmCreate.cs:20272)
+			// - CreateSuiteCyberware recurses into the children
 			Rule("cyberware suite items", At("frmCreate.cs", "frmCreate.AddCyberwareSuite",
 				"\"/chummer/\" + strType + \"s/\" + strType"),
 				"cyberware.xml", "/chummer/suites/suite/cyberwares//cyberware", Cyberware, ByNameChild),
@@ -553,7 +553,7 @@ namespace Chummer.Tests.Rulebook
 			Rule("critter complex forms", At("frmMetatype.cs", "frmMetatype.cboCategory_SelectedIndexChanged",
 				"objXmlCritter.SelectNodes(\"complexforms/complexform\")"),
 				"critters.xml", "/chummer/metatypes/metatype/complexforms/complexform", Programs),
-			// - an empty entry is allowed by its category attribute alone (frmSelectProgram.cs:105)
+			// - an empty entry is allowed by its category attribute alone
 			Rule("critter optional complex forms", At("frmSelectProgram.cs", "frmSelectProgram.frmSelectProgram_Load",
 				"SelectNodes(\"optionalcomplexforms/complexform\")"),
 				"critters.xml", "/chummer/metatypes/metatype/optionalcomplexforms/complexform[. != '']", Programs),
@@ -571,7 +571,7 @@ namespace Chummer.Tests.Rulebook
 			Rule("critter skill groups", At("frmMetatype.cs", "frmMetatype.cboCategory_SelectedIndexChanged",
 				"objXmlCritter.SelectNodes(\"skills/group\")"),
 				"critters.xml", "/chummer/metatypes/metatype/skills/group", SkillGroups, ByTextToText),
-			// - stored unchecked, but SkillControl.cs:364 only offers the declared knowledge categories
+			// - stored unchecked, but SkillControl.KnowledgeSkill offers declared categories only
 			// - all three critter loaders read @category unguarded: a missing one fails as unresolved
 			Rule("critter knowledge categories", At("frmMetatype.cs", "frmMetatype.cboCategory_SelectedIndexChanged",
 				"objXmlSkill.Attributes[\"category\"].InnerText"),

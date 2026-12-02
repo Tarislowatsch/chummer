@@ -14,21 +14,21 @@ namespace Chummer.Tests.Rulebook
 		private static readonly IReadOnlyDictionary<string, string> BlockOverrides =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				// - frmSelectVehicleMod.cs:585 resolves mod categories against <modcategories>
-				// - clsEquipment.cs:13453 and :13628 hit the vehicle block instead, a bug tracked elsewhere
+				// - frmSelectVehicleMod.UpdateGearInfo resolves mod categories in <modcategories>
+				// - VehicleMod.Create and Load hit the vehicle block, a bug tracked elsewhere
 				{ "vehicles.xml/mods", "modcategories" },
 			};
 
 		// - not null values in the map above: "redirected" and "governed by nothing" fail differently
-		// - armor.xml/mods stays in scope: ArmorMod translates its categories (clsEquipment.cs:107)
+		// - armor.xml/mods stays in scope: ArmorMod.Create translates its categories
 		private static readonly HashSet<string> CollectionsWithoutDeclarations =
 			new HashSet<string>(StringComparer.Ordinal)
 			{
-				// - WeaponMod never resolves <category> (clsEquipment.cs:8021-8029)
+				// - WeaponMod.Create never resolves <category>
 				"weapons.xml/mods",
-				// - TechProgramOption has no category member (clsUnique.cs:6144)
-				// - frmSelectProgramOption.cs:37 groups by programtype, not <category>
-				// - the broken lookup at clsUnique.cs:5868 belongs to programs.xml/programs, not here
+				// - TechProgramOption has no category member
+				// - frmSelectProgramOption_Load groups by programtype, not <category>
+				// - TechProgram.DisplayCategory's broken lookup belongs to programs.xml/programs
 				"programs.xml/options",
 			};
 
@@ -65,9 +65,9 @@ namespace Chummer.Tests.Rulebook
 			return CarrierOnlyCategories.Contains(RuleCorpus.TableKey(xmlFileName, collectionName) + "/" + category);
 		}
 
-		// - pickers build their lists from the governing block (frmSelectWeapon.cs:47 and :82)
-		// - translations attach only to declared nodes (clsXmlManager.cs:226)
-		// - an untranslated category goes onto the printed sheet (clsEquipment.cs:304)
+		// - pickers build their lists from the governing block (frmSelectWeapon)
+		// - translations attach only to declared nodes (XmlManager.Load)
+		// - an untranslated category goes onto the printed sheet (ArmorMod.Print)
 		private const string DefaultBlock = "categories";
 
 		// - built from the override map: a new override cannot leave its target block ungathered

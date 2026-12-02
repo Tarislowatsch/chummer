@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Xunit;
 
 namespace Chummer.Tests.Kernel
@@ -104,6 +105,30 @@ namespace Chummer.Tests.Kernel
 		public void TheSiteNamesFileAndLine()
 		{
 			Assert.Equal("x.cs:5", Resolve("Gear.Create", "SelectNodes(\"gears/usegear\")").Site);
+		}
+
+		[Theory]
+		[InlineData("// see frmCreate.cs:120", true)]
+		[InlineData("Add(item); // then (:345) after it", true)]
+		[InlineData("/* clsUnique.cs:5589 */", true)]
+		[InlineData("Site(\"x.cs:3\"); // and x.cs:4", true)]
+		[InlineData("Site(\"x.cs:3\");", false)]
+		[InlineData("// a \"file.cs:NNNN\" pointer", false)]
+		[InlineData("// at 12:30, a ratio of 1:20", false)]
+		public void OnlyALineNumberInACommentCounts(string line, bool cited)
+		{
+			Assert.Equal(cited ? new[] { 1 } : new int[0], CommentPointerLines(line));
+		}
+
+		[Fact]
+		public void ABlockCommentCountsOnEveryLine()
+		{
+			Assert.Equal(new[] { 2 }, CommentPointerLines("/*", "  clsUnique.cs:5589", "*/"));
+		}
+
+		private static IEnumerable<int> CommentPointerLines(params string[] raw)
+		{
+			return SourceAnchors.CommentPointerLines(raw, SourceLines.Of(raw).Code);
 		}
 	}
 }

@@ -9,12 +9,12 @@ using Chummer.Tests.Kernel;
 
 namespace Chummer.Tests.Consumption.Expressions
 {
-	// - Weapon.Range (clsEquipment.cs:6566) reads one band of one range row
+	// - Weapon.Range reads one band of one range row
 	// - a missing band lands in the catch and shows as -1
 	// - the band's formula runs after the try: a bad one throws into the UI
 	public static class WeaponRanges
 	{
-		// - every band a caller asks for (clsEquipment.cs:6655 ff.)
+		// - every band a caller asks for (Weapon.RangeShort and its siblings)
 		public static readonly IReadOnlyList<string> Bands = new[] { "min", "short", "medium", "long", "extreme" };
 
 		public static XmlDocument Load()

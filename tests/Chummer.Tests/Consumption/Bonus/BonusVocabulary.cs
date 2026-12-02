@@ -35,8 +35,8 @@ namespace Chummer.Tests.Consumption.Bonus
 			public string ItemName { get; }
 		}
 
-		// - Vehicle sums these itself (clsEquipment.cs:15129-15829), bypassing CreateImprovements
-		// - improvesensor and selecttext are read by the forms (frmCreate.cs:8916, frmCareer.cs:10224)
+		// - the Vehicle getters sum these themselves, bypassing CreateImprovements
+		// - the forms read improvesensor and selecttext (tsVehicleAddMod_Click)
 		// - hand-written: the reads are scattered over three files
 		public static readonly IReadOnlyCollection<string> VehicleModTags =
 			new HashSet<string>(StringComparer.Ordinal)
@@ -56,7 +56,7 @@ namespace Chummer.Tests.Consumption.Bonus
 
 		private const string VehicleModBonusXPath = "/chummer/mods/mod/bonus";
 
-		// - frmCreateImprovement.cs:291 writes <internal> as the tag under a fresh <bonus>
+		// - frmCreateImprovement.AcceptForm writes <internal> as the tag under a fresh <bonus>
 		private const string CustomImprovementFile = "improvements.xml";
 
 		private const string CustomImprovementTagXPath = "/chummer/improvements/improvement/internal";
@@ -152,7 +152,7 @@ namespace Chummer.Tests.Consumption.Bonus
 				{
 					tags.Add(new BonusTag(consumer, child.Name, itemName));
 
-					// - the switch at clsImprovement.cs:1219 has no default either
+					// - the enabletab switch in CreateImprovements has no default either
 					if (consumer == Consumer.CreateImprovements && child.Name == "enabletab")
 					{
 						tags.AddRange(child.ChildNodes.OfType<XmlElement>()

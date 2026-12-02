@@ -177,7 +177,7 @@ namespace Chummer.Tests.Consumption.Fields
 				"<vehicle><mods><name rating=\"2\">A</name><name rating=\"x\">B</name></mods></vehicle>", rating));
 		}
 
-		// - each attribute conversion in a Create is guarded by != null (clsEquipment.cs:4288)
+		// - each attribute conversion in a Create is guarded by != null (e.g. Weapon.Create)
 		// - reporting the absence would describe a crash the application does not have
 		[Fact]
 		public void AbsentAttributeIsNotReported()

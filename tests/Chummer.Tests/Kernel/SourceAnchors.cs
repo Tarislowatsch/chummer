@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace Chummer.Tests.Kernel
 {
@@ -125,6 +126,22 @@ namespace Chummer.Tests.Kernel
 		private static Resolution Unresolved(SourceAnchor anchor, string failure)
 		{
 			return new Resolution(anchor.File, 0, failure);
+		}
+
+		// - a file name with a line number: one pattern for the code and the comment guard
+		public const string FileLinePattern = @"\w\.cs:\d";
+
+		// - comments also continue a pointer with a bare line number
+		private static readonly Regex CommentPointer =
+			new Regex(FileLinePattern + @"|(?<![\w.]):\d{2,}", RegexOptions.Compiled);
+
+		// - 1-based lines whose comment cites a line number
+		// - a hit the lexed code lacks sits in a comment
+		public static IEnumerable<int> CommentPointerLines(string[] raw, string[] code)
+		{
+			return Enumerable.Range(0, raw.Length)
+				.Where(i => CommentPointer.Matches(raw[i]).Count > CommentPointer.Matches(code[i]).Count)
+				.Select(i => i + 1);
 		}
 
 		// - per file, once: over a hundred anchors share a few files of up to 27k lines

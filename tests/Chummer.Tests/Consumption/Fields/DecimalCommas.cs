@@ -24,7 +24,7 @@ namespace Chummer.Tests.Consumption.Fields
 					Cultures.Application, out asDouble);
 		}
 
-		// - leaf elements and attributes: frmSelectCritterPower.cs:483 converts an attribute
+		// - leaf elements and attributes: frmSelectCritterPower.AcceptForm converts an attribute
 		// - public so the detection tests can drive it with hand-built XML
 		public static IEnumerable<string> CommaNumbersIn(XmlDocument document)
 		{

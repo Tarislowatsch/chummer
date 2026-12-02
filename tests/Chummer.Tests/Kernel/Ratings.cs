@@ -12,7 +12,7 @@ namespace Chummer.Tests.Kernel
 		// - above it only the top end: credsticks reach 1000000, a full sweep would take minutes
 		public const int ExhaustiveLimit = 100;
 
-		// - the dialogs take minrating as is, 0 included (frmSelectGear.cs:1097), 1 without one
+		// - the dialogs take minrating as is, 0 included (frmSelectGear.UpdateGearInfo), else 1
 		// - a negative one would be no rating at all: it counts as 0
 		public static int Minimum(string minText)
 		{

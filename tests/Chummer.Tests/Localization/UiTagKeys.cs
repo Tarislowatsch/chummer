@@ -76,12 +76,11 @@ namespace Chummer.Tests.Localization
 		{
 			new Lookup("clsLanguageManager.cs", "lblLabel.Tag.ToString()", 1, typeof(Label), null, Always),
 			new Lookup("clsLanguageManager.cs", "cmdButton.Tag.ToString()", 1, typeof(Button), null, Always),
-			// clsLanguageManager.cs:265
 			new Lookup("clsLanguageManager.cs", "chkCheckbox.Tag.ToString()", 1, typeof(CheckBox),
 				"contains '_'", tag => tag.Contains("_")),
 			new Lookup("clsLanguageManager.cs", "objHeader.Tag.ToString()", 1, typeof(ColumnHeader), null, Always),
 			new Lookup("clsLanguageManager.cs", "tabPage.Tag.ToString()", 1, typeof(TabPage), null, Always),
-			// - clsLanguageManager.cs:357, level-0 nodes only: the check takes every level
+			// - level-0 nodes only: the check takes every level
 			new Lookup("clsLanguageManager.cs", "objNode.Tag.ToString()", 1, typeof(TreeNode),
 				"starts with 'Node_'", tag => tag.StartsWith("Node_", StringComparison.Ordinal)),
 			new Lookup("clsLanguageManager.cs", "objForm.Tag.ToString()", 1, typeof(Form), null, Always),

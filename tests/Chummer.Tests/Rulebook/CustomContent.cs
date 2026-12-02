@@ -56,10 +56,10 @@ namespace Chummer.Tests.Rulebook
 
 			public string Name { get; }
 
-			// - the InnerXml an override writes over the base entry (clsXmlManager.cs:170)
+			// - the InnerXml an override writes over the base entry in XmlManager.Load
 			public string Content { get; }
 
-			// - the exact query Load builds to find this entry's twin (clsXmlManager.cs:168, :353)
+			// - the exact query XmlManager.Load builds to find this entry's twin
 			public string XPath => "/chummer/" + Collection + "/" + Element + "[name = \"" + Name + "\"]";
 		}
 
@@ -88,7 +88,7 @@ namespace Chummer.Tests.Rulebook
 				.OrderBy(entry => entry.Key, StringComparer.Ordinal);
 		}
 
-		// - frmSelectWeapon.cs:47-62 lists every <category> node without deduplicating
+		// - frmSelectWeapon_Load lists every <category> node without deduplicating
 		// - the pack's copy lacks the translation: Load applies it before merging packs
 		// - override files are exempt: their blocks are never merged
 		public static IEnumerable<string> RedeclaredCategories(PackFiles.PackFile file, XmlDocument pack)
@@ -105,8 +105,8 @@ namespace Chummer.Tests.Rulebook
 					.Select(value => block.Key + "/" + value));
 		}
 
-		// - custom entries the base already names: Load drops them (clsXmlManager.cs:354-357)
-		// - override entries the base does not name: Load ignores them (clsXmlManager.cs:169)
+		// - custom entries the base already names: Load drops them
+		// - override entries the base does not name: Load ignores them
 		// - one function for both: the same lookup, read with opposite expectations
 		public static IEnumerable<PackItem> ItemsLoadDiscards(PackFiles.PackFile file, XmlDocument pack,
 			XmlDocument baseDocument)
@@ -116,7 +116,7 @@ namespace Chummer.Tests.Rulebook
 		}
 
 		// - Load appends a custom file's <categories> next to the base block, pickers read both
-		// - an override file's blocks are never merged (clsXmlManager.cs:164-171 needs a <name>)
+		// - an override file's blocks are never merged: Load matches entries by <name>
 		public static IReadOnlyDictionary<string, IReadOnlyCollection<string>> CategoryDeclarationsVisibleTo(
 			PackFiles.PackFile file, XmlDocument pack)
 		{

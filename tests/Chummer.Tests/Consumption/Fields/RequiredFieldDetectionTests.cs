@@ -26,7 +26,7 @@ namespace Chummer.Tests.Consumption.Fields
 				"name", "avail"));
 		}
 
-		// - empty satisfies on purpose: clsUnique.cs:5589 tests the text for "" before converting
+		// - empty satisfies on purpose: TechProgram.Create tests the text for "" before converting
 		// - 47 program <maxrating> and 33 spell <descriptor> elements are empty in the real data
 		// - reporting those would make the test disagree with the behaviour it describes
 		[Fact]
@@ -73,7 +73,7 @@ namespace Chummer.Tests.Consumption.Fields
 			Assert.Equal(new[] { "Novacoke", "Nameless" }, MatchedNames("Gear", document));
 		}
 
-		// - CreateChildren recurses into its own result (clsEquipment.cs:9968)
+		// - Gear.CreateChildren recurses into its own result
 		// - a rule anchored to one level would leave deeper <usegear> references unchecked
 		[Fact]
 		public void TheUsegearRuleReachesNestedChildren()
@@ -93,7 +93,7 @@ namespace Chummer.Tests.Consumption.Fields
 				contract.MissingFields.Select(missing => missing.Field).ToArray());
 		}
 
-		// - clsEquipment.cs:9823 selects "gears/gear" in place, without CreateChildren's recursion
+		// - Gear.Create selects "gears/gear" in place, without CreateChildren's recursion
 		// - the two sibling rules carry opposite axis decisions on purpose
 		// - a later "make these consistent" pass would flatten exactly this pair
 		[Fact]
@@ -114,7 +114,7 @@ namespace Chummer.Tests.Consumption.Fields
 			Assert.Empty(contract.MissingFields);
 		}
 
-		// - clsEquipment.cs:4346 reads <mount> only for an accessory some weapon builds in
+		// - Weapon.Create reads <mount> only for an accessory some weapon builds in
 		// - the rule is a predicate over references, not over the collection
 		[Fact]
 		public void AReferencedAccessoryWithoutMountIsReported()

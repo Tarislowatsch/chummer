@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Chummer.Tests.Rulebook
 {
-	// - a malformed file crashes the app: clsXmlManager.cs:145 throws XmlException unfiltered
+	// - a malformed file crashes the app: XmlManager.Load throws XmlException unfiltered
 	// - per-file cases keep one bad file from hiding the rest
 	public class XmlWellFormednessTests
 	{
