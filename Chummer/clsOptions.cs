@@ -1567,6 +1567,7 @@ namespace Chummer
 
 			// Load Books.
 			_lstBooks.Clear();
+			_strBookXPath = "";
 			foreach (XmlNode objXmlBook in objXmlDocument.SelectNodes("/settings/books/book"))
 				_lstBooks.Add(objXmlBook.InnerText);
 

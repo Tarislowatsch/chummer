@@ -6,7 +6,7 @@ using Xunit;
 namespace Chummer.GoldenMaster.Tests
 {
 	// - Load builds the skill list on default.xml's options, then reads the character's own file
-	// - BookXPath caches that first read: every picker filters by default.xml's books
+	// - the book filter must follow that second read
 	[Collection(AppHost.Collection)]
 	public class BookFilterTests
 	{
@@ -21,7 +21,6 @@ namespace Chummer.GoldenMaster.Tests
 			DeleteFiles();
 		}
 
-		// - pinned quirk: the 38 books of default.xml, not the one of the character's settings
 		[Fact]
 		public void ALoadedCharacterFiltersByItsOwnSettings()
 		{
@@ -34,7 +33,7 @@ namespace Chummer.GoldenMaster.Tests
 				character.FileName = SavePath;
 				Assert.True(character.Load());
 
-				Assert.Equal(38, Regex.Matches(character.Options.BookXPath(), "source = ").Count);
+				Assert.Equal(1, Regex.Matches(character.Options.BookXPath(), "source = ").Count);
 			}
 			finally
 			{
