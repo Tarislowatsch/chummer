@@ -3380,7 +3380,7 @@ namespace Chummer
 							strAvailExpr = strAvailExpr.Substring(0, strAvailExpr.Length - 1);
 						}
 						XPathExpression xprAvail = nav.Compile(strAvailExpr.Replace("Rating", _intRating.ToString()));
-						return "+" + nav.Evaluate(xprAvail) + strAvail;
+						return "+" + Convert.ToString(nav.Evaluate(xprAvail), GlobalOptions.Instance.CultureInfo) + strAvail;
 					}
 					else
 						return _strAvail;
