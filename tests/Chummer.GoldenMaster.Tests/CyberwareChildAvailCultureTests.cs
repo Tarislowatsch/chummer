@@ -8,13 +8,12 @@ using Xunit;
 
 namespace Chummer.GoldenMaster.Tests
 {
-	// - a "+" avail with a Rating is a child's surcharge: TotalAvail evaluates it and prints "+" and the result
-	// - no shipped row breaks today: every such formula is a whole number
+	// No shipped "+" avail breaks today: every formula over Rating there is a whole number.
 	[Collection(AppHost.Collection)]
 	public class CyberwareChildAvailCultureTests
 	{
 		// - case -> TotalAvail under en-US and de-DE, read off the running code
-		// - exact: every cyberware in cyberware.xml with a "+" avail and a Rating, at its highest rating
+		// - exact: every "+" avail with a Rating in cyberware.xml, at its highest rating
 		// - the set case brings the fraction a user's custom data file could bring
 		private static readonly IReadOnlyDictionary<string, string> PinnedAvails =
 			new Dictionary<string, string>(StringComparer.Ordinal)
