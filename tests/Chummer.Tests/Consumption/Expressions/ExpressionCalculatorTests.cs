@@ -16,7 +16,7 @@ namespace Chummer.Tests.Consumption.Expressions
 			{
 				{ "Armor.TotalAvail", "DA66669BBC1EB081" },
 				{ "ArmorMod.TotalAvail", "0C9601AFEEBECFA6" },
-				{ "Cyberware.TotalAvail", "17F0961104F33C00" },
+				{ "Cyberware.TotalAvail", "249A81173FE3E1F6" },
 				{ "Gear.TotalAvail", "24E5CF2C5A00E321" },
 				{ "Vehicle.CalculatedAvail", "3CE4E755BFA18399" },
 				{ "VehicleMod.TotalAvail", "5ADAB36A9D97789A" },

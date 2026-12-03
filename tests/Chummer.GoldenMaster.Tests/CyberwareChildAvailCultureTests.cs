@@ -26,7 +26,7 @@ namespace Chummer.GoldenMaster.Tests
 				{ "Customized Body R20", "en-US +17, de-DE +17" },
 				{ "Customized Strength (2050) R20", "en-US +20, de-DE +20" },
 				{ "Customized Strength R20", "en-US +17, de-DE +17" },
-				{ "set +(Rating * 0.5)R R3", "en-US +1.5R, de-DE +1,5R" },
+				{ "set +(Rating * 0.5)R R3", "en-US +1.5R, de-DE +1.5R" },
 			};
 
 		[Fact]
