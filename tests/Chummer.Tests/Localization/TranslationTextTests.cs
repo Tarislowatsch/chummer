@@ -23,15 +23,10 @@ namespace Chummer.Tests.Localization
 		}
 
 		// - Load copies an empty translation: lists and trees read from it show an empty entry
-		// - exact: an entry leaves this list in the change that fixes its data
+		// - fix new cases in the data, do not list them here
 		private static readonly IReadOnlyDictionary<string, int> KnownEmptyTranslations =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
-				{ "de critterpowers.xml categories/category: Allowed Optional Powers -> []", 1 },
-				{ "de critterpowers.xml categories/category: Toxic Critter Powers -> []", 1 },
-				{ "de gear.xml gears/gear: Austras Kok -> []", 1 },
-				{ "de gear.xml gears/gear: Blackberry Cat -> []", 1 },
-				{ "de spells.xml spells/spell: Shape Ice -> []", 1 },
 			};
 
 		[Fact]
@@ -46,7 +41,7 @@ namespace Chummer.Tests.Localization
 		private static readonly IReadOnlyDictionary<string, int> PinnedTextCounts =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
-				{ "de", 7474 },
+				{ "de", 7472 },
 				{ "fr", 5709 },
 				{ "jp", 3127 },
 			};
