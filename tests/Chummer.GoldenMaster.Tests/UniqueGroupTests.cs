@@ -33,7 +33,7 @@ namespace Chummer.GoldenMaster.Tests
 				{ "ValueOf", "9" },
 				{ "ValueOf custom", "9" },
 				// - precedence keeps the armor penalty
-				// - Other2 is below both boosters: dropping it is correct
+				// - Other2 is below both group results (3, 4): dropping it is correct
 				{ "AttributeModifiers precedence0", "0" },
 				{ "AttributeModifiers precedence1", "1" },
 				{ "ToolTip precedence0", "REA (1) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
@@ -62,7 +62,7 @@ namespace Chummer.GoldenMaster.Tests
 				character.Improvements.Add(Entry(precedence, 3, Improvement.ImprovementSource.Custom, "Booster3"));
 				character.Improvements.Add(Entry("", -1, Improvement.ImprovementSource.ArmorEncumbrance, "Ballistic Encumbrance"));
 				character.Improvements.Add(Entry("", -2, Improvement.ImprovementSource.ArmorEncumbrance, "Impact Encumbrance"));
-				// - an ungrouped bonus like Lightning Reflexes
+				// An ungrouped bonus like Lightning Reflexes.
 				character.Improvements.Add(Entry("", 2, Improvement.ImprovementSource.Custom, "Other2"));
 				actual.Add("AttributeModifiers " + precedence, character.REA.AttributeModifiers.ToString());
 				actual.Add("ToolTip " + precedence, character.REA.ToolTip());

@@ -187,7 +187,7 @@ namespace Chummer
 				List<string> lstUniqueName = new List<string>();
 				List<string[,]> lstUniquePair = new List<string[,]>();
 				int intModifier = 0;
-				// - a penalty, not an augmentation: no precedence group may drop it
+				// A penalty, not an augmentation: no precedence group may drop it.
 				int intArmorEncumbrance = 0;
 				foreach (Improvement objImprovement in _objCharacter.Improvements)
 				{
