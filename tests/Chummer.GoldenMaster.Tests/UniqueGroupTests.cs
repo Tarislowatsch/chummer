@@ -9,7 +9,7 @@ namespace Chummer.GoldenMaster.Tests
 	[Collection(AppHost.Collection)]
 	public class UniqueGroupTests
 	{
-		// - C between the two Bs: the tooltip shows only the last group in its list
+		// - C between the two Bs: each group shows once, with its highest entry
 		// - the empty key is ungrouped, with 0 like Initiation on MAG in the fixtures
 		private static readonly KeyValuePair<string, int>[] Groups =
 		{
@@ -28,8 +28,8 @@ namespace Chummer.GoldenMaster.Tests
 				{ "AttributeModifiers", "9" },
 				{ "AttributeModifiers custom", "9" },
 				{ "AttributeValueModifiers", "9" },
-				{ "ToolTip", "LOG (1) + C4 (4)" },
-				{ "ToolTip custom", "LOG (1) + C4 (4)" },
+				{ "ToolTip", "LOG (1) + Ungrouped0 (0) + A2 (2) + B3 (3) + C4 (4)" },
+				{ "ToolTip custom", "LOG (1) + Ungrouped0 (0) + A2 (2) + B3 (3) + C4 (4)" },
 				{ "ValueOf", "9" },
 				{ "ValueOf custom", "9" },
 				// - both precedence branches drop the armor penalty

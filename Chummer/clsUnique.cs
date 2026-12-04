@@ -752,6 +752,7 @@ namespace Chummer
 				foreach (string strName in lstUniqueName)
 				{
 					int intHighest = -999;
+					string strHighest = "";
 					foreach (string[,] strValues in lstUniquePair)
 					{
 						if (strValues[0, 0] == strName)
@@ -759,10 +760,11 @@ namespace Chummer
 							if (Convert.ToInt32(strValues[0, 1]) > intHighest)
 							{
 								intHighest = Convert.ToInt32(strValues[0, 1]);
-								strModifier = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
+								strHighest = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
 							}
 						}
 					}
+					strModifier += strHighest;
 				}
 			}
 
@@ -804,6 +806,7 @@ namespace Chummer
 			foreach (string strName in lstUniqueName)
 			{
 				int intHighest = -999;
+				string strHighest = "";
 				foreach (string[,] strValues in lstUniquePair)
 				{
 					if (strValues[0, 0] == strName)
@@ -811,10 +814,11 @@ namespace Chummer
 						if (Convert.ToInt32(strValues[0, 1]) > intHighest)
 						{
 							intHighest = Convert.ToInt32(strValues[0, 1]);
-							strModifier = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
+							strHighest = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
 						}
 					}
 				}
+				strModifier += strHighest;
 			}
 
 			// If this is AGI, BOD, or STR, factor in any Cyberlimbs.
