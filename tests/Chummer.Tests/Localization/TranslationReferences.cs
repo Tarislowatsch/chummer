@@ -74,6 +74,40 @@ namespace Chummer.Tests.Localization
 
 		public static IEnumerable<Entry> AllEntries => CachedEntries.Value.Values.SelectMany(entries => entries);
 
+		public sealed class TranslatedText
+		{
+			public TranslatedText(string language, string location, string text)
+			{
+				Language = language;
+				Location = location;
+				Text = text;
+			}
+
+			public string Language { get; }
+
+			public string Location { get; }
+
+			public string Text { get; }
+
+			// - control characters spelled out: a tab or line break must be visible in the report
+			public string Display => Language + " " + Location + " -> [" + Text.Replace("\t", "\\t").Replace("\r", "\\r")
+				.Replace("\n", "\\n") + "]";
+		}
+
+		public static IEnumerable<TranslatedText> AllTexts => CachedTexts.Value;
+
+		// - its own documents: the entry pass may run on another thread
+		private static readonly Lazy<IReadOnlyList<TranslatedText>> CachedTexts = new Lazy<IReadOnlyList<TranslatedText>>(() =>
+			LanguageFiles().SelectMany(path => TextsIn(LanguageOf(path), Xml.Load(path))).ToArray());
+
+		// - the text of every translate element and attribute, as XmlDocument reads it for the app
+		public static IEnumerable<TranslatedText> TextsIn(string language, XmlDocument languageDoc)
+		{
+			return TranslationsUnder(languageDoc.DocumentElement).Select(node => new TranslatedText(language,
+				BlockFileOf(node) + " " + PathOf(node),
+				node.Name == "translate" ? node.InnerText : ((XmlElement)node).GetAttribute("translate")));
+		}
+
 		private static readonly string LanguageDir = Path.Combine(DataPaths.RepoRoot, "Chummer", "lang");
 
 		private const string LanguageDataSuffix = "_data.xml";
@@ -107,9 +141,14 @@ namespace Chummer.Tests.Localization
 				return english[fileName];
 			};
 
-			return Directory.EnumerateFiles(LanguageDir, "*" + LanguageDataSuffix)
+			return LanguageFiles()
 				.ToDictionary(LanguageOf, path => EntriesIn(LanguageOf(path), Xml.Load(path), englishFor),
 					StringComparer.Ordinal);
+		}
+
+		private static IEnumerable<string> LanguageFiles()
+		{
+			return Directory.EnumerateFiles(LanguageDir, "*" + LanguageDataSuffix);
 		}
 
 		private static string LanguageOf(string path)
