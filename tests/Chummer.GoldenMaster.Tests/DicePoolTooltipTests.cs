@@ -39,22 +39,26 @@ namespace Chummer.GoldenMaster.Tests
 				"The bonuses reached differ from the pin:\n" + string.Join("\n", reach.Select(line => "\"" + line + "\",")));
 		}
 
-		// - "language | weapon: tooltip" for a found, a missing and a useskill skill, read off the running code
+		// - "language | weapon: tooltip" for a found, a missing and a useskill skill
 		// - the skill name must show like the skill list shows it
 		private static readonly string[] PinnedNames =
 		{
 			"en-us | Ares Predator IV: Pistols (0)",
 			"en-us | Parashield Dart Pistol: Exotic Ranged Weapon (0)",
 			"en-us | Hardliner Gloves: Unarmed Combat (0)",
+			"en-us | useskill Say \"Hi\": Say \"Hi\" (0)",
 			"de | Ares Predator IV: Pistolen (0)",
 			"de | Parashield Dart Pistol: Exotische Fernkampfwaffe (0)",
 			"de | Hardliner Gloves: Waffenloser Kampf (0)",
+			"de | useskill Say \"Hi\": throws XPathException",
 			"fr | Ares Predator IV: Pistolets (0)",
 			"fr | Parashield Dart Pistol: Arme à distance exotique (0)",
 			"fr | Hardliner Gloves: Combat à mains nues (0)",
+			"fr | useskill Say \"Hi\": throws XPathException",
 			"jp | Ares Predator IV: ピストル (0)",
 			"jp | Parashield Dart Pistol: 特殊射撃武器 (0)",
 			"jp | Hardliner Gloves: 素手戦闘 (0)",
+			"jp | useskill Say \"Hi\": throws XPathException",
 		};
 
 		[Fact]
@@ -70,18 +74,34 @@ namespace Chummer.GoldenMaster.Tests
 
 		public sealed class NameProbe : LanguageWorker
 		{
-			// Ares Predator IV finds Pistols, the Dart Pistol finds no exotic skill, Hardliner Gloves uses Unarmed Combat.
 			private static readonly string[] Weapons = { "Ares Predator IV", "Parashield Dart Pistol", "Hardliner Gloves" };
+
+			// Custom data may put a quote into useskill.
+			private const string QuotedSkill = "Say \"Hi\"";
 
 			public string[] Names()
 			{
 				XmlDocument weapons = XmlManager.Instance.Load("weapons.xml");
-				return Weapons.Select(name =>
+				List<string> names = Weapons
+					.Select(name => name + ": " + Tooltip(weapons.SelectSingleNode("/chummer/weapons/weapon[name = \"" + name + "\"]")))
+					.ToList();
+
+				XmlNode custom = weapons.SelectSingleNode("/chummer/weapons/weapon[name = \"Hardliner Gloves\"]").CloneNode(true);
+				custom["useskill"].InnerText = QuotedSkill;
+				names.Add("useskill " + QuotedSkill + ": " + Tooltip(custom));
+				return names.ToArray();
+			}
+
+			private static string Tooltip(XmlNode node)
+			{
+				try
 				{
-					Character character = new Character();
-					Weapon weapon = ProbeObjects.NewWeapon(character, weapons.SelectSingleNode("/chummer/weapons/weapon[name = \"" + name + "\"]"));
-					return name + ": " + weapon.DicePoolTooltip;
-				}).ToArray();
+					return ProbeObjects.NewWeapon(new Character(), node).DicePoolTooltip;
+				}
+				catch (Exception exception)
+				{
+					return "throws " + exception.GetType().Name;
+				}
 			}
 		}
 
