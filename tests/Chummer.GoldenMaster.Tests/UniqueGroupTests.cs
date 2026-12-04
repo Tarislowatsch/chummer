@@ -40,8 +40,7 @@ namespace Chummer.GoldenMaster.Tests
 				{ "ToolTip precedence1", "REA (1) + Booster1 (1) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
 				{ "AttributeModifiers A", "2" },
 				{ "ToolTip A", "REA (1) + Other2 (2) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
-				// - two ungrouped bonuses (+2, +1) against one booster (+1): the higher sum counts
-				// - the house rule lets the booster win
+				// two ungrouped bonuses (+2, +1) against one booster (+1)
 				{ "AttributeModifiers precedence0 below ungrouped", "3" },
 				{ "AttributeModifiers precedence1 below ungrouped", "3" },
 				{ "AttributeValueModifiers precedence0 below ungrouped", "3" },
@@ -54,6 +53,10 @@ namespace Chummer.GoldenMaster.Tests
 				{ "AttributeValueModifiers precedence1 below ungrouped, house rule", "1" },
 				{ "ToolTip precedence0 below ungrouped, house rule", "REA (1) + Booster1 (1)" },
 				{ "ToolTip precedence1 below ungrouped, house rule", "REA (1) + Booster1 (1)" },
+				// - one ungrouped bonus (+1) against one booster (+1): the value is the same either way
+				// - only the tooltip shows which side a tie keeps
+				{ "ToolTip precedence0 tie", "REA (1) + Booster1 (1)" },
+				{ "ToolTip precedence1 tie", "REA (1) + Booster1 (1)" },
 			};
 
 		[Fact]
@@ -91,12 +94,14 @@ namespace Chummer.GoldenMaster.Tests
 			foreach (string group in new[] { "precedence0", "precedence1" })
 			{
 				string key = group + " below ungrouped" + (houseRule ? ", house rule" : "");
-				Character character = BelowUngrouped(group, "REA", houseRule);
+				Character character = NextToUngrouped(group, "REA", houseRule, 2, 1);
 				actual.Add("AttributeModifiers " + key, character.REA.AttributeModifiers.ToString());
 				actual.Add("ToolTip " + key, character.REA.ToolTip());
 				actual.Add("AttributeValueModifiers " + key,
-					BelowUngrouped(group, "REABase", houseRule).REA.AttributeValueModifiers.ToString());
+					NextToUngrouped(group, "REABase", houseRule, 2, 1).REA.AttributeValueModifiers.ToString());
 			}
+			foreach (string group in new[] { "precedence0", "precedence1" })
+				actual.Add("ToolTip " + group + " tie", NextToUngrouped(group, "REA", false, 1).REA.ToolTip());
 
 			string[] differing = actual.Keys.Union(Pinned.Keys, StringComparer.Ordinal)
 				.Where(key => !actual.ContainsKey(key) || !Pinned.ContainsKey(key) || actual[key] != Pinned[key])
@@ -107,16 +112,16 @@ namespace Chummer.GoldenMaster.Tests
 			Assert.True(differing.Length == 0, "Unique groups differ from the pin:\n" + string.Join("\n", differing));
 		}
 
-		// Lightning Reflexes (+2) and Acceleration (+1) next to Wired Reflexes 1.
-		private static Character BelowUngrouped(string group, string improvedName, bool houseRule)
+		// Ungrouped bonuses like Lightning Reflexes (+2) and Acceleration (+1) next to one booster.
+		private static Character NextToUngrouped(string group, string improvedName, bool houseRule, params int[] ungrouped)
 		{
 			Improvement.ImprovementType attribute = Improvement.ImprovementType.Attribute;
 			Improvement.ImprovementSource other = Improvement.ImprovementSource.Custom;
 			Character character = new Character();
 			character.Options.PrecedenceReplacesUngrouped = houseRule;
 			character.Improvements.Add(Create(attribute, improvedName, group, 1, other, "Booster1", false));
-			character.Improvements.Add(Create(attribute, improvedName, "", 2, other, "Other2", false));
-			character.Improvements.Add(Create(attribute, improvedName, "", 1, other, "Other1", false));
+			foreach (int value in ungrouped)
+				character.Improvements.Add(Create(attribute, improvedName, "", value, other, "Other" + value, false));
 			return character;
 		}
 
