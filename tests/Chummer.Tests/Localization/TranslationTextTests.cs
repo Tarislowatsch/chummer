@@ -9,7 +9,7 @@ namespace Chummer.Tests.Localization
 	public class TranslationTextTests
 	{
 		// - the app shows a translation unchanged, edge whitespace included
-		// - exact: an entry leaves this list in the change that fixes its data
+		// - fix new cases in the data, do not list them here
 		private static readonly IReadOnlyDictionary<string, int> KnownEdgeWhitespace =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
