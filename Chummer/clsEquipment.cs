@@ -7064,7 +7064,8 @@ namespace Chummer
 					}
 				}
 
-				strReturn = strSkill + " (" + objSkill.TotalRating + ")";
+				// The skill may be missing: its translated name comes from the key, not from objSkill.
+				strReturn = new Skill(_objCharacter) { Name = strSkill }.DisplayName + " (" + objSkill.TotalRating + ")";
 
 				int intSmartlinkBonus = 0;
 				// Determine if the Weapon has Smartgun.
