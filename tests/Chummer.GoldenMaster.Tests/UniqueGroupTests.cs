@@ -18,8 +18,8 @@ namespace Chummer.GoldenMaster.Tests
 			new KeyValuePair<string, int>("B", 3),
 		};
 
-		// - case -> result over the groups above, read off the running code
-		// - exact: one case per loop that collects group names
+		// - case -> result, read off the running code
+		// - exact: one case per loop that collects group names, one per precedence branch
 		private static readonly IReadOnlyDictionary<string, string> Pinned =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
@@ -30,6 +30,11 @@ namespace Chummer.GoldenMaster.Tests
 				{ "ToolTip custom", "LOG (1) + C4 (4)" },
 				{ "ValueOf", "9" },
 				{ "ValueOf custom", "9" },
+				// - both precedence branches drop the armor penalty
+				{ "AttributeModifiers precedence0", "3" },
+				{ "AttributeModifiers precedence1", "4" },
+				{ "ToolTip precedence0", "REA (1) + Booster3 (3)" },
+				{ "ToolTip precedence1", "REA (1) + Booster1 (1) + Booster3 (3)" },
 			};
 
 		[Fact]
@@ -47,6 +52,18 @@ namespace Chummer.GoldenMaster.Tests
 			}
 			actual.Add("AttributeValueModifiers",
 				With(Improvement.ImprovementType.Attribute, "LOGBase", false).LOG.AttributeValueModifiers.ToString());
+			foreach (string precedence in new[] { "precedence0", "precedence1" })
+			{
+				Character character = new Character();
+				character.Improvements.Add(Entry(precedence, 1, Improvement.ImprovementSource.Custom, "Booster1"));
+				character.Improvements.Add(Entry(precedence, 3, Improvement.ImprovementSource.Custom, "Booster3"));
+				character.Improvements.Add(Entry("", -1, Improvement.ImprovementSource.ArmorEncumbrance, "Ballistic Encumbrance"));
+				character.Improvements.Add(Entry("", -2, Improvement.ImprovementSource.ArmorEncumbrance, "Impact Encumbrance"));
+				// - an ungrouped bonus like Lightning Reflexes
+				character.Improvements.Add(Entry("", 2, Improvement.ImprovementSource.Custom, "Other2"));
+				actual.Add("AttributeModifiers " + precedence, character.REA.AttributeModifiers.ToString());
+				actual.Add("ToolTip " + precedence, character.REA.ToolTip());
+			}
 
 			string[] differing = actual.Keys.Union(Pinned.Keys, StringComparer.Ordinal)
 				.Where(key => !actual.ContainsKey(key) || !Pinned.ContainsKey(key) || actual[key] != Pinned[key])
@@ -75,6 +92,18 @@ namespace Chummer.GoldenMaster.Tests
 				character.Improvements.Add(improvement);
 			}
 			return character;
+		}
+
+		private static Improvement Entry(string unique, int augmented, Improvement.ImprovementSource source, string sourceName)
+		{
+			Improvement improvement = new Improvement();
+			improvement.ImproveType = Improvement.ImprovementType.Attribute;
+			improvement.ImproveSource = source;
+			improvement.ImprovedName = "REA";
+			improvement.SourceName = sourceName;
+			improvement.UniqueName = unique;
+			improvement.Augmented = augmented;
+			return improvement;
 		}
 	}
 }
