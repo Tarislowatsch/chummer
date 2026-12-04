@@ -5,10 +5,10 @@ namespace Chummer.GoldenMaster.Tests
 {
 	internal static class ProbeObjects
 	{
-		internal static Weapon NewWeapon(Character character, XmlNode node)
+		internal static Weapon NewWeapon(Character character, XmlNode node, bool createChildren = false)
 		{
 			Weapon weapon = new Weapon(character);
-			weapon.Create(node, character, new TreeNode(), null, null, null, false);
+			weapon.Create(node, character, new TreeNode(), null, null, null, createChildren);
 			return weapon;
 		}
 
