@@ -58,11 +58,9 @@ namespace Chummer.GoldenMaster.Tests
 				"Metavariants Verify reports:\n" + string.Join("\n", reports.Select(line => "\"" + line + "\",")));
 		}
 
-		// - "file | exists", read off the running code
-		// - the override file is listed like a data file the language does not translate
+		// "file | exists", read off the running code
 		private static readonly string[] PinnedOverrideReports =
 		{
-			"override_verify_books.xml | False",
 			"reach books.xml listed: True",
 		};
 

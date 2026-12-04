@@ -404,7 +404,7 @@ namespace Chummer
 				string strFileName = strFile.Replace(strPathReplace, string.Empty);
 
 				// Do not bother to check custom files.
-				if (!strFileName.StartsWith("custom") && !strFile.StartsWith("override") && !strFile.Contains("packs.xml") && !strFile.Contains("ranges.xml"))
+				if (!strFileName.StartsWith("custom") && !strFileName.StartsWith("override") && !strFile.Contains("packs.xml") && !strFile.Contains("ranges.xml"))
 				{
 					// Load the current English file.
 					XmlDocument objEnglishDoc = new XmlDocument();
