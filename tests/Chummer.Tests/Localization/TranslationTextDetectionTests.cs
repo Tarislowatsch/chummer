@@ -45,6 +45,7 @@ namespace Chummer.Tests.Localization
 		// - the real files hold no defect: only these cases show that each rule still fires
 		private const string RuleCases = "<spells><spell translate=\"\">Empty</spell>"
 			+ "<spell><name>Blank</name><translate>\n\t</translate></spell>"
+			+ "<spell translate=\" \">Space</spell>"
 			+ "<spell translate=\" x\">Leading</spell>"
 			+ "<spell><name>Trailing</name><translate>x\t</translate></spell>"
 			+ "<spell translate=\"x\">Clean</spell></spells>";
@@ -52,7 +53,12 @@ namespace Chummer.Tests.Localization
 		[Fact]
 		public void EdgeWhitespaceRuleFlagsOnlyTheTextsWithSpaceAtAnEdge()
 		{
-			Assert.Equal(new[] { "de spells.xml spells/spell: Leading -> [ x]", "de spells.xml spells/spell: Trailing -> [x\\t]" },
+			Assert.Equal(new[]
+				{
+					"de spells.xml spells/spell: Space -> [ ]",
+					"de spells.xml spells/spell: Leading -> [ x]",
+					"de spells.xml spells/spell: Trailing -> [x\\t]",
+				},
 				Displays(RuleCases, rule: TranslationTextTests.HasEdgeWhitespace));
 		}
 
