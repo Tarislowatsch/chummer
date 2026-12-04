@@ -13,19 +13,6 @@ namespace Chummer.Tests.Localization
 		private static readonly IReadOnlyDictionary<string, int> KnownEdgeWhitespace =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
-				{ "de martialarts.xml martialarts/martialart/advantages/advantage: Reduce ranged combat 'attacker in melee combat' modifier by 1 (in Ars Cybernetica) -> [ Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1]", 1 },
-				{ "de martialarts.xml martialarts/martialart/advantages/advantage: Reduce ranged combat 'attacker in melee combat' modifier by 1 (in Eztlitzli) -> [ Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1]", 1 },
-				{ "de martialarts.xml martialarts/martialart/advantages/advantage: Reduce ranged combat 'attacker in melee combat' modifier by 1 (in Sangre y Acero) -> [ Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1]", 1 },
-				{ "de metamagic.xml metamagics/metamagic: Delay Spell -> [Zauberverzögerung ]", 1 },
-				{ "de vehicles.xml mods/mod: Morphing License Plate -> [Smartschild\\t]", 1 },
-				{ "de vehicles.xml vehicles/vehicle: Ares-Segway Terrier (PMV) -> [Ares-Segway Terrier ]", 1 },
-				{ "de vehicles.xml vehicles/vehicle: Daiatsu-Caterpillar Horseman (PMV) -> [Daihatsu-Caterpillar Horseman ]", 1 },
-				{ "de vehicles.xml vehicles/vehicle: Daiatsu-Caterpillar Horseman with Advanced Cargo Module (PMV) -> [Daihatsu-Caterpillar Horseman mit erweitertem Frachtmodule ]", 1 },
-				{ "de vehicles.xml vehicles/vehicle: Daiatsu-Caterpillar Horseman with Cargo Module (PMV) -> [Daihatsu-Caterpillar Horseman mit Frachtmodule ]", 1 },
-				{ "de vehicles.xml vehicles/vehicle: Daiatsu-Caterpillar Horseman with Drone Module (PMV) -> [Daihatsu-Caterpillar Horseman mit Drohnenmodul ]", 1 },
-				{ "de vehicles.xml vehicles/vehicle: Daiatsu-Caterpillar Horseman with passenger Module (PMV) -> [Daihatsu-Caterpillar Horseman mit Passagiermodule ]", 1 },
-				{ "fr spells.xml spells/spell: Alleviate Nausea -> [Soulagement de la nausée ]", 1 },
-				{ "fr spells.xml spells/spell: Trid Entertainment -> [Spectacle tridéo ]", 1 },
 			};
 
 		[Fact]
