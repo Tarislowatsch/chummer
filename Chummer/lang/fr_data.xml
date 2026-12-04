@@ -18209,21 +18209,6 @@
 				<translate>Décontamination</translate>
 				<page>59</page>
 			</spell>
-			<spell>
-				<name>Nauseate</name>
-				<translate>Nausée</translate>
-				<page>16</page>
-			</spell>
-			<spell>
-				<name>Napalm Wall</name>
-				<translate>Mur de napalm</translate>
-				<page>17</page>
-			</spell>
-			<spell>
-				<name>Radiation Shield</name>
-				<translate>Bouclier antiradiations</translate>
-				<page>17</page>
-			</spell>
 		</spells>
 	</chummer>
 	<chummer file="streams.xml">
