@@ -51,15 +51,15 @@ namespace Chummer.GoldenMaster.Tests
 				Dictionary<string, int> reach = new Dictionary<string, int>(StringComparer.Ordinal) { { "ammo", 0 }, { "smartlink", 0 }, { "specialization", 0 } };
 				foreach (XmlNode node in XmlManager.Instance.Load("weapons.xml").SelectNodes("/chummer/weapons/weapon"))
 				{
-					// - two copies of every skill: a lookup that picks the other one changes the sum
+					// - three copies of every skill: a lookup that picks another one changes the sum
 					// - a non-exotic skill takes the first copy: only own spec first reaches the +2
 					foreach (bool ownSpecFirst in new[] { false, true })
 					{
 						Character character = new Character();
 						Weapon weapon = ProbeObjects.NewWeapon(character, node, true);
 
-						// Ahead of the default skills: an emptied list rebuilds them.
-						// The category copy comes last: Flamethrowers and Laser Weapons look up that literal.
+						// - ahead of the default skills: an emptied list rebuilds them
+						// - the category copy comes last: Flamethrowers and Laser Weapons look up that literal
 						character.Skills.InsertRange(0, skills.Cast<XmlNode>().SelectMany(skill => ownSpecFirst
 							? new[] { NewSkill(character, skill, weapon.DisplayNameShort, 3), NewSkill(character, skill, "Other", 1), NewSkill(character, skill, weapon.Category, 3) }
 							: new[] { NewSkill(character, skill, "Other", 1), NewSkill(character, skill, weapon.DisplayNameShort, 3), NewSkill(character, skill, weapon.Category, 3) }));
