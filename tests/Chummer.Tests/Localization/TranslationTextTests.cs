@@ -54,10 +54,12 @@ namespace Chummer.Tests.Localization
 		[Fact]
 		public void EveryLanguageChecksItsMeasuredTextCount()
 		{
-			PinReport.AssertEqual("Translated texts per language", PinnedTextCounts, CountsBy(text => text.Language, text => true));
+			PinReport.AssertEqual("Translated texts per language", PinnedTextCounts,
+				CountsBy(text => text.Language, text => true));
 		}
 
-		private static Dictionary<string, int> CountsBy(Func<TranslationReferences.TranslatedText, string> key,
+		private static Dictionary<string, int> CountsBy(
+			Func<TranslationReferences.TranslatedText, string> key,
 			Func<TranslationReferences.TranslatedText, bool> include)
 		{
 			return TranslationReferences.AllTexts.Where(include)
