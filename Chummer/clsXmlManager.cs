@@ -404,7 +404,7 @@ namespace Chummer
 				string strFileName = strFile.Replace(strPathReplace, string.Empty);
 
 				// Do not bother to check custom files.
-				if (!strFileName.StartsWith("custom") && !strFile.StartsWith("override") && !strFile.Contains("packs.xml") && !strFile.Contains("ranges.xml"))
+				if (!strFileName.StartsWith("custom") && !strFileName.StartsWith("override") && !strFile.Contains("packs.xml") && !strFile.Contains("ranges.xml"))
 				{
 					// Load the current English file.
 					XmlDocument objEnglishDoc = new XmlDocument();
@@ -566,7 +566,7 @@ namespace Chummer
 															objWriter.WriteStartElement("metavariants");
 															objWriter.WriteStartElement("metavariant");
 															objWriter.WriteAttributeString("exists", "False");
-															objWriter.WriteElementString("name", objMetavariant.InnerText);
+															objWriter.WriteElementString("name", objMetavariant["name"].InnerText);
 															objWriter.WriteEndElement();
 															// </result>
 															objWriter.WriteEndElement();
@@ -575,13 +575,13 @@ namespace Chummer
 												}
 											}
 
-											if (strFile == "martialarts.xml")
+											if (strFileName == "martialarts.xml")
 											{
 												if (objChild["advantages"] != null)
 												{
 													foreach (XmlNode objAdvantage in objChild.SelectNodes("advantages/advantage"))
 													{
-														XmlNode objTranslate = objLanguageRoot.SelectSingleNode("martialarts/martialart[name = \"" + objChild["name"].InnerText + "\"]/advantages/advantage[. = \"" + objAdvantage.InnerText + "\"]");
+														XmlNode objTranslate = objLanguageRoot.SelectSingleNode("martialarts/martialart[name = \"" + objChild["name"].InnerText + "\"]/advantages/advantage[. = \"" + objAdvantage["name"].InnerText + "\"]");
 														if (objTranslate != null)
 														{
 															// Item exists, so make sure it has its translate attribute populated.
@@ -591,7 +591,7 @@ namespace Chummer
 																objWriter.WriteStartElement("martialarts");
 																objWriter.WriteStartElement("advantage");
 																objWriter.WriteAttributeString("exists", "True");
-																objWriter.WriteElementString("name", objAdvantage.InnerText);
+																objWriter.WriteElementString("name", objAdvantage["name"].InnerText);
 																objWriter.WriteElementString("missing", "translate");
 																objWriter.WriteEndElement();
 																// </result>
@@ -604,7 +604,7 @@ namespace Chummer
 															objWriter.WriteStartElement("martialarts");
 															objWriter.WriteStartElement("advantage");
 															objWriter.WriteAttributeString("exists", "False");
-															objWriter.WriteElementString("name", objAdvantage.InnerText);
+															objWriter.WriteElementString("name", objAdvantage["name"].InnerText);
 															objWriter.WriteEndElement();
 															// </result>
 															objWriter.WriteEndElement();

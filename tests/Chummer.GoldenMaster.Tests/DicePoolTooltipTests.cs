@@ -31,12 +31,10 @@ namespace Chummer.GoldenMaster.Tests
 		{
 			string[] lines = TranslatedLoad.InLanguage<Probe>("en-us", probe => probe.Lines());
 			string[] mismatches = lines.Where(line => !line.StartsWith("reach ", StringComparison.Ordinal)).ToArray();
-			Assert.True(mismatches.SequenceEqual(KnownMismatches, StringComparer.Ordinal),
-				"Tooltips that do not add up to the pool:\n" + string.Join("\n", mismatches.Select(line => "\"" + line + "\",")));
+			PinnedLines.AssertEqual("Tooltips that do not add up to the pool", KnownMismatches, mismatches);
 
 			string[] reach = lines.Where(line => line.StartsWith("reach ", StringComparison.Ordinal)).Select(line => line.Substring(6)).ToArray();
-			Assert.True(reach.SequenceEqual(PinnedReach, StringComparer.Ordinal),
-				"The bonuses reached differ from the pin:\n" + string.Join("\n", reach.Select(line => "\"" + line + "\",")));
+			PinnedLines.AssertEqual("The bonuses reached differ from the pin", PinnedReach, reach);
 		}
 
 		// - "language | weapon: tooltip" for a found, a missing and a useskill skill
@@ -68,8 +66,7 @@ namespace Chummer.GoldenMaster.Tests
 				.SelectMany(language => TranslatedLoad.InLanguage<NameProbe>(language, probe => probe.Names())
 					.Select(line => language + " | " + line))
 				.ToArray();
-			Assert.True(names.SequenceEqual(PinnedNames, StringComparer.Ordinal),
-				"Tooltip skill names differ from the pin:\n" + string.Join("\n", names.Select(line => "\"" + line + "\",")));
+			PinnedLines.AssertEqual("Tooltip skill names differ from the pin", PinnedNames, names);
 		}
 
 		public sealed class NameProbe : LanguageWorker
