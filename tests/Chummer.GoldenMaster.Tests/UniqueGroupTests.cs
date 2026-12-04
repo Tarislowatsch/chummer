@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Chummer.GoldenMaster.Tests
 {
-	// Shipped data never repeats a group the sum counts: no fixture can show the repeat.
+	// No fixture repeats a group after a different one in a single call: none shows the defect.
 	[Collection(AppHost.Collection)]
 	public class UniqueGroupTests
 	{
