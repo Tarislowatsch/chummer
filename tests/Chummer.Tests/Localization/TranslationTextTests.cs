@@ -18,15 +18,30 @@ namespace Chummer.Tests.Localization
 		[Fact]
 		public void NoTranslationStartsOrEndsWithWhitespace()
 		{
-			Dictionary<string, int> actual = TranslationReferences.AllTexts
-				.Where(text => text.Text != text.Text.Trim())
-				.GroupBy(text => text.Display, StringComparer.Ordinal)
-				.ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
-
-			PinReport.AssertEqual("Translations with whitespace at an edge", KnownEdgeWhitespace, actual);
+			PinReport.AssertEqual("Translations with whitespace at an edge", KnownEdgeWhitespace,
+				CountsBy(text => text.Display, text => text.Text != text.Text.Trim()));
 		}
 
-		// - once the list above is empty, a selector that reads nothing would still pass
+		// - Load copies an empty translation: lists and trees read from it show an empty entry
+		// - exact: an entry leaves this list in the change that fixes its data
+		private static readonly IReadOnlyDictionary<string, int> KnownEmptyTranslations =
+			new Dictionary<string, int>(StringComparer.Ordinal)
+			{
+				{ "de critterpowers.xml categories/category: Allowed Optional Powers -> []", 1 },
+				{ "de critterpowers.xml categories/category: Toxic Critter Powers -> []", 1 },
+				{ "de gear.xml gears/gear: Austras Kok -> []", 1 },
+				{ "de gear.xml gears/gear: Blackberry Cat -> []", 1 },
+				{ "de spells.xml spells/spell: Shape Ice -> []", 1 },
+			};
+
+		[Fact]
+		public void NoTranslationIsEmpty()
+		{
+			PinReport.AssertEqual("Empty translations", KnownEmptyTranslations,
+				CountsBy(text => text.Display, text => text.Text.Length == 0));
+		}
+
+		// - once the lists above are empty, a selector that reads nothing would still pass
 		// - bumping a number is only correct for a deliberate data change
 		private static readonly IReadOnlyDictionary<string, int> PinnedTextCounts =
 			new Dictionary<string, int>(StringComparer.Ordinal)
@@ -39,11 +54,15 @@ namespace Chummer.Tests.Localization
 		[Fact]
 		public void EveryLanguageChecksItsMeasuredTextCount()
 		{
-			Dictionary<string, int> actual = TranslationReferences.AllTexts
-				.GroupBy(text => text.Language, StringComparer.Ordinal)
-				.ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
+			PinReport.AssertEqual("Translated texts per language", PinnedTextCounts, CountsBy(text => text.Language, text => true));
+		}
 
-			PinReport.AssertEqual("Translated texts per language", PinnedTextCounts, actual);
+		private static Dictionary<string, int> CountsBy(Func<TranslationReferences.TranslatedText, string> key,
+			Func<TranslationReferences.TranslatedText, bool> include)
+		{
+			return TranslationReferences.AllTexts.Where(include)
+				.GroupBy(key, StringComparer.Ordinal)
+				.ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);
 		}
 	}
 }
