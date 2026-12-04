@@ -40,6 +40,13 @@ namespace Chummer.GoldenMaster.Tests
 				{ "ToolTip precedence1", "REA (1) + Booster1 (1) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
 				{ "AttributeModifiers A", "2" },
 				{ "ToolTip A", "REA (1) + Other2 (2) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
+				// two ungrouped bonuses (+2, +1) against one booster (+1)
+				{ "AttributeModifiers precedence0 below ungrouped", "1" },
+				{ "AttributeModifiers precedence1 below ungrouped", "1" },
+				{ "AttributeValueModifiers precedence0 below ungrouped", "1" },
+				{ "AttributeValueModifiers precedence1 below ungrouped", "1" },
+				{ "ToolTip precedence0 below ungrouped", "REA (1) + Booster1 (1)" },
+				{ "ToolTip precedence1 below ungrouped", "REA (1) + Booster1 (1)" },
 			};
 
 		[Fact]
@@ -73,6 +80,14 @@ namespace Chummer.GoldenMaster.Tests
 				actual.Add("AttributeModifiers " + group, character.REA.AttributeModifiers.ToString());
 				actual.Add("ToolTip " + group, character.REA.ToolTip());
 			}
+			foreach (string group in new[] { "precedence0", "precedence1" })
+			{
+				Character character = BelowUngrouped(group, "REA");
+				actual.Add("AttributeModifiers " + group + " below ungrouped", character.REA.AttributeModifiers.ToString());
+				actual.Add("ToolTip " + group + " below ungrouped", character.REA.ToolTip());
+				actual.Add("AttributeValueModifiers " + group + " below ungrouped",
+					BelowUngrouped(group, "REABase").REA.AttributeValueModifiers.ToString());
+			}
 
 			string[] differing = actual.Keys.Union(Pinned.Keys, StringComparer.Ordinal)
 				.Where(key => !actual.ContainsKey(key) || !Pinned.ContainsKey(key) || actual[key] != Pinned[key])
@@ -81,6 +96,18 @@ namespace Chummer.GoldenMaster.Tests
 					+ ", pinned " + (Pinned.ContainsKey(key) ? Pinned[key] : "nothing"))
 				.ToArray();
 			Assert.True(differing.Length == 0, "Unique groups differ from the pin:\n" + string.Join("\n", differing));
+		}
+
+		// Lightning Reflexes (+2) and Acceleration (+1) next to Wired Reflexes 1.
+		private static Character BelowUngrouped(string group, string improvedName)
+		{
+			Improvement.ImprovementType attribute = Improvement.ImprovementType.Attribute;
+			Improvement.ImprovementSource other = Improvement.ImprovementSource.Custom;
+			Character character = new Character();
+			character.Improvements.Add(Create(attribute, improvedName, group, 1, other, "Booster1", false));
+			character.Improvements.Add(Create(attribute, improvedName, "", 2, other, "Other2", false));
+			character.Improvements.Add(Create(attribute, improvedName, "", 1, other, "Other1", false));
+			return character;
 		}
 
 		private static Character With(Improvement.ImprovementType type, string improvedName, bool custom)
