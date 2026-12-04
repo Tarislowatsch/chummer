@@ -21,20 +21,28 @@ namespace Chummer.GoldenMaster.Tests
 				{ "de | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Flamethrowers, Flammenwerfer", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Flamethrowers, Laser", "0 | Exotic Ranged Weapon (0)" },
+				{ "de | Flamethrowers, Laser then Flammenwerfer", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Laser Weapons, Flammenwerfer", "0 | Exotic Ranged Weapon (0)" },
+				{ "de | Laser Weapons, Flammenwerfer then Laser", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Laser Weapons, Laser", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Laser Weapons, Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "en-us | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "en-us | Flamethrowers, Laser Weapons", "0 | Exotic Ranged Weapon (0)" },
+				{ "en-us | Flamethrowers, Laser Weapons then Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "en-us | Laser Weapons, Flamethrowers", "0 | Exotic Ranged Weapon (0)" },
+				{ "en-us | Laser Weapons, Flamethrowers then Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "en-us | Laser Weapons, Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "fr | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "fr | Flamethrowers, Laser Weapons", "0 | Exotic Ranged Weapon (0)" },
+				{ "fr | Flamethrowers, Laser Weapons then Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "fr | Laser Weapons, Flamethrowers", "0 | Exotic Ranged Weapon (0)" },
+				{ "fr | Laser Weapons, Flamethrowers then Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "fr | Laser Weapons, Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "jp | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "jp | Flamethrowers, Laser Weapons", "0 | Exotic Ranged Weapon (0)" },
+				{ "jp | Flamethrowers, Laser Weapons then Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "jp | Laser Weapons, Flamethrowers", "0 | Exotic Ranged Weapon (0)" },
+				{ "jp | Laser Weapons, Flamethrowers then Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "jp | Laser Weapons, Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 			};
 
@@ -81,23 +89,29 @@ namespace Chummer.GoldenMaster.Tests
 					string[] stored = { Categories[i], shown[i], shown[1 - i] };
 					foreach (string spec in stored.Distinct(StringComparer.Ordinal))
 						pools.Add(Categories[i] + ", " + spec + " -> " + Pool(weapons, Categories[i], spec));
+
+					// A mismatching skill first: the second must match the translation looked up for the first.
+					pools.Add(Categories[i] + ", " + shown[1 - i] + " then " + shown[i] + " -> "
+						+ Pool(weapons, Categories[i], shown[1 - i], shown[i]));
 				}
 
 				return pools.ToArray();
 			}
 
-			private static string Pool(XmlDocument weapons, string category, string spec)
+			private static string Pool(XmlDocument weapons, string category, params string[] specs)
 			{
 				Character character = new Character();
-				Skill skill = new Skill(character)
+				foreach (string spec in specs)
 				{
-					Name = Skill,
-					Attribute = "AGI",
-					ExoticSkill = true,
-					Rating = 4,
-					Specialization = spec,
-				};
-				character.Skills.Add(skill);
+					character.Skills.Add(new Skill(character)
+					{
+						Name = Skill,
+						Attribute = "AGI",
+						ExoticSkill = true,
+						Rating = 4,
+						Specialization = spec,
+					});
+				}
 
 				Weapon weapon = new Weapon(character);
 				weapon.Create(weapons.SelectSingleNode("/chummer/weapons/weapon[category = \"" + category + "\"]"),
