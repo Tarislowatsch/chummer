@@ -22,8 +22,7 @@ namespace Chummer.Tests.Localization
 				CountsBy(text => text.Display, text => text.Text != text.Text.Trim()));
 		}
 
-		// - Load copies an empty translation: lists and trees read from it show an empty entry
-		// - fix new cases in the data, do not list them here
+		// Load copies an empty translation: lists and trees read from it show an empty entry.
 		private static readonly IReadOnlyDictionary<string, int> KnownEmptyTranslations =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
