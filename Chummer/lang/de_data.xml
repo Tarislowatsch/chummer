@@ -21207,7 +21207,7 @@
 				<page>148</page>
 				<translate>Schwere Waffen</translate>
 				<specs>
-					<spec translate="Sturmkanone">Assault Cannons</spec>
+					<spec translate="Sturmkanonen">Assault Cannons</spec>
 					<spec translate="Granatwerfer">Grenade Launchers</spec>
 					<spec translate="Granatwerfer">Guided Missiles</spec>
 					<spec translate="Maschinengewehre">Machine Guns</spec>

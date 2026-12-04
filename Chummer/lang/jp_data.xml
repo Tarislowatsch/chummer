@@ -2421,7 +2421,7 @@
 			</cyberware>
 			<cyberware>
 				<name>Drone Hand</name>
-				<translate>ドローン･ハンド</translate>
+				<translate>ドローン・ハンド</translate>
 				<page>51</page>
 			</cyberware>
 			<cyberware>
@@ -7550,7 +7550,7 @@
 				<translate>重火器</translate>
 				<specs>
 					<spec translate="アサルトキャノン">Assault Cannons</spec>
-					<spec translate="グレネードランチャー">Grenade Launchers</spec>
+					<spec translate="グレネード・ランチャー">Grenade Launchers</spec>
 					<spec translate="誘導ミサイル">Guided Missiles</spec>
 					<spec translate="マシンガン">Machine Guns</spec>
 					<spec translate="ロケットランチャー">Rocket Launchers</spec>
@@ -7773,7 +7773,7 @@
 				<name>Pistols</name>
 				<translate>ピストル</translate>
 				<specs>
-					<spec translate="ホールドアウト">Holdouts</spec>
+					<spec translate="ホールドアウト・ピストル">Holdouts</spec>
 					<spec translate="リボルバー">Revolvers</spec>
 					<spec translate="セミオート">Semi-Automatics</spec>
 					<spec translate="テイザー">Tasers</spec>
@@ -10573,7 +10573,7 @@
 			<category translate="クロスボウ">Crossbows</category>
 			<category translate="投擲武器">Throwing Weapons</category>
 			<category translate="テイザー">Tasers</category>
-			<category translate="ホールドアウト･ピストル">Holdouts</category>
+			<category translate="ホールドアウト・ピストル">Holdouts</category>
 			<category translate="ライトピストル">Light Pistols</category>
 			<category translate="ヘビーピストル">Heavy Pistols</category>
 			<category translate="マシンピストル">Machine Pistols</category>

@@ -6764,6 +6764,14 @@ namespace Chummer
 			}
 		}
 
+		// - the spec list stores the shown translation: a literal spec must match it too
+		// - callers look it up on the first mismatch only: each Load copies the whole document
+		private static string ShownSpec(string strSkill, string strSpec)
+		{
+			XmlNode objXmlSpec = XmlManager.Instance.Load("skills.xml").SelectSingleNode("/chummer/skills/skill[name = " + XPathLiteral.Of(strSkill) + "]/specs/spec[. = " + XPathLiteral.Of(strSpec) + "]/@translate");
+			return objXmlSpec == null ? strSpec : objXmlSpec.Value;
+		}
+
 		/// <summary>
 		/// The Dice Pool size for the Active Skill required to use the Weapon.
 		/// </summary>
@@ -6865,12 +6873,13 @@ namespace Chummer
 				}
 
 				// Locate the Active Skill to be used.
+				string strShownSpec = null;
 				Skill objSkill = new Skill(_objCharacter);
 				foreach (Skill objCharacterSkill in _objCharacter.Skills)
 				{
 					if (!objCharacterSkill.KnowledgeSkill && objCharacterSkill.Name == strSkill)
 					{
-						if (strSpec == "" || (strSpec != "" && objCharacterSkill.Specialization == strSpec))
+						if (strSpec == "" || objCharacterSkill.Specialization == strSpec || objCharacterSkill.Specialization == (strShownSpec ?? (strShownSpec = ShownSpec(strSkill, strSpec))))
 						{
 							objSkill = objCharacterSkill;
 							break;
@@ -7035,12 +7044,13 @@ namespace Chummer
 					strSkill = _strUseSkill;
 
 				// Locate the Active Skill to be used.
+				string strShownSpec = null;
 				Skill objSkill = new Skill(_objCharacter);
 				foreach (Skill objCharacterSkill in _objCharacter.Skills)
 				{
 					if (!objCharacterSkill.KnowledgeSkill && objCharacterSkill.Name == strSkill)
 					{
-						if (strSpec == "" || (strSpec != "" && objCharacterSkill.Specialization == strSpec))
+						if (strSpec == "" || objCharacterSkill.Specialization == strSpec || objCharacterSkill.Specialization == (strShownSpec ?? (strShownSpec = ShownSpec(strSkill, strSpec))))
 						{
 							objSkill = objCharacterSkill;
 							break;
