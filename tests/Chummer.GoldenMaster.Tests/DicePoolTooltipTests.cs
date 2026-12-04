@@ -22,7 +22,7 @@ namespace Chummer.GoldenMaster.Tests
 		private static readonly string[] PinnedReach =
 		{
 			"ammo: 1486",
-			"smartlink: 160",
+			"smartlink: 162",
 			"specialization: 681",
 		};
 
@@ -44,6 +44,8 @@ namespace Chummer.GoldenMaster.Tests
 			public string[] Lines()
 			{
 				XmlNodeList skills = XmlManager.Instance.Load("skills.xml").SelectNodes("/chummer/skills/skill");
+				HashSet<string> exotic = new HashSet<string>(skills.Cast<XmlNode>().Where(skill => skill["exotic"] != null)
+					.Select(skill => skill["name"].InnerText), StringComparer.Ordinal);
 				XmlNode ammoBonus = XmlManager.Instance.Load("gear.xml").SelectSingleNode("/chummer/gears/gear[name = \"Ammo: Deathdealer\"]/weaponbonus");
 				List<string> mismatches = new List<string>();
 				Dictionary<string, int> reach = new Dictionary<string, int>(StringComparer.Ordinal) { { "ammo", 0 }, { "smartlink", 0 }, { "specialization", 0 } };
@@ -57,9 +59,10 @@ namespace Chummer.GoldenMaster.Tests
 						Weapon weapon = ProbeObjects.NewWeapon(character, node, true);
 
 						// Ahead of the default skills: an emptied list rebuilds them.
+						// The category copy comes last: Flamethrowers and Laser Weapons look up that literal.
 						character.Skills.InsertRange(0, skills.Cast<XmlNode>().SelectMany(skill => ownSpecFirst
-							? new[] { NewSkill(character, skill, weapon.DisplayNameShort, 3), NewSkill(character, skill, "Other", 1) }
-							: new[] { NewSkill(character, skill, "Other", 1), NewSkill(character, skill, weapon.DisplayNameShort, 3) }));
+							? new[] { NewSkill(character, skill, weapon.DisplayNameShort, 3), NewSkill(character, skill, "Other", 1), NewSkill(character, skill, weapon.Category, 3) }
+							: new[] { NewSkill(character, skill, "Other", 1), NewSkill(character, skill, weapon.DisplayNameShort, 3), NewSkill(character, skill, weapon.Category, 3) }));
 
 						character.Improvements.Add(new Improvement { ImproveType = Improvement.ImprovementType.Smartlink, Enabled = true });
 						Gear ammo = new Gear(character) { Name = "Ammo: Deathdealer", WeaponBonus = ammoBonus };
@@ -69,9 +72,20 @@ namespace Chummer.GoldenMaster.Tests
 						string pool = weapon.DicePool;
 						string tooltip = weapon.DicePoolTooltip;
 						int total = int.Parse(Regex.Matches(pool, @"-?\d+").Cast<Match>().Last().Value);
-						int sum = Regex.Matches(tooltip, @"\((-?\d+)\)").Cast<Match>().Sum(match => int.Parse(match.Groups[1].Value));
-						if (sum != total)
-							mismatches.Add(weapon.Name + ", " + (ownSpecFirst ? "own spec first" : "own spec last") + ": " + pool + " | " + tooltip);
+						Match[] parts = tooltip.Split(new[] { " + " }, StringSplitOptions.None)
+							.Select(part => Regex.Match(part, @"^(.*) \((-?\d+)\)$")).ToArray();
+						string run = weapon.Name + ", " + (ownSpecFirst ? "own spec first" : "own spec last") + ": " + pool + " | " + tooltip;
+						if (parts.Any(part => !part.Success))
+						{
+							mismatches.Add(run);
+							continue;
+						}
+
+						// - exotic skills look up the weapon's own spec (total 4), others take the first copy
+						// - so a lookup that misses in both getters alike still fails here
+						int expected = exotic.Contains(parts[0].Groups[1].Value) || ownSpecFirst ? 4 : 2;
+						if (parts.Sum(part => int.Parse(part.Groups[2].Value)) != total || int.Parse(parts[0].Groups[2].Value) != expected)
+							mismatches.Add(run);
 
 						reach["ammo"] += tooltip.Contains(" + Ammo: Deathdealer (1)") ? 1 : 0;
 						reach["smartlink"] += tooltip.Contains(" + Smartlink (2)") ? 1 : 0;
