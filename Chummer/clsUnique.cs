@@ -216,9 +216,10 @@ namespace Chummer
 						{
 							if (objImprovement.ImproveType == Improvement.ImprovementType.Attribute && objImprovement.ImprovedName == _strAbbrev)
 							{
-								intModifier += objImprovement.Augmented * objImprovement.Rating;
 								if (objImprovement.ImproveSource == Improvement.ImprovementSource.ArmorEncumbrance)
 									intArmorEncumbrance += objImprovement.Augmented * objImprovement.Rating;
+								else
+									intModifier += objImprovement.Augmented * objImprovement.Rating;
 							}
 						}
 					}
@@ -237,12 +238,12 @@ namespace Chummer
 								intHighest = Convert.ToInt32(strValues[0, 1]);
 						}
 					}
-					intModifier = intHighest + intArmorEncumbrance;
+					intModifier = intHighest;
 				}
 				else if (lstUniqueName.Contains("precedence1"))
 				{
 					// Retrieve all of the items that are precedence1 and nothing else.
-					intModifier = intArmorEncumbrance;
+					intModifier = 0;
 					foreach (string[,] strValues in lstUniquePair)
 					{
 						if (strValues[0, 0] == "precedence1")
@@ -266,6 +267,7 @@ namespace Chummer
 						intModifier += intHighest;
 					}
 				}
+				intModifier += intArmorEncumbrance;
 
 				// Factor in Custom Improvements.
 				lstUniqueName = new List<string>();
@@ -722,9 +724,10 @@ namespace Chummer
 						if (objImprovement.ImproveType == Improvement.ImprovementType.Attribute && objImprovement.ImprovedName == _strAbbrev)
 						{
 							string strEntry = " + " + _objCharacter.GetObjectName(objImprovement) + " (" + (objImprovement.Augmented * objImprovement.Rating).ToString() + ")";
-							strModifier += strEntry;
 							if (objImprovement.ImproveSource == Improvement.ImprovementSource.ArmorEncumbrance)
 								strArmorEncumbrance += strEntry;
+							else
+								strModifier += strEntry;
 						}
 					}
 				}
@@ -747,7 +750,6 @@ namespace Chummer
 						}
 					}
 				}
-				strModifier += strArmorEncumbrance;
 			}
 			else if (lstUniqueName.Contains("precedence1"))
 			{
@@ -758,7 +760,6 @@ namespace Chummer
 					if (strValues[0, 0] == "precedence1")
 						strModifier += " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
 				}
-				strModifier += strArmorEncumbrance;
 			}
 			else
 			{
@@ -781,6 +782,7 @@ namespace Chummer
 					strModifier += strHighest;
 				}
 			}
+			strModifier += strArmorEncumbrance;
 
 			// Factor in Custom Improvements.
 			lstUniqueName = new List<string>();
