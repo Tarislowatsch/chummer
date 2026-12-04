@@ -21,19 +21,23 @@ namespace Chummer.GoldenMaster.Tests
 				{ "de | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Flamethrowers, Flammenwerfer", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Flamethrowers, Laser", "0 | Exotic Ranged Weapon (0)" },
+				{ "de | Heavy Pistols, no spec", "5 | Pistols (5)" },
 				{ "de | Laser Weapons, Flammenwerfer", "0 | Exotic Ranged Weapon (0)" },
 				{ "de | Laser Weapons, Laser", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Laser Weapons, Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "en-us | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "en-us | Flamethrowers, Laser Weapons", "0 | Exotic Ranged Weapon (0)" },
+				{ "en-us | Heavy Pistols, no spec", "5 | Pistols (5)" },
 				{ "en-us | Laser Weapons, Flamethrowers", "0 | Exotic Ranged Weapon (0)" },
 				{ "en-us | Laser Weapons, Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "fr | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "fr | Flamethrowers, Laser Weapons", "0 | Exotic Ranged Weapon (0)" },
+				{ "fr | Heavy Pistols, no spec", "5 | Pistols (5)" },
 				{ "fr | Laser Weapons, Flamethrowers", "0 | Exotic Ranged Weapon (0)" },
 				{ "fr | Laser Weapons, Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "jp | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "jp | Flamethrowers, Laser Weapons", "0 | Exotic Ranged Weapon (0)" },
+				{ "jp | Heavy Pistols, no spec", "5 | Pistols (5)" },
 				{ "jp | Laser Weapons, Flamethrowers", "0 | Exotic Ranged Weapon (0)" },
 				{ "jp | Laser Weapons, Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 			};
@@ -80,24 +84,27 @@ namespace Chummer.GoldenMaster.Tests
 					// The other category's spec must not find the skill.
 					string[] stored = { Categories[i], shown[i], shown[1 - i] };
 					foreach (string spec in stored.Distinct(StringComparer.Ordinal))
-						pools.Add(Categories[i] + ", " + spec + " -> " + Pool(weapons, Categories[i], spec));
+						pools.Add(Categories[i] + ", " + spec + " -> " + Pool(weapons, Categories[i], Skill, spec));
 				}
 
+				// A weapon whose skill needs no spec.
+				pools.Add("Heavy Pistols, no spec -> " + Pool(weapons, "Heavy Pistols", "Pistols", ""));
 				return pools.ToArray();
 			}
 
-			private static string Pool(XmlDocument weapons, string category, string spec)
+			private static string Pool(XmlDocument weapons, string category, string skillName, string spec)
 			{
+				// The first read of Skills builds every active skill except the exotic ones.
 				Character character = new Character();
-				Skill skill = new Skill(character)
+				Skill skill = character.Skills.FirstOrDefault(active => active.Name == skillName);
+				if (skill == null)
 				{
-					Name = Skill,
-					Attribute = "AGI",
-					ExoticSkill = true,
-					Rating = 4,
-					Specialization = spec,
-				};
-				character.Skills.Add(skill);
+					skill = new Skill(character) { Name = skillName, Attribute = "AGI", ExoticSkill = true };
+					character.Skills.Add(skill);
+				}
+
+				skill.Rating = 4;
+				skill.Specialization = spec;
 
 				Weapon weapon = new Weapon(character);
 				weapon.Create(weapons.SelectSingleNode("/chummer/weapons/weapon[category = \"" + category + "\"]"),

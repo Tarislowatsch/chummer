@@ -6764,8 +6764,7 @@ namespace Chummer
 			}
 		}
 
-		// - the spec list stores the shown translation: a literal spec must match it too
-		// - old saves keep the English spec
+		// The spec list stores the shown translation: a literal spec must match it too.
 		private static string ShownSpec(string strSkill, string strSpec)
 		{
 			XmlNode objXmlSpec = XmlManager.Instance.Load("skills.xml").SelectSingleNode("/chummer/skills/skill[name = " + XPathLiteral.Of(strSkill) + "]/specs/spec[. = " + XPathLiteral.Of(strSpec) + "]/@translate");
@@ -6873,12 +6872,13 @@ namespace Chummer
 				}
 
 				// Locate the Active Skill to be used.
+				string strShownSpec = strSpec == "" ? "" : ShownSpec(strSkill, strSpec);
 				Skill objSkill = new Skill(_objCharacter);
 				foreach (Skill objCharacterSkill in _objCharacter.Skills)
 				{
 					if (!objCharacterSkill.KnowledgeSkill && objCharacterSkill.Name == strSkill)
 					{
-						if (strSpec == "" || objCharacterSkill.Specialization == strSpec || objCharacterSkill.Specialization == ShownSpec(strSkill, strSpec))
+						if (strSpec == "" || objCharacterSkill.Specialization == strSpec || objCharacterSkill.Specialization == strShownSpec)
 						{
 							objSkill = objCharacterSkill;
 							break;
@@ -7043,12 +7043,13 @@ namespace Chummer
 					strSkill = _strUseSkill;
 
 				// Locate the Active Skill to be used.
+				string strShownSpec = strSpec == "" ? "" : ShownSpec(strSkill, strSpec);
 				Skill objSkill = new Skill(_objCharacter);
 				foreach (Skill objCharacterSkill in _objCharacter.Skills)
 				{
 					if (!objCharacterSkill.KnowledgeSkill && objCharacterSkill.Name == strSkill)
 					{
-						if (strSpec == "" || objCharacterSkill.Specialization == strSpec || objCharacterSkill.Specialization == ShownSpec(strSkill, strSpec))
+						if (strSpec == "" || objCharacterSkill.Specialization == strSpec || objCharacterSkill.Specialization == strShownSpec)
 						{
 							objSkill = objCharacterSkill;
 							break;
