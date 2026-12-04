@@ -6634,7 +6634,7 @@ namespace Chummer
 				foreach (XmlNode nodAdvantage in nodAdvantages)
 				{
 					MartialArtAdvantage objAdvantage = new MartialArtAdvantage(_objCharacter);
-					objAdvantage.Load(nodAdvantage);
+					objAdvantage.Load(nodAdvantage, _strName);
 					_lstAdvantages.Add(objAdvantage);
 				}
 			}
@@ -6817,6 +6817,8 @@ namespace Chummer
 	{
 		private Guid _guiID = new Guid();
 		private string _strName = "";
+		// Not saved: Create reads it from the data, MartialArt.Load passes its own name.
+		private string _strMartialArt = "";
 		private string _strNotes = "";
 		private Character _objCharacter;
 
@@ -6835,6 +6837,7 @@ namespace Chummer
 		public void Create(XmlNode objXmlAdvantageNode, Character objCharacter, TreeNode objNode)
 		{
 			_strName = objXmlAdvantageNode["name"].InnerText;
+			_strMartialArt = objXmlAdvantageNode.ParentNode.ParentNode["name"].InnerText;
 
 			if (objXmlAdvantageNode["bonus"] != null)
 			{
@@ -6867,10 +6870,12 @@ namespace Chummer
 		/// Load the Martial Art Advantage from the XmlNode.
 		/// </summary>
 		/// <param name="objNode">XmlNode to load.</param>
-		public void Load(XmlNode objNode)
+		/// <param name="strMartialArt">Name of the Martial Art the Advantage belongs to.</param>
+		public void Load(XmlNode objNode, string strMartialArt)
 		{
 			_guiID = Guid.Parse(objNode["guid"].InnerText);
 			_strName = objNode["name"].InnerText;
+			_strMartialArt = strMartialArt;
 			try
 			{
 				_strNotes = objNode["notes"].InnerText;
@@ -6933,7 +6938,7 @@ namespace Chummer
 				if (GlobalOptions.Instance.Language != "en-us")
 				{
 					XmlDocument objXmlDocument = XmlManager.Instance.Load("martialarts.xml");
-					XmlNode objNode = objXmlDocument.SelectSingleNode("/chummer/martialarts/martialart/advantages/advantage[. = \"" + _strName + "\"]");
+					XmlNode objNode = objXmlDocument.SelectSingleNode("/chummer/martialarts/martialart[name = " + XPathLiteral.Of(_strMartialArt) + "]/advantages/advantage[name = " + XPathLiteral.Of(_strName) + "]");
 					if (objNode != null)
 					{
 						if (objNode.Attributes["translate"] != null)
