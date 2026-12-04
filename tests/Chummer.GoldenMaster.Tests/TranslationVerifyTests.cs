@@ -58,6 +58,49 @@ namespace Chummer.GoldenMaster.Tests
 				"Metavariants Verify reports:\n" + string.Join("\n", reports.Select(line => "\"" + line + "\",")));
 		}
 
+		// - "file | exists", read off the running code
+		// - the override file is listed like a data file the language does not translate
+		private static readonly string[] PinnedOverrideReports =
+		{
+			"override_verify_books.xml | False",
+			"reach books.xml listed: True",
+		};
+
+		// - its own domain: Load would cache the override into books.xml for later tests
+		[Fact]
+		public void VerifySkipsOverrideFiles()
+		{
+			string[] lines = TranslatedLoad.InLanguage<OverrideProbe>("en-us", probe => probe.Lines());
+			Assert.True(lines.SequenceEqual(PinnedOverrideReports, StringComparer.Ordinal),
+				"Override files Verify reports:\n" + string.Join("\n", lines.Select(line => "\"" + line + "\",")));
+		}
+
+		public sealed class OverrideProbe : LanguageWorker
+		{
+			public string[] Lines()
+			{
+				string overridePath = Path.Combine(AppHost.AppDirectory, "data", "override_verify_books.xml");
+				string resultPath = Path.Combine(AppHost.AppDirectory, "lang", "results_de.xml");
+				XmlDocument results = new XmlDocument();
+				try
+				{
+					File.WriteAllText(overridePath, "<chummer><books /></chummer>");
+					XmlManager.Instance.Verify("de", Books());
+					results.Load(resultPath);
+				}
+				finally
+				{
+					File.Delete(overridePath);
+					File.Delete(resultPath);
+				}
+
+				return results.SelectNodes("/results/file[starts-with(@name, 'override')]").Cast<XmlElement>()
+					.Select(file => file.GetAttribute("name") + " | " + file.GetAttribute("exists"))
+					.Concat(new[] { "reach books.xml listed: " + (results.SelectSingleNode("/results/file[@name = 'books.xml']") != null) })
+					.ToArray();
+			}
+		}
+
 		private static IEnumerable<string> Reports(string language, string fileName, string element)
 		{
 			string langDirectory = Path.Combine(AppHost.AppDirectory, "lang");
