@@ -23,6 +23,12 @@ namespace Chummer.Tests.Localization
 			+ "strSkill = \"Exotic Ranged Weapon\";\nstrSpec = \"Laser Weapons\";\n"
 			+ "strSkill = _strUseSkill;\nstrSpec = DisplayNameShort;\n_strSpec = \"Revolvers\";";
 
+		private static readonly string[] SwitchPairs =
+		{
+			"Exotic Ranged Weapon: Flamethrowers",
+			"Exotic Ranged Weapon: Laser Weapons",
+		};
+
 		private const string Weapons =
 			"<chummer><categories><category>Holdouts</category></categories><ranges><range>Holdouts</range></ranges></chummer>";
 
@@ -92,8 +98,7 @@ namespace Chummer.Tests.Localization
 		[Fact]
 		public void LiteralsAreReadFromTheSpecAssignments()
 		{
-			Assert.Equal(new[] { "Exotic Ranged Weapon: Flamethrowers", "Exotic Ranged Weapon: Laser Weapons" },
-				SpecCategories.LiteralSpecs(Switch));
+			Assert.Equal(SwitchPairs, SpecCategories.LiteralSpecs(Switch));
 		}
 
 		[Fact]
@@ -148,7 +153,7 @@ namespace Chummer.Tests.Localization
 
 		private static string[] LiteralMismatches(string blocks)
 		{
-			return SpecCategories.LiteralMismatches(Entries(blocks), new[] { "Exotic Ranged Weapon: Flamethrowers", "Exotic Ranged Weapon: Laser Weapons" }).Keys.ToArray();
+			return SpecCategories.LiteralMismatches(Entries(blocks), SwitchPairs).Keys.ToArray();
 		}
 
 		private static IReadOnlyList<TranslationReferences.Entry> Entries(string blocks)

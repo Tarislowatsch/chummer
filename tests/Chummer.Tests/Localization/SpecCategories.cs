@@ -42,7 +42,8 @@ namespace Chummer.Tests.Localization
 
 				string category = categoryShows.TryGetValue(entry.Language + "|" + english, out string shown) ? shown : english;
 				if (entry.Payload != category && entry.Payload != english)
-					mismatches.Add(entry.Language + " " + SkillSpec(entry), "spec shows " + entry.Payload + ", category shows " + category);
+					mismatches.Add(entry.Language + " " + SkillSpec(entry),
+						"spec shows " + entry.Payload + ", category shows " + category);
 			}
 
 			return mismatches;
