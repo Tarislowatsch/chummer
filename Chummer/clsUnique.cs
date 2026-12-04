@@ -238,17 +238,20 @@ namespace Chummer
 								intHighest = Convert.ToInt32(strValues[0, 1]);
 						}
 					}
-					intModifier = intHighest;
+					if (!UngroupedWins(intModifier, intHighest))
+						intModifier = intHighest;
 				}
 				else if (lstUniqueName.Contains("precedence1"))
 				{
-					// Retrieve all of the items that are precedence1 and nothing else.
-					intModifier = 0;
+					// Sum the precedence1 items.
+					int intPrecedence = 0;
 					foreach (string[,] strValues in lstUniquePair)
 					{
 						if (strValues[0, 0] == "precedence1")
-							intModifier += Convert.ToInt32(strValues[0, 1]);
+							intPrecedence += Convert.ToInt32(strValues[0, 1]);
 					}
+					if (!UngroupedWins(intModifier, intPrecedence))
+						intModifier = intPrecedence;
 				}
 				else
 				{
@@ -381,17 +384,20 @@ namespace Chummer
 								intHighest = Convert.ToInt32(strValues[0, 1]);
 						}
 					}
-					intModifier = intHighest;
+					if (!UngroupedWins(intModifier, intHighest))
+						intModifier = intHighest;
 				}
 				else if (lstUniqueName.Contains("precedence1"))
 				{
-					// Retrieve all of the items that are precedence1 and nothing else.
-					intModifier = 0;
+					// Sum the precedence1 items.
+					int intPrecedence = 0;
 					foreach (string[,] strValues in lstUniquePair)
 					{
 						if (strValues[0, 0] == "precedence1")
-							intModifier += Convert.ToInt32(strValues[0, 1]);
+							intPrecedence += Convert.ToInt32(strValues[0, 1]);
 					}
+					if (!UngroupedWins(intModifier, intPrecedence))
+						intModifier = intPrecedence;
 				}
 				else
 				{
@@ -413,6 +419,13 @@ namespace Chummer
 
 				return intModifier;
 			}
+		}
+
+		// - the higher of the ungrouped sum and the precedence result counts
+		// - the house rule lets precedence always win
+		private bool UngroupedWins(int intUngrouped, int intPrecedence)
+		{
+			return !_objCharacter.Options.PrecedenceReplacesUngrouped && intUngrouped > intPrecedence;
 		}
 
 		/// <summary>
@@ -692,6 +705,7 @@ namespace Chummer
 			string strReturn = "";
 			strReturn += _strAbbrev + " (" + _intValue.ToString() + ")";
 			string strModifier = "";
+			int intUngrouped = 0;
 			string strArmorEncumbrance = "";
 
 			List<string> lstUniqueName = new List<string>();
@@ -727,7 +741,10 @@ namespace Chummer
 							if (objImprovement.ImproveSource == Improvement.ImprovementSource.ArmorEncumbrance)
 								strArmorEncumbrance += strEntry;
 							else
+							{
 								strModifier += strEntry;
+								intUngrouped += objImprovement.Augmented * objImprovement.Rating;
+							}
 						}
 					}
 				}
@@ -738,6 +755,7 @@ namespace Chummer
 				// Retrieve only the highest precedence0 value.
 				// Run through the list of UniqueNames and pick out the highest value for each one.
 				int intHighest = -999;
+				string strHighest = "";
 
 				foreach (string[,] strValues in lstUniquePair)
 				{
@@ -746,20 +764,28 @@ namespace Chummer
 						if (Convert.ToInt32(strValues[0, 1]) > intHighest)
 						{
 							intHighest = Convert.ToInt32(strValues[0, 1]);
-							strModifier = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
+							strHighest = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
 						}
 					}
 				}
+				if (!UngroupedWins(intUngrouped, intHighest))
+					strModifier = strHighest;
 			}
 			else if (lstUniqueName.Contains("precedence1"))
 			{
-				// Retrieve all of the items that are precedence1 and nothing else.
-				strModifier = "";
+				// Sum the precedence1 items.
+				int intPrecedence = 0;
+				string strPrecedence = "";
 				foreach (string[,] strValues in lstUniquePair)
 				{
 					if (strValues[0, 0] == "precedence1")
-						strModifier += " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
+					{
+						intPrecedence += Convert.ToInt32(strValues[0, 1]);
+						strPrecedence += " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
+					}
 				}
+				if (!UngroupedWins(intUngrouped, intPrecedence))
+					strModifier = strPrecedence;
 			}
 			else
 			{

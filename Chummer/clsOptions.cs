@@ -634,6 +634,7 @@ namespace Chummer
 		private bool _blnFreeSpiritPowerPointsMAG = false;
 		private bool _blnSpecialAttributeKarmaLimit = false;
 		private bool _blnTechnomancerAllowAutosoft = false;
+		private bool _blnPrecedenceReplacesUngrouped = false;
 		private string _strBookXPath = "";
 		private int _intNuyenPerBP = 5000;
 		private int _intFreeContactsMultiplier = 2;
@@ -888,6 +889,8 @@ namespace Chummer
 			objWriter.WriteElementString("specialattributekarmalimit", _blnSpecialAttributeKarmaLimit.ToString());
 			// <technomancerallowautosoft />
 			objWriter.WriteElementString("technomancerallowautosoft", _blnTechnomancerAllowAutosoft.ToString());
+			// <precedencereplacesungrouped />
+			objWriter.WriteElementString("precedencereplacesungrouped", _blnPrecedenceReplacesUngrouped.ToString());
 
 			// <bpcost>
 			objWriter.WriteStartElement("bpcost");
@@ -1481,6 +1484,10 @@ namespace Chummer
 			catch
 			{
 			}
+			// House rule: off in settings files that predate it.
+			XmlNode objPrecedenceNode = objXmlDocument.SelectSingleNode("/settings/precedencereplacesungrouped");
+			bool blnPrecedenceReplacesUngrouped = false;
+			_blnPrecedenceReplacesUngrouped = objPrecedenceNode != null && bool.TryParse(objPrecedenceNode.InnerText, out blnPrecedenceReplacesUngrouped) && blnPrecedenceReplacesUngrouped;
 
 			// Attempt to populate the BP vlaues.
 			try
@@ -2975,6 +2982,21 @@ namespace Chummer
 			set
 			{
 				_blnTechnomancerAllowAutosoft = value;
+			}
+		}
+
+		/// <summary>
+		/// Whether a precedence group drops every ungrouped bonus to the same attribute, however high.
+		/// </summary>
+		public bool PrecedenceReplacesUngrouped
+		{
+			get
+			{
+				return _blnPrecedenceReplacesUngrouped;
+			}
+			set
+			{
+				_blnPrecedenceReplacesUngrouped = value;
 			}
 		}
 		#endregion
