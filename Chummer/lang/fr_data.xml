@@ -15224,7 +15224,7 @@
 				<name>Automatics</name>
 				<translate>Armes automatiques</translate>
 				<specs>
-					<spec translate="Fusils d’assaut">Assault Rifles</spec>
+					<spec translate="Fusils d'assaut">Assault Rifles</spec>
 					<spec translate="Fusils militaires">Battle Rifles</spec>
 					<spec translate="Carabines">Carbines</spec>
 					<spec translate="Pistolets-mitrailleurs">Machine Pistols</spec>
@@ -15751,7 +15751,7 @@
 				<name>Pistols</name>
 				<translate>Pistolets</translate>
 				<specs>
-					<spec translate="Armes de poche">Holdouts</spec>
+					<spec translate="Pistolets de poche">Holdouts</spec>
 					<spec translate="Revolvers">Revolvers</spec>
 					<spec translate="Semi-automatiques">Semi-Automatics</spec>
 					<spec translate="Tasers">Tasers</spec>

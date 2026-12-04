@@ -15,11 +15,6 @@ namespace Chummer.Tests.Localization
 		private static readonly IReadOnlyDictionary<string, string> KnownMismatches =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "de Heavy Weapons: Assault Cannons", "spec shows Sturmkanone, category shows Sturmkanonen" },
-				{ "fr Automatics: Assault Rifles", "spec shows Fusils d’assaut, category shows Fusils d'assaut" },
-				{ "fr Pistols: Holdouts", "spec shows Armes de poche, category shows Pistolets de poche" },
-				{ "jp Heavy Weapons: Grenade Launchers", "spec shows グレネードランチャー, category shows グレネード・ランチャー" },
-				{ "jp Pistols: Holdouts", "spec shows ホールドアウト, category shows ホールドアウト･ピストル" },
 			};
 
 		// - exact: a new literal needs its spec checked by hand first

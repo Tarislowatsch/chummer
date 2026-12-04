@@ -7550,7 +7550,7 @@
 				<translate>重火器</translate>
 				<specs>
 					<spec translate="アサルトキャノン">Assault Cannons</spec>
-					<spec translate="グレネードランチャー">Grenade Launchers</spec>
+					<spec translate="グレネード・ランチャー">Grenade Launchers</spec>
 					<spec translate="誘導ミサイル">Guided Missiles</spec>
 					<spec translate="マシンガン">Machine Guns</spec>
 					<spec translate="ロケットランチャー">Rocket Launchers</spec>
@@ -7773,7 +7773,7 @@
 				<name>Pistols</name>
 				<translate>ピストル</translate>
 				<specs>
-					<spec translate="ホールドアウト">Holdouts</spec>
+					<spec translate="ホールドアウト･ピストル">Holdouts</spec>
 					<spec translate="リボルバー">Revolvers</spec>
 					<spec translate="セミオート">Semi-Automatics</spec>
 					<spec translate="テイザー">Tasers</spec>
