@@ -39,6 +39,52 @@ namespace Chummer.GoldenMaster.Tests
 				"The bonuses reached differ from the pin:\n" + string.Join("\n", reach.Select(line => "\"" + line + "\",")));
 		}
 
+		// - "language | weapon: tooltip" for a found, a missing and a useskill skill, read off the running code
+		// - the skill name must show like the skill list shows it
+		private static readonly string[] PinnedNames =
+		{
+			"en-us | Ares Predator IV: Pistols (0)",
+			"en-us | Parashield Dart Pistol: Exotic Ranged Weapon (0)",
+			"en-us | Hardliner Gloves: Unarmed Combat (0)",
+			"de | Ares Predator IV: Pistols (0)",
+			"de | Parashield Dart Pistol: Exotic Ranged Weapon (0)",
+			"de | Hardliner Gloves: Unarmed Combat (0)",
+			"fr | Ares Predator IV: Pistols (0)",
+			"fr | Parashield Dart Pistol: Exotic Ranged Weapon (0)",
+			"fr | Hardliner Gloves: Unarmed Combat (0)",
+			"jp | Ares Predator IV: Pistols (0)",
+			"jp | Parashield Dart Pistol: Exotic Ranged Weapon (0)",
+			"jp | Hardliner Gloves: Unarmed Combat (0)",
+		};
+
+		[Fact]
+		public void TooltipNamesTheSkillInEveryLanguage()
+		{
+			string[] names = new[] { "en-us", "de", "fr", "jp" }
+				.SelectMany(language => TranslatedLoad.InLanguage<NameProbe>(language, probe => probe.Names())
+					.Select(line => language + " | " + line))
+				.ToArray();
+			Assert.True(names.SequenceEqual(PinnedNames, StringComparer.Ordinal),
+				"Tooltip skill names differ from the pin:\n" + string.Join("\n", names.Select(line => "\"" + line + "\",")));
+		}
+
+		public sealed class NameProbe : LanguageWorker
+		{
+			// Ares Predator IV finds Pistols, the Dart Pistol finds no exotic skill, Hardliner Gloves uses Unarmed Combat.
+			private static readonly string[] Weapons = { "Ares Predator IV", "Parashield Dart Pistol", "Hardliner Gloves" };
+
+			public string[] Names()
+			{
+				XmlDocument weapons = XmlManager.Instance.Load("weapons.xml");
+				return Weapons.Select(name =>
+				{
+					Character character = new Character();
+					Weapon weapon = ProbeObjects.NewWeapon(character, weapons.SelectSingleNode("/chummer/weapons/weapon[name = \"" + name + "\"]"));
+					return name + ": " + weapon.DicePoolTooltip;
+				}).ToArray();
+			}
+		}
+
 		public sealed class Probe : LanguageWorker
 		{
 			public string[] Lines()
