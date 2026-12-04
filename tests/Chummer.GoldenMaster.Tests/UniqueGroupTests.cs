@@ -23,13 +23,13 @@ namespace Chummer.GoldenMaster.Tests
 		private static readonly IReadOnlyDictionary<string, string> Pinned =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "AttributeModifiers", "12" },
-				{ "AttributeModifiers custom", "12" },
-				{ "AttributeValueModifiers", "12" },
-				{ "ToolTip", "LOG (1) + B3 (3)" },
-				{ "ToolTip custom", "LOG (1) + B3 (3)" },
-				{ "ValueOf", "12" },
-				{ "ValueOf custom", "12" },
+				{ "AttributeModifiers", "9" },
+				{ "AttributeModifiers custom", "9" },
+				{ "AttributeValueModifiers", "9" },
+				{ "ToolTip", "LOG (1) + C4 (4)" },
+				{ "ToolTip custom", "LOG (1) + C4 (4)" },
+				{ "ValueOf", "9" },
+				{ "ValueOf custom", "9" },
 			};
 
 		[Fact]

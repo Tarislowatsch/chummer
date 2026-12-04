@@ -923,8 +923,10 @@ namespace Chummer
 							foreach (string strName in lstUniqueName)
 							{
 								if (strName == objImprovement.UniqueName)
+								{
 									blnFound = true;
-								break;
+									break;
+								}
 							}
 							if (!blnFound)
 								lstUniqueName.Add(objImprovement.UniqueName);
@@ -1015,8 +1017,10 @@ namespace Chummer
 							foreach (string strName in lstUniqueName)
 							{
 								if (strName == objImprovement.UniqueName)
+								{
 									blnFound = true;
-								break;
+									break;
+								}
 							}
 							if (!blnFound)
 								lstUniqueName.Add(objImprovement.UniqueName);
