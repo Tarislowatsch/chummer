@@ -16069,7 +16069,7 @@
 				<advantages>
 					<advantage translate="+1 Würfel für Angriffe mit Exotische Nahkampfwaffe, bei denen eine Cyberimplantatwaffe an ungewöhnlicher Stelle benutzt wird">+1 die for Exotic Melee Weapon attacks using a cyber-implant in an unusual location</advantage>
 					<advantage translate="+1 Schaden für Angriffe mit Klingenwaffen">+1 DV on Blades attacks</advantage>
-					<advantage translate=" Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1">Reduce ranged combat 'attacker in melee combat' modifier by 1</advantage>
+					<advantage translate="Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1">Reduce ranged combat 'attacker in melee combat' modifier by 1</advantage>
 					<advantage translate="Senkung eines gegnerischen „Freunde im Nahkampf“- Bonus um 1">Reduce an opponent's 'friends in melee' bonus by 1</advantage>
 				</advantages>
 				<page>166</page>
@@ -16080,7 +16080,7 @@
 				<advantages>
 					<advantage translate="+1 Würfel für Angriffe mit Exotische Nahkampfwaffe, bei denen eine Cyberimplantatwaffe an ungewöhnlicher Stelle benutzt wird">+1 die for Exotic Melee Weapon attacks using a cyber-implant in an unusual location</advantage>
 					<advantage translate="+1 Schaden für Angriffe mit Klingenwaffen">+1 DV on Blades attacks</advantage>
-					<advantage translate=" Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1">Reduce ranged combat 'attacker in melee combat' modifier by 1</advantage>
+					<advantage translate="Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1">Reduce ranged combat 'attacker in melee combat' modifier by 1</advantage>
 					<advantage translate="Senkung eines gegnerischen „Freunde im Nahkampf“- Bonus um 1">Reduce an opponent's 'friends in melee' bonus by 1</advantage>
 				</advantages>
 				<page>166</page>
@@ -16091,7 +16091,7 @@
 				<advantages>
 					<advantage translate="+1 Würfel für Angriffe mit Exotische Nahkampfwaffe, bei denen eine Cyberimplantatwaffe an ungewöhnlicher Stelle benutzt wird">+1 die for Exotic Melee Weapon attacks using a cyber-implant in an unusual location</advantage>
 					<advantage translate="+1 Schaden für Angriffe mit Klingenwaffen">+1 DV on Blades attacks</advantage>
-					<advantage translate=" Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1">Reduce ranged combat 'attacker in melee combat' modifier by 1</advantage>
+					<advantage translate="Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1">Reduce ranged combat 'attacker in melee combat' modifier by 1</advantage>
 					<advantage translate="Senkung eines gegnerischen „Freunde im Nahkampf“- Bonus um 1">Reduce an opponent's 'friends in melee' bonus by 1</advantage>
 				</advantages>
 				<page>166</page>
@@ -16792,7 +16792,7 @@
 			<metamagic>
 				<name>Delay Spell</name>
 				<page>209</page>
-				<translate>Zauberverzögerung </translate>
+				<translate>Zauberverzögerung</translate>
 			</metamagic>
 			<metamagic>
 				<name>Inculcate</name>
@@ -24276,32 +24276,32 @@
 			<vehicle>
 				<name>Daiatsu-Caterpillar Horseman (PMV)</name>
 				<page>113</page>
-				<translate>Daihatsu-Caterpillar Horseman </translate>
+				<translate>Daihatsu-Caterpillar Horseman</translate>
 			</vehicle>
 			<vehicle>
 				<name>Daiatsu-Caterpillar Horseman with passenger Module (PMV)</name>
 				<page>113</page>
-				<translate>Daihatsu-Caterpillar Horseman mit Passagiermodule </translate>
+				<translate>Daihatsu-Caterpillar Horseman mit Passagiermodule</translate>
 			</vehicle>
 			<vehicle>
 				<name>Daiatsu-Caterpillar Horseman with Cargo Module (PMV)</name>
 				<page>113</page>
-				<translate>Daihatsu-Caterpillar Horseman mit Frachtmodule </translate>
+				<translate>Daihatsu-Caterpillar Horseman mit Frachtmodule</translate>
 			</vehicle>
 			<vehicle>
 				<name>Daiatsu-Caterpillar Horseman with Advanced Cargo Module (PMV)</name>
 				<page>113</page>
-				<translate>Daihatsu-Caterpillar Horseman mit erweitertem Frachtmodule </translate>
+				<translate>Daihatsu-Caterpillar Horseman mit erweitertem Frachtmodule</translate>
 			</vehicle>
 			<vehicle>
 				<name>Daiatsu-Caterpillar Horseman with Drone Module (PMV)</name>
 				<page>113</page>
-				<translate>Daihatsu-Caterpillar Horseman mit Drohnenmodul </translate>
+				<translate>Daihatsu-Caterpillar Horseman mit Drohnenmodul</translate>
 			</vehicle>
 			<vehicle>
 				<name>Ares-Segway Terrier (PMV)</name>
 				<page>113</page>
-				<translate>Ares-Segway Terrier </translate>
+				<translate>Ares-Segway Terrier</translate>
 			</vehicle>
 			<vehicle>
 				<name>Icarus (PMV)</name>
@@ -26864,7 +26864,7 @@
 			<mod>
 				<name>Morphing License Plate</name>
 				<page>112</page>
-				<translate>Smartschild	</translate>
+				<translate>Smartschild</translate>
 			</mod>
 			<mod>
 				<name>Motorcycle Gyro Stabilization</name>
