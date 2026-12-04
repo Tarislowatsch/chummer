@@ -10,8 +10,10 @@ namespace Chummer.GoldenMaster.Tests
 	public class UniqueGroupTests
 	{
 		// - C between the two Bs: the tooltip shows only the last group in its list
+		// - the empty key is ungrouped, with 0 like Initiation on MAG in the fixtures
 		private static readonly KeyValuePair<string, int>[] Groups =
 		{
+			new KeyValuePair<string, int>("", 0),
 			new KeyValuePair<string, int>("A", 2),
 			new KeyValuePair<string, int>("B", 1),
 			new KeyValuePair<string, int>("C", 4),
@@ -84,7 +86,7 @@ namespace Chummer.GoldenMaster.Tests
 				improvement.ImproveType = type;
 				improvement.ImproveSource = Improvement.ImprovementSource.Custom;
 				improvement.ImprovedName = improvedName;
-				improvement.SourceName = group.Key + group.Value;
+				improvement.SourceName = (group.Key == "" ? "Ungrouped" : group.Key) + group.Value;
 				improvement.UniqueName = group.Key;
 				improvement.Value = group.Value;
 				improvement.Augmented = group.Value;
