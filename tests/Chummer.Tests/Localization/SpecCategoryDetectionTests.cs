@@ -11,12 +11,14 @@ namespace Chummer.Tests.Localization
 		private const string Skills =
 			"<chummer><skills>"
 			+ "<skill><name>Pistols</name><specs><spec>Holdouts</spec><spec>Revolvers</spec></specs></skill>"
-			+ "<skill><name>Exotic Ranged Weapon</name><exotic>Yes</exotic><specs><spec>Holdouts</spec></specs></skill>"
+			+ "<skill><name>Exotic Ranged Weapon</name><exotic>Yes</exotic>"
+			+ "<specs><spec>Holdouts</spec><spec>Laser Weapons</spec></specs></skill>"
 			+ "</skills><knowledgeskills>"
 			+ "<skill><name>Guns</name><specs><spec>Holdouts</spec></specs></skill>"
 			+ "</knowledgeskills></chummer>";
 
-		private const string Weapons = "<chummer><categories><category>Holdouts</category></categories></chummer>";
+		private const string Weapons =
+			"<chummer><categories><category>Holdouts</category></categories><ranges><range>Holdouts</range></ranges></chummer>";
 
 		[Fact]
 		public void SpecTranslatedOtherThanItsCategoryIsReported()
@@ -64,6 +66,50 @@ namespace Chummer.Tests.Localization
 			Assert.Empty(Mismatches(Spec("skills", "Pistols", "Revolvers", "Trommelrevolver")));
 		}
 
+		// A spec Load drops has no English node to compare.
+		[Fact]
+		public void DroppedSpecIsNotChecked()
+		{
+			Assert.Empty(Mismatches(Spec("skills", "Pistols", "Shotguns", "Flinten")));
+			Assert.Empty(LiteralMismatches(Spec("skills", "Pistols", "Shotguns", "Flinten")));
+		}
+
+		// Only the category's translation is what DisplayCategory shows.
+		[Fact]
+		public void SameTextInAnotherWeaponCollectionIsNoCategory()
+		{
+			Assert.Empty(Mismatches(Spec("skills", "Pistols", "Holdouts", "Holdouts-Pistolen")
+				+ Category("Holdouts", "Holdouts-Pistolen")
+				+ "<chummer file=\"weapons.xml\"><ranges><range translate=\"Taschen\">Holdouts</range></ranges></chummer>"));
+		}
+
+		[Fact]
+		public void LiteralsAreReadFromTheSpecAssignments()
+		{
+			Assert.Equal(new[] { "Flamethrowers", "Laser Weapons" }, SpecCategories.LiteralSpecs(
+				"strSpec = \"Laser Weapons\";\nstrSpec = DisplayNameShort;\nstrSpec = \"\";\n"
+				+ "strSpec = \"Flamethrowers\";\nstrSpec = \"Laser Weapons\";\n_strSpec = \"Revolvers\";"));
+		}
+
+		[Fact]
+		public void TranslatedLiteralSpecIsReported()
+		{
+			Assert.Equal(new[] { "xx Exotic Ranged Weapon: Laser Weapons" },
+				LiteralMismatches(Spec("skills", "Exotic Ranged Weapon", "Laser Weapons", "Laser")));
+		}
+
+		[Fact]
+		public void LiteralSpecShowingEnglishPasses()
+		{
+			Assert.Empty(LiteralMismatches(Spec("skills", "Exotic Ranged Weapon", "Laser Weapons", "Laser Weapons")));
+		}
+
+		[Fact]
+		public void TranslatedSpecThatIsNoLiteralIsNotChecked()
+		{
+			Assert.Empty(LiteralMismatches(Spec("skills", "Exotic Ranged Weapon", "Holdouts", "Taschen")));
+		}
+
 		private static string Spec(string type, string skill, string spec, string translation)
 		{
 			return "<chummer file=\"skills.xml\"><" + type + "><skill><name>" + skill + "</name><specs><spec translate=\""
@@ -78,15 +124,22 @@ namespace Chummer.Tests.Localization
 
 		private static string[] Mismatches(string blocks)
 		{
+			return SpecCategories.Mismatches(Entries(blocks), Xml.Parse(Weapons)).Keys.ToArray();
+		}
+
+		private static string[] LiteralMismatches(string blocks)
+		{
+			return SpecCategories.LiteralMismatches(Entries(blocks), new[] { "Flamethrowers", "Laser Weapons" }).Keys.ToArray();
+		}
+
+		private static IReadOnlyList<TranslationReferences.Entry> Entries(string blocks)
+		{
 			Dictionary<string, XmlDocument> english = new Dictionary<string, XmlDocument>
 			{
 				{ "skills.xml", Xml.Parse(Skills) },
 				{ "weapons.xml", Xml.Parse(Weapons) },
 			};
-			IReadOnlyList<TranslationReferences.Entry> entries =
-				TranslationReferences.EntriesIn("xx", Xml.Parse("<chummer>" + blocks + "</chummer>"), file => english[file]);
-
-			return SpecCategories.Mismatches(entries, english["skills.xml"], english["weapons.xml"]).Keys.ToArray();
+			return TranslationReferences.EntriesIn("xx", Xml.Parse("<chummer>" + blocks + "</chummer>"), file => english[file]);
 		}
 	}
 }
