@@ -40,13 +40,20 @@ namespace Chummer.GoldenMaster.Tests
 				{ "ToolTip precedence1", "REA (1) + Booster1 (1) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
 				{ "AttributeModifiers A", "2" },
 				{ "ToolTip A", "REA (1) + Other2 (2) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
-				// two ungrouped bonuses (+2, +1) against one booster (+1)
-				{ "AttributeModifiers precedence0 below ungrouped", "1" },
-				{ "AttributeModifiers precedence1 below ungrouped", "1" },
-				{ "AttributeValueModifiers precedence0 below ungrouped", "1" },
-				{ "AttributeValueModifiers precedence1 below ungrouped", "1" },
-				{ "ToolTip precedence0 below ungrouped", "REA (1) + Booster1 (1)" },
-				{ "ToolTip precedence1 below ungrouped", "REA (1) + Booster1 (1)" },
+				// - two ungrouped bonuses (+2, +1) against one booster (+1): the higher sum counts
+				// - the house rule lets the booster win
+				{ "AttributeModifiers precedence0 below ungrouped", "3" },
+				{ "AttributeModifiers precedence1 below ungrouped", "3" },
+				{ "AttributeValueModifiers precedence0 below ungrouped", "3" },
+				{ "AttributeValueModifiers precedence1 below ungrouped", "3" },
+				{ "ToolTip precedence0 below ungrouped", "REA (1) + Other2 (2) + Other1 (1)" },
+				{ "ToolTip precedence1 below ungrouped", "REA (1) + Other2 (2) + Other1 (1)" },
+				{ "AttributeModifiers precedence0 below ungrouped, house rule", "1" },
+				{ "AttributeModifiers precedence1 below ungrouped, house rule", "1" },
+				{ "AttributeValueModifiers precedence0 below ungrouped, house rule", "1" },
+				{ "AttributeValueModifiers precedence1 below ungrouped, house rule", "1" },
+				{ "ToolTip precedence0 below ungrouped, house rule", "REA (1) + Booster1 (1)" },
+				{ "ToolTip precedence1 below ungrouped, house rule", "REA (1) + Booster1 (1)" },
 			};
 
 		[Fact]
@@ -80,13 +87,15 @@ namespace Chummer.GoldenMaster.Tests
 				actual.Add("AttributeModifiers " + group, character.REA.AttributeModifiers.ToString());
 				actual.Add("ToolTip " + group, character.REA.ToolTip());
 			}
+			foreach (bool houseRule in new[] { false, true })
 			foreach (string group in new[] { "precedence0", "precedence1" })
 			{
-				Character character = BelowUngrouped(group, "REA");
-				actual.Add("AttributeModifiers " + group + " below ungrouped", character.REA.AttributeModifiers.ToString());
-				actual.Add("ToolTip " + group + " below ungrouped", character.REA.ToolTip());
-				actual.Add("AttributeValueModifiers " + group + " below ungrouped",
-					BelowUngrouped(group, "REABase").REA.AttributeValueModifiers.ToString());
+				string key = group + " below ungrouped" + (houseRule ? ", house rule" : "");
+				Character character = BelowUngrouped(group, "REA", houseRule);
+				actual.Add("AttributeModifiers " + key, character.REA.AttributeModifiers.ToString());
+				actual.Add("ToolTip " + key, character.REA.ToolTip());
+				actual.Add("AttributeValueModifiers " + key,
+					BelowUngrouped(group, "REABase", houseRule).REA.AttributeValueModifiers.ToString());
 			}
 
 			string[] differing = actual.Keys.Union(Pinned.Keys, StringComparer.Ordinal)
@@ -99,11 +108,12 @@ namespace Chummer.GoldenMaster.Tests
 		}
 
 		// Lightning Reflexes (+2) and Acceleration (+1) next to Wired Reflexes 1.
-		private static Character BelowUngrouped(string group, string improvedName)
+		private static Character BelowUngrouped(string group, string improvedName, bool houseRule)
 		{
 			Improvement.ImprovementType attribute = Improvement.ImprovementType.Attribute;
 			Improvement.ImprovementSource other = Improvement.ImprovementSource.Custom;
 			Character character = new Character();
+			character.Options.PrecedenceReplacesUngrouped = houseRule;
 			character.Improvements.Add(Create(attribute, improvedName, group, 1, other, "Booster1", false));
 			character.Improvements.Add(Create(attribute, improvedName, "", 2, other, "Other2", false));
 			character.Improvements.Add(Create(attribute, improvedName, "", 1, other, "Other1", false));
