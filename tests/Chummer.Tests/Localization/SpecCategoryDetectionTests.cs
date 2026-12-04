@@ -10,12 +10,18 @@ namespace Chummer.Tests.Localization
 	{
 		private const string Skills =
 			"<chummer><skills>"
-			+ "<skill><name>Pistols</name><specs><spec>Holdouts</spec><spec>Revolvers</spec></specs></skill>"
+			+ "<skill><name>Pistols</name><specs><spec>Holdouts</spec><spec>Revolvers</spec><spec>Laser Weapons</spec></specs></skill>"
 			+ "<skill><name>Exotic Ranged Weapon</name><exotic>Yes</exotic>"
 			+ "<specs><spec>Holdouts</spec><spec>Laser Weapons</spec></specs></skill>"
 			+ "</skills><knowledgeskills>"
 			+ "<skill><name>Guns</name><specs><spec>Holdouts</spec></specs></skill>"
 			+ "</knowledgeskills></chummer>";
+
+		private const string Switch =
+			"string strSkill = \"\";\nstring strSpec = \"\";\ncase \"Flamethrowers\":\n"
+			+ "strSkill = \"Exotic Ranged Weapon\";\n\tstrSpec = \"Flamethrowers\";\nbreak;\n"
+			+ "strSkill = \"Exotic Ranged Weapon\";\nstrSpec = \"Laser Weapons\";\n"
+			+ "strSkill = _strUseSkill;\nstrSpec = DisplayNameShort;\n_strSpec = \"Revolvers\";";
 
 		private const string Weapons =
 			"<chummer><categories><category>Holdouts</category></categories><ranges><range>Holdouts</range></ranges></chummer>";
@@ -86,9 +92,22 @@ namespace Chummer.Tests.Localization
 		[Fact]
 		public void LiteralsAreReadFromTheSpecAssignments()
 		{
-			Assert.Equal(new[] { "Flamethrowers", "Laser Weapons" }, SpecCategories.LiteralSpecs(
-				"strSpec = \"Laser Weapons\";\nstrSpec = DisplayNameShort;\nstrSpec = \"\";\n"
-				+ "strSpec = \"Flamethrowers\";\nstrSpec = \"Laser Weapons\";\n_strSpec = \"Revolvers\";"));
+			Assert.Equal(new[] { "Exotic Ranged Weapon: Flamethrowers", "Exotic Ranged Weapon: Laser Weapons" },
+				SpecCategories.LiteralSpecs(Switch));
+		}
+
+		[Fact]
+		public void SpecLiteralWithoutItsSkillIsCounted()
+		{
+			Assert.Equal(0, SpecCategories.UnpairedLiteralSpecs(Switch));
+			Assert.Equal(1, SpecCategories.UnpairedLiteralSpecs(Switch + "\nstrSpec = \"Rockets\";"));
+		}
+
+		// Weapon looks for the literal on one skill only.
+		[Fact]
+		public void LiteralSpecOnAnotherSkillIsNotChecked()
+		{
+			Assert.Empty(LiteralMismatches(Spec("skills", "Pistols", "Laser Weapons", "Laser")));
 		}
 
 		[Fact]
@@ -129,7 +148,7 @@ namespace Chummer.Tests.Localization
 
 		private static string[] LiteralMismatches(string blocks)
 		{
-			return SpecCategories.LiteralMismatches(Entries(blocks), new[] { "Flamethrowers", "Laser Weapons" }).Keys.ToArray();
+			return SpecCategories.LiteralMismatches(Entries(blocks), new[] { "Exotic Ranged Weapon: Flamethrowers", "Exotic Ranged Weapon: Laser Weapons" }).Keys.ToArray();
 		}
 
 		private static IReadOnlyList<TranslationReferences.Entry> Entries(string blocks)

@@ -6,11 +6,14 @@ using System.Xml;
 
 namespace Chummer.Tests.Localization
 {
-	// - Weapon grants the +2 when the stored spec equals its DisplayCategory or its English category
-	// - the spec list shows the spec's translation, DisplayCategory the category's
+	// The spec list stores the shown translation: each rule checks it against what Weapon compares.
 	public static class SpecCategories
 	{
-		// - key: <language> <skill>: <spec>, value: what the spec shows and what the category shows
+		private const string SpecLiteral = "\\bstrSpec = \"([^\"]+)\";";
+
+		private const string SkillThenSpec = "\\bstrSkill = \"([^\"]+)\";\\s*" + SpecLiteral;
+
+		// - Weapon grants the +2 when the stored spec equals its DisplayCategory or its English category
 		// - exotic skills use the spec to pick the skill, never for the +2
 		public static IReadOnlyDictionary<string, string> Mismatches(IEnumerable<TranslationReferences.Entry> entries,
 			XmlDocument weapons)
@@ -39,29 +42,36 @@ namespace Chummer.Tests.Localization
 
 				string category = categoryShows.TryGetValue(entry.Language + "|" + english, out string shown) ? shown : english;
 				if (entry.Payload != category && entry.Payload != english)
-					mismatches.Add(KeyOf(entry, skill), "spec shows " + entry.Payload + ", category shows " + category);
+					mismatches.Add(entry.Language + " " + SkillSpec(entry), "spec shows " + entry.Payload + ", category shows " + category);
 			}
 
 			return mismatches;
 		}
 
-		// - Weapon looks up the exotic skill whose stored spec equals one of these literals
+		// - <skill>: <spec>, from the cases of Weapon's skill switch that set both as literals
+		// - Weapon then looks up that skill with a stored spec equal to the literal
 		public static IReadOnlyList<string> LiteralSpecs(string code)
 		{
-			return Regex.Matches(code, "\\bstrSpec = \"([^\"]+)\"").Cast<Match>()
-				.Select(match => match.Groups[1].Value)
+			return Regex.Matches(code, SkillThenSpec).Cast<Match>()
+				.Select(match => match.Groups[1].Value + ": " + match.Groups[2].Value)
 				.Distinct(StringComparer.Ordinal)
 				.OrderBy(spec => spec, StringComparer.Ordinal)
 				.ToArray();
 		}
 
-		// - a translated literal spec stores the shown text: the lookup misses and the skill counts 0
+		// A spec literal without a skill literal right before it is one LiteralSpecs cannot see.
+		public static int UnpairedLiteralSpecs(string code)
+		{
+			return Regex.Matches(code, SpecLiteral).Count - Regex.Matches(code, SkillThenSpec).Count;
+		}
+
+		// A translated literal spec finds no skill: the dice pool loses the whole skill.
 		public static IReadOnlyDictionary<string, string> LiteralMismatches(IEnumerable<TranslationReferences.Entry> entries,
 			IReadOnlyList<string> literals)
 		{
 			return SpecEntries(entries.Where(entry => entry.Outcome == TranslationReferences.Outcome.Applied))
-				.Where(entry => literals.Contains(entry.Target.InnerText) && entry.Payload != entry.Target.InnerText)
-				.ToDictionary(entry => KeyOf(entry, entry.Target.ParentNode.ParentNode),
+				.Where(entry => literals.Contains(SkillSpec(entry)) && entry.Payload != entry.Target.InnerText)
+				.ToDictionary(entry => entry.Language + " " + SkillSpec(entry),
 					entry => "spec shows " + entry.Payload + ", weapon looks for " + entry.Target.InnerText,
 					StringComparer.Ordinal);
 		}
@@ -71,9 +81,10 @@ namespace Chummer.Tests.Localization
 			return applied.Where(entry => entry.FileName == "skills.xml" && entry.Kind == TranslationReferences.Kind.Spec);
 		}
 
-		private static string KeyOf(TranslationReferences.Entry entry, XmlNode skill)
+		// <skill>: <spec>, both in English.
+		private static string SkillSpec(TranslationReferences.Entry entry)
 		{
-			return entry.Language + " " + skill["name"].InnerText + ": " + entry.Target.InnerText;
+			return entry.Target.ParentNode.ParentNode["name"].InnerText + ": " + entry.Target.InnerText;
 		}
 	}
 }

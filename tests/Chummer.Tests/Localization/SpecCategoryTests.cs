@@ -23,10 +23,13 @@ namespace Chummer.Tests.Localization
 			};
 
 		// - exact: a new literal needs its spec checked by hand first
-		private static readonly string[] PinnedLiteralSpecs = { "Flamethrowers", "Laser Weapons" };
+		private static readonly string[] PinnedLiteralSpecs =
+		{
+			"Exotic Ranged Weapon: Flamethrowers",
+			"Exotic Ranged Weapon: Laser Weapons",
+		};
 
-		// - a listed spec finds no skill in that language: the dice pool loses the whole skill
-		// - exact, like the list above
+		// Exact, like the lists above.
 		private static readonly IReadOnlyDictionary<string, string> KnownLiteralMismatches =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
@@ -49,16 +52,37 @@ namespace Chummer.Tests.Localization
 			Assert.Equal(PinnedLiteralSpecs, LiteralSpecs());
 		}
 
-		// A literal no skill offers would miss in English too.
 		[Fact]
-		public void EveryLiteralSpecIsOffered()
+		public void EverySpecLiteralNamesItsSkill()
 		{
-			XmlDocument skills = Xml.Load(Path.Combine(DataPaths.ChummerDataDir, "skills.xml"));
-			string[] missing = LiteralSpecs()
-				.Where(spec => skills.SelectSingleNode("/chummer/skills/skill/specs/spec[. = '" + spec + "']") == null)
-				.ToArray();
+			Assert.Equal(0, SpecCategories.UnpairedLiteralSpecs(Code()));
+		}
 
-			FailureReport.AssertNone("No skill offers these literal specs", missing, spec => spec);
+		// A literal its skill does not offer would miss in English too.
+		[Fact]
+		public void EveryLiteralSpecIsOfferedByItsSkill()
+		{
+			HashSet<string> offered = new HashSet<string>(Xml.Load(Path.Combine(DataPaths.ChummerDataDir, "skills.xml"))
+				.SelectNodes("/chummer/skills/skill/specs/spec").Cast<XmlNode>()
+				.Select(spec => spec.ParentNode.ParentNode["name"].InnerText + ": " + spec.InnerText), StringComparer.Ordinal);
+			string[] missing = LiteralSpecs().Where(spec => !offered.Contains(spec)).ToArray();
+
+			FailureReport.AssertNone("These skills do not offer their literal spec", missing, spec => spec);
+		}
+
+		// Updating a hash is only correct after re-reading both rules against the member.
+		private static readonly IReadOnlyDictionary<string, string> PinnedFingerprints =
+			new Dictionary<string, string>(StringComparer.Ordinal)
+			{
+				{ "Weapon.DicePool", "CB033CD9368DB7AA" },
+				{ "Weapon.DicePoolTooltip", "647DF6F86B72C67A" },
+			};
+
+		[Fact]
+		public void DicePoolUnchangedSinceTheRulesWereWritten()
+		{
+			PinReport.AssertEqual("Weapon dice pool fingerprints", PinnedFingerprints,
+				SourceMembers.Fingerprints(PinnedFingerprints.Keys.ToArray()));
 		}
 
 		[Fact]
@@ -72,7 +96,12 @@ namespace Chummer.Tests.Localization
 
 		private static IReadOnlyList<string> LiteralSpecs()
 		{
-			return SpecCategories.LiteralSpecs(SourceCorpus.File("clsEquipment.cs").Source.JoinedCode);
+			return SpecCategories.LiteralSpecs(Code());
+		}
+
+		private static string Code()
+		{
+			return SourceCorpus.File("clsEquipment.cs").Source.JoinedCode;
 		}
 	}
 }
