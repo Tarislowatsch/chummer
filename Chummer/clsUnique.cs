@@ -187,6 +187,8 @@ namespace Chummer
 				List<string> lstUniqueName = new List<string>();
 				List<string[,]> lstUniquePair = new List<string[,]>();
 				int intModifier = 0;
+				// A penalty, not an augmentation: no precedence group may drop it.
+				int intArmorEncumbrance = 0;
 				foreach (Improvement objImprovement in _objCharacter.Improvements)
 				{
 					if (objImprovement.Enabled && !objImprovement.Custom)
@@ -213,7 +215,12 @@ namespace Chummer
 						else
 						{
 							if (objImprovement.ImproveType == Improvement.ImprovementType.Attribute && objImprovement.ImprovedName == _strAbbrev)
-								intModifier += objImprovement.Augmented * objImprovement.Rating;
+							{
+								if (objImprovement.ImproveSource == Improvement.ImprovementSource.ArmorEncumbrance)
+									intArmorEncumbrance += objImprovement.Augmented * objImprovement.Rating;
+								else
+									intModifier += objImprovement.Augmented * objImprovement.Rating;
+							}
 						}
 					}
 				}
@@ -260,6 +267,7 @@ namespace Chummer
 						intModifier += intHighest;
 					}
 				}
+				intModifier += intArmorEncumbrance;
 
 				// Factor in Custom Improvements.
 				lstUniqueName = new List<string>();
@@ -684,6 +692,7 @@ namespace Chummer
 			string strReturn = "";
 			strReturn += _strAbbrev + " (" + _intValue.ToString() + ")";
 			string strModifier = "";
+			string strArmorEncumbrance = "";
 
 			List<string> lstUniqueName = new List<string>();
 			List<string[,]> lstUniquePair = new List<string[,]>();
@@ -713,7 +722,13 @@ namespace Chummer
 					else
 					{
 						if (objImprovement.ImproveType == Improvement.ImprovementType.Attribute && objImprovement.ImprovedName == _strAbbrev)
-							strModifier += " + " + _objCharacter.GetObjectName(objImprovement) + " (" + (objImprovement.Augmented * objImprovement.Rating).ToString() + ")";
+						{
+							string strEntry = " + " + _objCharacter.GetObjectName(objImprovement) + " (" + (objImprovement.Augmented * objImprovement.Rating).ToString() + ")";
+							if (objImprovement.ImproveSource == Improvement.ImprovementSource.ArmorEncumbrance)
+								strArmorEncumbrance += strEntry;
+							else
+								strModifier += strEntry;
+						}
 					}
 				}
 			}
@@ -752,6 +767,7 @@ namespace Chummer
 				foreach (string strName in lstUniqueName)
 				{
 					int intHighest = -999;
+					string strHighest = "";
 					foreach (string[,] strValues in lstUniquePair)
 					{
 						if (strValues[0, 0] == strName)
@@ -759,12 +775,14 @@ namespace Chummer
 							if (Convert.ToInt32(strValues[0, 1]) > intHighest)
 							{
 								intHighest = Convert.ToInt32(strValues[0, 1]);
-								strModifier = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
+								strHighest = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
 							}
 						}
 					}
+					strModifier += strHighest;
 				}
 			}
+			strModifier += strArmorEncumbrance;
 
 			// Factor in Custom Improvements.
 			lstUniqueName = new List<string>();
@@ -804,6 +822,7 @@ namespace Chummer
 			foreach (string strName in lstUniqueName)
 			{
 				int intHighest = -999;
+				string strHighest = "";
 				foreach (string[,] strValues in lstUniquePair)
 				{
 					if (strValues[0, 0] == strName)
@@ -811,10 +830,11 @@ namespace Chummer
 						if (Convert.ToInt32(strValues[0, 1]) > intHighest)
 						{
 							intHighest = Convert.ToInt32(strValues[0, 1]);
-							strModifier = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
+							strHighest = " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
 						}
 					}
 				}
+				strModifier += strHighest;
 			}
 
 			// If this is AGI, BOD, or STR, factor in any Cyberlimbs.

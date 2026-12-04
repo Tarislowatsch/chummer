@@ -68,7 +68,7 @@
 			<attribute>
 				<name>REA</name>
 				<base>4</base>
-				<total>6</total>
+				<total>5</total>
 				<min>1</min>
 				<max>6</max>
 				<aug>9</aug>
@@ -171,7 +171,7 @@
 		<cmoverflow>4</cmoverflow>
 		<init>
 			<base>7</base>
-			<total>9</total>
+			<total>8</total>
 		</init>
 		<ip>
 			<base>1</base>
@@ -851,14 +851,14 @@
 				<default>True</default>
 				<rating>5</rating>
 				<ratingmax>6</ratingmax>
-				<total>11</total>
+				<total>10</total>
 				<knowledge>False</knowledge>
 				<exotic>False</exotic>
 				<spec />
 				<attribute>REA</attribute>
 				<source>SR4</source>
 				<page>122</page>
-				<attributemod>6</attributemod>
+				<attributemod>5</attributemod>
 				<ratingmod>0</ratingmod>
 				<poolmod>0</poolmod>
 				<islanguage>False</islanguage>
@@ -1479,7 +1479,7 @@
 				<attribute>REA</attribute>
 				<source>SR4</source>
 				<page>128</page>
-				<attributemod>6</attributemod>
+				<attributemod>5</attributemod>
 				<ratingmod>0</ratingmod>
 				<poolmod>0</poolmod>
 				<islanguage>False</islanguage>
@@ -1502,7 +1502,7 @@
 				<attribute>REA</attribute>
 				<source>SR4</source>
 				<page>128</page>
-				<attributemod>6</attributemod>
+				<attributemod>5</attributemod>
 				<ratingmod>0</ratingmod>
 				<poolmod>0</poolmod>
 				<islanguage>False</islanguage>
@@ -1525,7 +1525,7 @@
 				<attribute>REA</attribute>
 				<source>SR4</source>
 				<page>128</page>
-				<attributemod>6</attributemod>
+				<attributemod>5</attributemod>
 				<ratingmod>0</ratingmod>
 				<poolmod>0</poolmod>
 				<islanguage>False</islanguage>
@@ -1541,14 +1541,14 @@
 				<default>True</default>
 				<rating>0</rating>
 				<ratingmax>6</ratingmax>
-				<total>5</total>
+				<total>4</total>
 				<knowledge>False</knowledge>
 				<exotic>False</exotic>
 				<spec />
 				<attribute>REA</attribute>
 				<source>SR4</source>
 				<page>128</page>
-				<attributemod>6</attributemod>
+				<attributemod>5</attributemod>
 				<ratingmod>0</ratingmod>
 				<poolmod>0</poolmod>
 				<islanguage>False</islanguage>
@@ -1564,14 +1564,14 @@
 				<default>True</default>
 				<rating>0</rating>
 				<ratingmax>6</ratingmax>
-				<total>5</total>
+				<total>4</total>
 				<knowledge>False</knowledge>
 				<exotic>False</exotic>
 				<spec />
 				<attribute>REA</attribute>
 				<source>SR4</source>
 				<page>128</page>
-				<attributemod>6</attributemod>
+				<attributemod>5</attributemod>
 				<ratingmod>0</ratingmod>
 				<poolmod>0</poolmod>
 				<islanguage>False</islanguage>
@@ -1633,14 +1633,14 @@
 				<default>True</default>
 				<rating>0</rating>
 				<ratingmax>6</ratingmax>
-				<total>5</total>
+				<total>4</total>
 				<knowledge>False</knowledge>
 				<exotic>False</exotic>
 				<spec />
 				<attribute>REA</attribute>
 				<source>RW</source>
 				<page>35</page>
-				<attributemod>6</attributemod>
+				<attributemod>5</attributemod>
 				<ratingmod>0</ratingmod>
 				<poolmod>0</poolmod>
 				<islanguage>False</islanguage>
