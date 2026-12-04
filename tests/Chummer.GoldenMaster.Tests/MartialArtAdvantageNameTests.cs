@@ -46,12 +46,10 @@ namespace Chummer.GoldenMaster.Tests
 				.ToArray();
 
 			string[] mismatches = lines.Where(line => !line.Contains(" | reach ")).ToArray();
-			Assert.True(mismatches.SequenceEqual(KnownMismatches, StringComparer.Ordinal),
-				"Advantages that do not show their art's translation:\n" + string.Join("\n", mismatches.Select(line => "\"" + line + "\",")));
+			PinnedLines.AssertEqual("Advantages that do not show their art's translation", KnownMismatches, mismatches);
 
 			string[] reach = lines.Where(line => line.Contains(" | reach ")).Select(line => line.Replace(" | reach ", " | ")).ToArray();
-			Assert.True(reach.SequenceEqual(PinnedReach, StringComparer.Ordinal),
-				"The advantages reached differ from the pin:\n" + string.Join("\n", reach.Select(line => "\"" + line + "\",")));
+			PinnedLines.AssertEqual("The advantages reached differ from the pin", PinnedReach, reach);
 		}
 
 		public sealed class Probe : LanguageWorker

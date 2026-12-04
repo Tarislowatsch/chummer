@@ -29,12 +29,10 @@ namespace Chummer.GoldenMaster.Tests
 		{
 			string[] reports = new[] { "de", "fr", Gapped }
 				.SelectMany(language => Reports(language, "martialarts.xml", "advantage")).ToArray();
-			Assert.True(reports.SequenceEqual(PinnedReports, StringComparer.Ordinal),
-				"Advantages Verify reports:\n" + string.Join("\n", reports.Select(line => "\"" + line + "\",")));
+			PinnedLines.AssertEqual("Advantages Verify reports", PinnedReports, reports);
 		}
 
-		// - "language | exists | name | missing", read off the running code
-		// - the five metavariants of the Anaconda Shapeshifter, untranslated in de and fr
+		// The five metavariants of the Anaconda Shapeshifter, untranslated in de and fr.
 		private static readonly string[] PinnedMetavariantReports =
 		{
 			"de | False | Human | ",
@@ -54,11 +52,11 @@ namespace Chummer.GoldenMaster.Tests
 		{
 			string[] reports = new[] { "de", "fr" }
 				.SelectMany(language => Reports(language, "metatypes.xml", "metavariant")).ToArray();
-			Assert.True(reports.SequenceEqual(PinnedMetavariantReports, StringComparer.Ordinal),
-				"Metavariants Verify reports:\n" + string.Join("\n", reports.Select(line => "\"" + line + "\",")));
+			PinnedLines.AssertEqual("Metavariants Verify reports", PinnedMetavariantReports, reports);
 		}
 
-		// "file | exists", read off the running code
+		// - no "file | exists" line: an override file must not be listed
+		// - the reach line proves the report was read at all
 		private static readonly string[] PinnedOverrideReports =
 		{
 			"reach books.xml listed: True",
@@ -69,8 +67,7 @@ namespace Chummer.GoldenMaster.Tests
 		public void VerifySkipsOverrideFiles()
 		{
 			string[] lines = TranslatedLoad.InLanguage<OverrideProbe>("en-us", probe => probe.Lines());
-			Assert.True(lines.SequenceEqual(PinnedOverrideReports, StringComparer.Ordinal),
-				"Override files Verify reports:\n" + string.Join("\n", lines.Select(line => "\"" + line + "\",")));
+			PinnedLines.AssertEqual("Override files Verify reports", PinnedOverrideReports, lines);
 		}
 
 		public sealed class OverrideProbe : LanguageWorker

@@ -205,7 +205,6 @@ namespace Chummer.Tests.Localization
 			return (node.SelectSingleNode("ancestor::chummer[@file][1]") as XmlElement)?.GetAttribute("file") ?? "(no block)";
 		}
 
-		// - element path below the block, then the text a reader would search for
 		private static XmlNode OwnerOf(XmlNode node)
 		{
 			return node.Name == "translate" ? node.ParentNode : node;
@@ -218,6 +217,7 @@ namespace Chummer.Tests.Localization
 			return name == null ? "" : " (in " + name.InnerText + ")";
 		}
 
+		// - element path below the block, then the text a reader would search for
 		private static string PathOf(XmlNode node)
 		{
 			XmlNode owner = OwnerOf(node);
