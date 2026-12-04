@@ -16,16 +16,6 @@ namespace Chummer.GoldenMaster.Tests
 		// "weapon: dice pool | tooltip", read off the running code
 		private static readonly string[] KnownMismatches =
 		{
-			"Ares S-III Super Squirt: 4 | Exotic Ranged Weapon (2)",
-			"Fichetti Pain Inducer: 4 | Exotic Ranged Weapon (2)",
-			"Functional Tail (Thagomizer): 4 | Exotic Melee Weapon (2)",
-			"Goring Horns: 4 | Exotic Melee Weapon (2)",
-			"Hardliner Gloves: 2 | Unarmed Combat (4) + Specialization (2)",
-			"Mini Rocket Cigarette: 4 | Exotic Ranged Weapon (2)",
-			"Monofilament Chainsaw: 4 | Exotic Melee Weapon (2)",
-			"Parashield Dart Pistol: 4 | Exotic Ranged Weapon (2)",
-			"Parashield Dart Rifle: 4 | Exotic Ranged Weapon (2)",
-			"Victorinox SmartStaff: Polearm: 4 | Exotic Melee Weapon (2)",
 		};
 
 		[Fact]
