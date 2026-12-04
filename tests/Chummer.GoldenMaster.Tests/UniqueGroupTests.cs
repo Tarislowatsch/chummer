@@ -33,7 +33,7 @@ namespace Chummer.GoldenMaster.Tests
 				{ "ValueOf", "9" },
 				{ "ValueOf custom", "9" },
 				// - precedence keeps the armor penalty
-				// - Other2 stays dropped: whether such bonuses stack is still open
+				// - Other2 stays dropped: not every boost stacks with a precedence group
 				{ "AttributeModifiers precedence0", "0" },
 				{ "AttributeModifiers precedence1", "1" },
 				{ "ToolTip precedence0", "REA (1) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
