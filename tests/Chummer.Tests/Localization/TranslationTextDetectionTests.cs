@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using Chummer.Tests.Kernel;
 using Xunit;
 
@@ -41,10 +42,32 @@ namespace Chummer.Tests.Localization
 				Displays("<spells><spell><name>Fireball</name><translate>\n\t</translate></spell></spells>"));
 		}
 
-		private static string[] Displays(string block, string fileName = "spells.xml")
+		// - the real files hold no defect: only these cases show that each rule still fires
+		private const string RuleCases = "<spells><spell translate=\"\">Empty</spell>"
+			+ "<spell><name>Blank</name><translate>\n\t</translate></spell>"
+			+ "<spell translate=\" x\">Leading</spell>"
+			+ "<spell><name>Trailing</name><translate>x\t</translate></spell>"
+			+ "<spell translate=\"x\">Clean</spell></spells>";
+
+		[Fact]
+		public void EdgeWhitespaceRuleFlagsOnlyTheTextsWithSpaceAtAnEdge()
+		{
+			Assert.Equal(new[] { "de spells.xml spells/spell: Leading -> [ x]", "de spells.xml spells/spell: Trailing -> [x\\t]" },
+				Displays(RuleCases, rule: TranslationTextTests.HasEdgeWhitespace));
+		}
+
+		[Fact]
+		public void EmptyRuleFlagsOnlyTheEmptyTexts()
+		{
+			Assert.Equal(new[] { "de spells.xml spells/spell: Empty -> []", "de spells.xml spells/spell: Blank -> []" },
+				Displays(RuleCases, rule: TranslationTextTests.IsEmpty));
+		}
+
+		private static string[] Displays(string block, string fileName = "spells.xml",
+			Func<TranslationReferences.TranslatedText, bool> rule = null)
 		{
 			return TranslationReferences.TextsIn("de", Xml.Parse("<chummer><chummer file=\"" + fileName + "\">" + block + "</chummer></chummer>"))
-				.Select(text => text.Display).ToArray();
+				.Where(rule ?? (text => true)).Select(text => text.Display).ToArray();
 		}
 	}
 }

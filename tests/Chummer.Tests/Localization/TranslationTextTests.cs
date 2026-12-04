@@ -19,7 +19,12 @@ namespace Chummer.Tests.Localization
 		public void NoTranslationStartsOrEndsWithWhitespace()
 		{
 			PinReport.AssertEqual("Translations with whitespace at an edge", KnownEdgeWhitespace,
-				CountsBy(text => text.Display, text => text.Text != text.Text.Trim()));
+				CountsBy(text => text.Display, HasEdgeWhitespace));
+		}
+
+		public static bool HasEdgeWhitespace(TranslationReferences.TranslatedText text)
+		{
+			return text.Text != text.Text.Trim();
 		}
 
 		// Load copies an empty translation: lists and trees read from it show an empty entry.
@@ -32,7 +37,12 @@ namespace Chummer.Tests.Localization
 		public void NoTranslationIsEmpty()
 		{
 			PinReport.AssertEqual("Empty translations", KnownEmptyTranslations,
-				CountsBy(text => text.Display, text => text.Text.Length == 0));
+				CountsBy(text => text.Display, IsEmpty));
+		}
+
+		public static bool IsEmpty(TranslationReferences.TranslatedText text)
+		{
+			return text.Text.Length == 0;
 		}
 
 		// - once the lists above are empty, a selector that reads nothing would still pass
