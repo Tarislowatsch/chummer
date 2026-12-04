@@ -34,19 +34,19 @@ namespace Chummer.GoldenMaster.Tests
 		}
 
 		// - "language | exists | name | missing", read off the running code
-		// - the name is the text of every child element, not the metavariant's name
+		// - the five metavariants of the Anaconda Shapeshifter, untranslated in de and fr
 		private static readonly string[] PinnedMetavariantReports =
 		{
-			"de | False | Human60Shift (Human)Distinctive StyleMAG1661critter2CI102 | ",
-			"de | False | Dwarf75Shift (Dwarf)Distinctive StyleMAG1661critter2CI102 | ",
-			"de | False | Elf80Shift (Elf)Distinctive StyleMAG1661critter2CI102 | ",
-			"de | False | Ork70Shift (Ork)Distinctive StyleMAG1661critter-1CI102 | ",
-			"de | False | Troll90Shift (Troll)Distinctive StyleMAG1661critter2CI102 | ",
-			"fr | False | Human60Shift (Human)Distinctive StyleMAG1661critter2CI102 | ",
-			"fr | False | Dwarf75Shift (Dwarf)Distinctive StyleMAG1661critter2CI102 | ",
-			"fr | False | Elf80Shift (Elf)Distinctive StyleMAG1661critter2CI102 | ",
-			"fr | False | Ork70Shift (Ork)Distinctive StyleMAG1661critter-1CI102 | ",
-			"fr | False | Troll90Shift (Troll)Distinctive StyleMAG1661critter2CI102 | ",
+			"de | False | Human | ",
+			"de | False | Dwarf | ",
+			"de | False | Elf | ",
+			"de | False | Ork | ",
+			"de | False | Troll | ",
+			"fr | False | Human | ",
+			"fr | False | Dwarf | ",
+			"fr | False | Elf | ",
+			"fr | False | Ork | ",
+			"fr | False | Troll | ",
 		};
 
 		[Fact]

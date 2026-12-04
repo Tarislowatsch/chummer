@@ -566,7 +566,7 @@ namespace Chummer
 															objWriter.WriteStartElement("metavariants");
 															objWriter.WriteStartElement("metavariant");
 															objWriter.WriteAttributeString("exists", "False");
-															objWriter.WriteElementString("name", objMetavariant.InnerText);
+															objWriter.WriteElementString("name", objMetavariant["name"].InnerText);
 															objWriter.WriteEndElement();
 															// </result>
 															objWriter.WriteEndElement();
