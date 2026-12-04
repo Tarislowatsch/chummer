@@ -8,7 +8,7 @@ using Xunit;
 namespace Chummer.GoldenMaster.Tests
 {
 	// - Weapon picks the exotic skill for these categories by an English spec literal
-	// - the spec list stores the shown text: this pins which of the two finds the skill
+	// - this pins which stored spec finds the skill
 	[Collection(AppHost.Collection)]
 	public class LiteralSpecTests
 	{
@@ -19,10 +19,10 @@ namespace Chummer.GoldenMaster.Tests
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
 				{ "de | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
-				{ "de | Flamethrowers, Flammenwerfer", "0 | Exotic Ranged Weapon (0)" },
+				{ "de | Flamethrowers, Flammenwerfer", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Flamethrowers, Laser", "0 | Exotic Ranged Weapon (0)" },
 				{ "de | Laser Weapons, Flammenwerfer", "0 | Exotic Ranged Weapon (0)" },
-				{ "de | Laser Weapons, Laser", "0 | Exotic Ranged Weapon (0)" },
+				{ "de | Laser Weapons, Laser", "5 | Exotic Ranged Weapon (5)" },
 				{ "de | Laser Weapons, Laser Weapons", "5 | Exotic Ranged Weapon (5)" },
 				{ "en-us | Flamethrowers, Flamethrowers", "5 | Exotic Ranged Weapon (5)" },
 				{ "en-us | Flamethrowers, Laser Weapons", "0 | Exotic Ranged Weapon (0)" },
@@ -71,7 +71,6 @@ namespace Chummer.GoldenMaster.Tests
 				XmlDocument weapons = XmlManager.Instance.Load("weapons.xml");
 				XmlNode skill = XmlManager.Instance.Load("skills.xml")
 					.SelectSingleNode("/chummer/skills/skill[name = \"" + Skill + "\"]");
-				// Old saves keep the English spec, the list stores the shown one.
 				string[] shown = Categories
 					.Select(category => skill.SelectSingleNode("specs/spec[. = \"" + category + "\"]").Attributes["translate"]?.Value ?? category)
 					.ToArray();

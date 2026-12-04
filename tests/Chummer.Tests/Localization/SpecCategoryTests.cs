@@ -24,14 +24,6 @@ namespace Chummer.Tests.Localization
 			"Exotic Ranged Weapon: Laser Weapons",
 		};
 
-		// Exact, like the lists above.
-		private static readonly IReadOnlyDictionary<string, string> KnownLiteralMismatches =
-			new Dictionary<string, string>(StringComparer.Ordinal)
-			{
-				{ "de Exotic Ranged Weapon: Flamethrowers", "spec shows Flammenwerfer, weapon looks for Flamethrowers" },
-				{ "de Exotic Ranged Weapon: Laser Weapons", "spec shows Laser, weapon looks for Laser Weapons" },
-			};
-
 		[Fact]
 		public void EveryWeaponSpecShowsLikeItsCategory()
 		{
@@ -65,12 +57,12 @@ namespace Chummer.Tests.Localization
 			FailureReport.AssertNone("These skills do not offer their literal spec", missing, spec => spec);
 		}
 
-		// Updating a hash is only correct after re-reading both rules against the member.
+		// Updating a hash is only correct after re-reading the rules above against the member.
 		private static readonly IReadOnlyDictionary<string, string> PinnedFingerprints =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "Weapon.DicePool", "CB033CD9368DB7AA" },
-				{ "Weapon.DicePoolTooltip", "647DF6F86B72C67A" },
+				{ "Weapon.DicePool", "4DF13FFD91E9DA65" },
+				{ "Weapon.DicePoolTooltip", "7776D8AD08CE2582" },
 			};
 
 		[Fact]
@@ -78,15 +70,6 @@ namespace Chummer.Tests.Localization
 		{
 			PinReport.AssertEqual("Weapon dice pool fingerprints", PinnedFingerprints,
 				SourceMembers.Fingerprints(PinnedFingerprints.Keys.ToArray()));
-		}
-
-		[Fact]
-		public void EveryLiteralSpecShowsInEnglish()
-		{
-			IReadOnlyDictionary<string, string> actual =
-				SpecCategories.LiteralMismatches(TranslationReferences.AllEntries, LiteralSpecs());
-
-			PinReport.AssertEqual("Literal spec translations", KnownLiteralMismatches, actual);
 		}
 
 		private static IReadOnlyList<string> LiteralSpecs()

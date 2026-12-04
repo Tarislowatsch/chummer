@@ -66,17 +66,6 @@ namespace Chummer.Tests.Localization
 			return Regex.Matches(code, SpecLiteral).Count - Regex.Matches(code, SkillThenSpec).Count;
 		}
 
-		// A translated literal spec finds no skill: the dice pool loses the whole skill.
-		public static IReadOnlyDictionary<string, string> LiteralMismatches(IEnumerable<TranslationReferences.Entry> entries,
-			IReadOnlyList<string> literals)
-		{
-			return SpecEntries(entries.Where(entry => entry.Outcome == TranslationReferences.Outcome.Applied))
-				.Where(entry => literals.Contains(SkillSpec(entry)) && entry.Payload != entry.Target.InnerText)
-				.ToDictionary(entry => entry.Language + " " + SkillSpec(entry),
-					entry => "spec shows " + entry.Payload + ", weapon looks for " + entry.Target.InnerText,
-					StringComparer.Ordinal);
-		}
-
 		private static IEnumerable<TranslationReferences.Entry> SpecEntries(IEnumerable<TranslationReferences.Entry> applied)
 		{
 			return applied.Where(entry => entry.FileName == "skills.xml" && entry.Kind == TranslationReferences.Kind.Spec);

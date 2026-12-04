@@ -10,9 +10,9 @@ namespace Chummer.Tests.Localization
 	{
 		private const string Skills =
 			"<chummer><skills>"
-			+ "<skill><name>Pistols</name><specs><spec>Holdouts</spec><spec>Revolvers</spec><spec>Laser Weapons</spec></specs></skill>"
+			+ "<skill><name>Pistols</name><specs><spec>Holdouts</spec><spec>Revolvers</spec></specs></skill>"
 			+ "<skill><name>Exotic Ranged Weapon</name><exotic>Yes</exotic>"
-			+ "<specs><spec>Holdouts</spec><spec>Laser Weapons</spec></specs></skill>"
+			+ "<specs><spec>Holdouts</spec></specs></skill>"
 			+ "</skills><knowledgeskills>"
 			+ "<skill><name>Guns</name><specs><spec>Holdouts</spec></specs></skill>"
 			+ "</knowledgeskills></chummer>";
@@ -83,7 +83,6 @@ namespace Chummer.Tests.Localization
 		public void DroppedSpecIsNotChecked()
 		{
 			Assert.Empty(Mismatches(Spec("skills", "Pistols", "Shotguns", "Flinten")));
-			Assert.Empty(LiteralMismatches(Spec("skills", "Pistols", "Shotguns", "Flinten")));
 		}
 
 		// Only the category's translation is what DisplayCategory shows.
@@ -108,32 +107,6 @@ namespace Chummer.Tests.Localization
 			Assert.Equal(1, SpecCategories.UnpairedLiteralSpecs(Switch + "\nstrSpec = \"Rockets\";"));
 		}
 
-		// Weapon looks for the literal on one skill only.
-		[Fact]
-		public void LiteralSpecOnAnotherSkillIsNotChecked()
-		{
-			Assert.Empty(LiteralMismatches(Spec("skills", "Pistols", "Laser Weapons", "Laser")));
-		}
-
-		[Fact]
-		public void TranslatedLiteralSpecIsReported()
-		{
-			Assert.Equal(new[] { "xx Exotic Ranged Weapon: Laser Weapons" },
-				LiteralMismatches(Spec("skills", "Exotic Ranged Weapon", "Laser Weapons", "Laser")));
-		}
-
-		[Fact]
-		public void LiteralSpecShowingEnglishPasses()
-		{
-			Assert.Empty(LiteralMismatches(Spec("skills", "Exotic Ranged Weapon", "Laser Weapons", "Laser Weapons")));
-		}
-
-		[Fact]
-		public void TranslatedSpecThatIsNoLiteralIsNotChecked()
-		{
-			Assert.Empty(LiteralMismatches(Spec("skills", "Exotic Ranged Weapon", "Holdouts", "Taschen")));
-		}
-
 		private static string Spec(string type, string skill, string spec, string translation)
 		{
 			return "<chummer file=\"skills.xml\"><" + type + "><skill><name>" + skill + "</name><specs><spec translate=\""
@@ -149,11 +122,6 @@ namespace Chummer.Tests.Localization
 		private static string[] Mismatches(string blocks)
 		{
 			return SpecCategories.Mismatches(Entries(blocks), Xml.Parse(Weapons)).Keys.ToArray();
-		}
-
-		private static string[] LiteralMismatches(string blocks)
-		{
-			return SpecCategories.LiteralMismatches(Entries(blocks), SwitchPairs).Keys.ToArray();
 		}
 
 		private static IReadOnlyList<TranslationReferences.Entry> Entries(string blocks)
