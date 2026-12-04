@@ -17,6 +17,12 @@ namespace Chummer.Tests.Localization
 			{
 			};
 
+		// Empty: no language translates the Spellcasting specs today.
+		private static readonly IReadOnlyDictionary<string, string> KnownSpellMismatches =
+			new Dictionary<string, string>(StringComparer.Ordinal)
+			{
+			};
+
 		// - exact: a new literal needs its spec checked by hand first
 		private static readonly string[] PinnedLiteralSpecs =
 		{
@@ -31,6 +37,15 @@ namespace Chummer.Tests.Localization
 				Xml.Load(Path.Combine(DataPaths.ChummerDataDir, "weapons.xml")));
 
 			PinReport.AssertEqual("Spec and category translations", KnownMismatches, actual);
+		}
+
+		[Fact]
+		public void EverySpellcastingSpecShowsItsEnglishCategory()
+		{
+			IReadOnlyDictionary<string, string> actual = SpecCategories.SpellMismatches(TranslationReferences.AllEntries,
+				Xml.Load(Path.Combine(DataPaths.ChummerDataDir, "spells.xml")));
+
+			PinReport.AssertEqual("Spellcasting spec translations", KnownSpellMismatches, actual);
 		}
 
 		[Fact]
@@ -61,6 +76,8 @@ namespace Chummer.Tests.Localization
 		private static readonly IReadOnlyDictionary<string, string> PinnedFingerprints =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
+				{ "Spell.DicePool", "0AEE245D9A9DC0C9" },
+				{ "Spell.DicePoolTooltip", "12C47B5E5B283DFC" },
 				{ "Weapon.DicePool", "4DF13FFD91E9DA65" },
 				{ "Weapon.DicePoolTooltip", "7776D8AD08CE2582" },
 			};
@@ -68,7 +85,7 @@ namespace Chummer.Tests.Localization
 		[Fact]
 		public void DicePoolUnchangedSinceTheRulesWereWritten()
 		{
-			PinReport.AssertEqual("Weapon dice pool fingerprints", PinnedFingerprints,
+			PinReport.AssertEqual("Dice pool fingerprints", PinnedFingerprints,
 				SourceMembers.Fingerprints(PinnedFingerprints.Keys.ToArray()));
 		}
 

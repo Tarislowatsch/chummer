@@ -10,7 +10,8 @@ namespace Chummer.Tests.Localization
 	{
 		private const string Skills =
 			"<chummer><skills>"
-			+ "<skill><name>Pistols</name><specs><spec>Holdouts</spec><spec>Revolvers</spec></specs></skill>"
+			+ "<skill><name>Pistols</name><specs><spec>Holdouts</spec><spec>Revolvers</spec><spec>Combat</spec></specs></skill>"
+			+ "<skill><name>Spellcasting</name><specs><spec>Combat</spec><spec>Fetish</spec></specs></skill>"
 			+ "<skill><name>Exotic Ranged Weapon</name><exotic>Yes</exotic>"
 			+ "<specs><spec>Holdouts</spec></specs></skill>"
 			+ "</skills><knowledgeskills>"
@@ -28,6 +29,8 @@ namespace Chummer.Tests.Localization
 			"Exotic Ranged Weapon: Flamethrowers",
 			"Exotic Ranged Weapon: Laser Weapons",
 		};
+
+		private const string Spells = "<chummer><categories><category>Combat</category></categories></chummer>";
 
 		private const string Weapons =
 			"<chummer><categories><category>Holdouts</category></categories><ranges><range>Holdouts</range></ranges></chummer>";
@@ -83,6 +86,7 @@ namespace Chummer.Tests.Localization
 		public void DroppedSpecIsNotChecked()
 		{
 			Assert.Empty(Mismatches(Spec("skills", "Pistols", "Shotguns", "Flinten")));
+			Assert.Empty(SpellMismatches(Spec("skills", "Spellcasting", "Health", "Heilung")));
 		}
 
 		// Only the category's translation is what DisplayCategory shows.
@@ -107,6 +111,31 @@ namespace Chummer.Tests.Localization
 			Assert.Equal(1, SpecCategories.UnpairedLiteralSpecs(Switch + "\nstrSpec = \"Rockets\";"));
 		}
 
+		[Fact]
+		public void TranslatedSpellcastingSpecIsReported()
+		{
+			Assert.Equal(new[] { "xx Spellcasting: Combat" }, SpellMismatches(Spec("skills", "Spellcasting", "Combat", "Kampf")));
+		}
+
+		[Fact]
+		public void SpellcastingSpecShowingEnglishPasses()
+		{
+			Assert.Empty(SpellMismatches(Spec("skills", "Spellcasting", "Combat", "Combat")));
+		}
+
+		// Spell looks for the spec on Spellcasting only.
+		[Fact]
+		public void SpellCategorySpecOnAnotherSkillIsNotChecked()
+		{
+			Assert.Empty(SpellMismatches(Spec("skills", "Pistols", "Combat", "Kampf")));
+		}
+
+		[Fact]
+		public void SpellcastingSpecThatIsNoSpellCategoryIsNotChecked()
+		{
+			Assert.Empty(SpellMismatches(Spec("skills", "Spellcasting", "Fetish", "Fetisch")));
+		}
+
 		private static string Spec(string type, string skill, string spec, string translation)
 		{
 			return "<chummer file=\"skills.xml\"><" + type + "><skill><name>" + skill + "</name><specs><spec translate=\""
@@ -122,6 +151,11 @@ namespace Chummer.Tests.Localization
 		private static string[] Mismatches(string blocks)
 		{
 			return SpecCategories.Mismatches(Entries(blocks), Xml.Parse(Weapons)).Keys.ToArray();
+		}
+
+		private static string[] SpellMismatches(string blocks)
+		{
+			return SpecCategories.SpellMismatches(Entries(blocks), Xml.Parse(Spells)).Keys.ToArray();
 		}
 
 		private static IReadOnlyList<TranslationReferences.Entry> Entries(string blocks)

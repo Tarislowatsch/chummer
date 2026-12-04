@@ -66,6 +66,21 @@ namespace Chummer.Tests.Localization
 			return Regex.Matches(code, SpecLiteral).Count - Regex.Matches(code, SkillThenSpec).Count;
 		}
 
+		// Spell grants the +2 only when the stored Spellcasting spec equals its English category.
+		public static IReadOnlyDictionary<string, string> SpellMismatches(IEnumerable<TranslationReferences.Entry> entries,
+			XmlDocument spells)
+		{
+			HashSet<string> categories = new HashSet<string>(spells.SelectNodes("/chummer/categories/category")
+				.Cast<XmlNode>().Select(category => category.InnerText), StringComparer.Ordinal);
+
+			return SpecEntries(entries.Where(entry => entry.Outcome == TranslationReferences.Outcome.Applied))
+				.Where(entry => entry.Target.ParentNode.ParentNode["name"].InnerText == "Spellcasting"
+					&& categories.Contains(entry.Target.InnerText) && entry.Payload != entry.Target.InnerText)
+				.ToDictionary(entry => entry.Language + " " + SkillSpec(entry),
+					entry => "spec shows " + entry.Payload + ", spell compares " + entry.Target.InnerText,
+					StringComparer.Ordinal);
+		}
+
 		private static IEnumerable<TranslationReferences.Entry> SpecEntries(IEnumerable<TranslationReferences.Entry> applied)
 		{
 			return applied.Where(entry => entry.FileName == "skills.xml" && entry.Kind == TranslationReferences.Kind.Spec);
