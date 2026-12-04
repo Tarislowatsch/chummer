@@ -1117,7 +1117,7 @@
 			<mod>
 				<name>Integrated Weapon: Machine Pistol</name>
 				<page>57</page>
-				<translate>Integrierte Waffe: Maschinenpistole</translate>
+				<translate>Integrierte Waffe: Automatikpistole</translate>
 			</mod>
 			<mod>
 				<name>Integrated Weapon: Shock Hand</name>
@@ -1137,7 +1137,7 @@
 			<mod>
 				<name>Integrated Weapon: Submachine Gun</name>
 				<page>57</page>
-				<translate>Integrierte Waffe: Automatikpistole</translate>
+				<translate>Integrierte Waffe: Maschinenpistole</translate>
 			</mod>
 			<mod>
 				<name>Integrated Weapon: Dartgun</name>
