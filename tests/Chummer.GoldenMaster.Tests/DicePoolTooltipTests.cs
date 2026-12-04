@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using System.Windows.Forms;
 using System.Xml;
 using Xunit;
 
@@ -35,8 +34,7 @@ namespace Chummer.GoldenMaster.Tests
 				foreach (XmlNode node in XmlManager.Instance.Load("weapons.xml").SelectNodes("/chummer/weapons/weapon"))
 				{
 					Character character = new Character();
-					Weapon weapon = new Weapon(character);
-					weapon.Create(node, character, new TreeNode(), null, null, null, false);
+					Weapon weapon = ProbeObjects.NewWeapon(character, node);
 
 					// - two of every skill: a lookup that finds the other one changes the sum
 					// - ahead of the default skills: an emptied list rebuilds them
@@ -59,14 +57,8 @@ namespace Chummer.GoldenMaster.Tests
 
 			private static Skill NewSkill(Character character, XmlNode skill, string spec, int rating)
 			{
-				return new Skill(character)
-				{
-					Name = skill["name"].InnerText,
-					Attribute = skill["attribute"].InnerText,
-					ExoticSkill = skill["exotic"] != null,
-					Rating = rating,
-					Specialization = spec,
-				};
+				return ProbeObjects.NewSkill(character, skill["name"].InnerText, skill["attribute"].InnerText,
+					skill["exotic"] != null, rating, spec);
 			}
 		}
 	}

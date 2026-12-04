@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Forms;
 using System.Xml;
 using System.Xml.XPath;
 using Xunit;
@@ -56,8 +55,7 @@ namespace Chummer.GoldenMaster.Tests
 				List<string> outcomes = new List<string>();
 				foreach (XmlNode node in document.SelectNodes("/chummer/weapons/weapon"))
 				{
-					Weapon weapon = new Weapon(character);
-					weapon.Create(node, character, new TreeNode(), null, null, null, false);
+					Weapon weapon = ProbeObjects.NewWeapon(character, node);
 					string byNodeText = Lookup(document, weapon.DisplayName);
 					outcomes.Add("by node text " + byNodeText + ", by Name " + Lookup(document, weapon.Name)
 						+ (byNodeText == "throws" ? " (" + weapon.Name + ")" : ""));
