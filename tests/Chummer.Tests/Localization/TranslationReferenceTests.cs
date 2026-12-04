@@ -143,7 +143,7 @@ namespace Chummer.Tests.Localization
 			{
 				{ "de advantage", 147 },
 				{ "de file", 23 },
-				{ "de item", 6004 },
+				{ "de item", 6003 },
 				{ "de metavariant", 62 },
 				{ "de spec", 970 },
 				{ "de text", 291 },

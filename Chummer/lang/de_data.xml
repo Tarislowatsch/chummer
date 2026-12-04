@@ -2181,13 +2181,13 @@
 	</chummer>
 	<chummer file="critterpowers.xml">
 		<categories>
-			<category translate="">Allowed Optional Powers</category>
+			<category translate="Erlaubte optionale Kräfte">Allowed Optional Powers</category>
 			<category translate="Emergent">Emergent</category>
 			<category translate="Freier Geist">Free Spirit</category>
 			<category translate="Mundan">Mundane</category>
 			<category translate="Paranormal">Paranormal</category>
 			<category translate="Gestaltwandler">Shapeshifter</category>
-			<category translate="">Toxic Critter Powers</category>
+			<category translate="Kräfte toxischer Critter">Toxic Critter Powers</category>
 			<category translate="Schwächen">Weakness</category>
 			<category translate="Echos">Echoes</category>
 		</categories>
@@ -13816,8 +13816,7 @@
 			<gear>
 				<name>Blackberry Cat</name>
 				<page>43</page>
-				<translate>
-				</translate>
+				<translate>Teufelskatze</translate>
 			</gear>
 			<gear>
 				<name>Cerberus Hound</name>
@@ -13967,8 +13966,6 @@
 			<gear exists="False">
 				<name>Austras Kok</name>
 				<page>4</page>
-				<translate>
-				</translate>
 			</gear>
 			<gear exists="False">
 				<name>Black Mana Orchid</name>
@@ -24032,13 +24029,6 @@
 				<name>Snow Tunnel</name>
 				<page>163</page>
 				<translate>Schneetunnel</translate>
-			</spell>
-			<spell>
-				<name>Shape Ice</name>
-				<page>
-				</page>
-				<translate>
-				</translate>
 			</spell>
 		</spells>
 	</chummer>
