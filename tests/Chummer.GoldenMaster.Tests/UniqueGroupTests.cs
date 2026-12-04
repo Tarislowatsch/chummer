@@ -32,11 +32,12 @@ namespace Chummer.GoldenMaster.Tests
 				{ "ToolTip custom", "LOG (1) + Ungrouped0 (0) + A2 (2) + B3 (3) + C4 (4)" },
 				{ "ValueOf", "9" },
 				{ "ValueOf custom", "9" },
-				// - both precedence branches drop the armor penalty
-				{ "AttributeModifiers precedence0", "3" },
-				{ "AttributeModifiers precedence1", "4" },
-				{ "ToolTip precedence0", "REA (1) + Booster3 (3)" },
-				{ "ToolTip precedence1", "REA (1) + Booster1 (1) + Booster3 (3)" },
+				// - precedence keeps the armor penalty
+				// - Other2 stays dropped: whether such bonuses stack is still open
+				{ "AttributeModifiers precedence0", "0" },
+				{ "AttributeModifiers precedence1", "1" },
+				{ "ToolTip precedence0", "REA (1) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
+				{ "ToolTip precedence1", "REA (1) + Booster1 (1) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
 			};
 
 		[Fact]

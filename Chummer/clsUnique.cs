@@ -187,6 +187,8 @@ namespace Chummer
 				List<string> lstUniqueName = new List<string>();
 				List<string[,]> lstUniquePair = new List<string[,]>();
 				int intModifier = 0;
+				// - a penalty, not an augmentation: no precedence group may drop it
+				int intArmorEncumbrance = 0;
 				foreach (Improvement objImprovement in _objCharacter.Improvements)
 				{
 					if (objImprovement.Enabled && !objImprovement.Custom)
@@ -213,7 +215,11 @@ namespace Chummer
 						else
 						{
 							if (objImprovement.ImproveType == Improvement.ImprovementType.Attribute && objImprovement.ImprovedName == _strAbbrev)
+							{
 								intModifier += objImprovement.Augmented * objImprovement.Rating;
+								if (objImprovement.ImproveSource == Improvement.ImprovementSource.ArmorEncumbrance)
+									intArmorEncumbrance += objImprovement.Augmented * objImprovement.Rating;
+							}
 						}
 					}
 				}
@@ -231,12 +237,12 @@ namespace Chummer
 								intHighest = Convert.ToInt32(strValues[0, 1]);
 						}
 					}
-					intModifier = intHighest;
+					intModifier = intHighest + intArmorEncumbrance;
 				}
 				else if (lstUniqueName.Contains("precedence1"))
 				{
 					// Retrieve all of the items that are precedence1 and nothing else.
-					intModifier = 0;
+					intModifier = intArmorEncumbrance;
 					foreach (string[,] strValues in lstUniquePair)
 					{
 						if (strValues[0, 0] == "precedence1")
@@ -684,6 +690,7 @@ namespace Chummer
 			string strReturn = "";
 			strReturn += _strAbbrev + " (" + _intValue.ToString() + ")";
 			string strModifier = "";
+			string strArmorEncumbrance = "";
 
 			List<string> lstUniqueName = new List<string>();
 			List<string[,]> lstUniquePair = new List<string[,]>();
@@ -713,7 +720,12 @@ namespace Chummer
 					else
 					{
 						if (objImprovement.ImproveType == Improvement.ImprovementType.Attribute && objImprovement.ImprovedName == _strAbbrev)
-							strModifier += " + " + _objCharacter.GetObjectName(objImprovement) + " (" + (objImprovement.Augmented * objImprovement.Rating).ToString() + ")";
+						{
+							string strEntry = " + " + _objCharacter.GetObjectName(objImprovement) + " (" + (objImprovement.Augmented * objImprovement.Rating).ToString() + ")";
+							strModifier += strEntry;
+							if (objImprovement.ImproveSource == Improvement.ImprovementSource.ArmorEncumbrance)
+								strArmorEncumbrance += strEntry;
+						}
 					}
 				}
 			}
@@ -735,6 +747,7 @@ namespace Chummer
 						}
 					}
 				}
+				strModifier += strArmorEncumbrance;
 			}
 			else if (lstUniqueName.Contains("precedence1"))
 			{
@@ -745,6 +758,7 @@ namespace Chummer
 					if (strValues[0, 0] == "precedence1")
 						strModifier += " + " + strValues[0, 2] + " (" + strValues[0, 1] + ")";
 				}
+				strModifier += strArmorEncumbrance;
 			}
 			else
 			{
