@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Forms;
 using System.Xml;
 using Xunit;
 
@@ -102,20 +101,10 @@ namespace Chummer.GoldenMaster.Tests
 			{
 				Character character = new Character();
 				foreach (string spec in specs)
-				{
-					character.Skills.Add(new Skill(character)
-					{
-						Name = Skill,
-						Attribute = "AGI",
-						ExoticSkill = true,
-						Rating = 4,
-						Specialization = spec,
-					});
-				}
+					character.Skills.Add(ProbeObjects.NewSkill(character, Skill, "AGI", true, 4, spec));
 
-				Weapon weapon = new Weapon(character);
-				weapon.Create(weapons.SelectSingleNode("/chummer/weapons/weapon[category = \"" + category + "\"]"),
-					character, new TreeNode(), null, null, null, false);
+				Weapon weapon = ProbeObjects.NewWeapon(character,
+					weapons.SelectSingleNode("/chummer/weapons/weapon[category = \"" + category + "\"]"));
 				return weapon.DicePool + " | " + weapon.DicePoolTooltip;
 			}
 		}

@@ -7041,7 +7041,13 @@ namespace Chummer
 
 				// Use the Skill defined by the Weapon if one is present.
 				if (_strUseSkill != string.Empty)
+				{
 					strSkill = _strUseSkill;
+					strSpec = "";
+
+					if (_strUseSkill.Contains("Exotic"))
+						strSpec = DisplayNameShort;
+				}
 
 				// Locate the Active Skill to be used.
 				string strShownSpec = null;

@@ -73,25 +73,18 @@ namespace Chummer.GoldenMaster.Tests
 				Character character = new Character();
 				List<Weapon> weapons = new List<Weapon>();
 				foreach (XmlNode node in document.SelectNodes("/chummer/weapons/weapon"))
-					weapons.Add(NewWeapon(character, node));
+					weapons.Add(ProbeObjects.NewWeapon(character, node));
 
 				List<string> answers = Codes
 					.Select(code => code + " allowed: " + weapons.Count(weapon => weapon.AllowMode(code)))
 					.ToList();
 
-				Weapon predator = NewWeapon(character, document.SelectSingleNode("/chummer/weapons/weapon[name = \"Ares Predator IV\"]"));
+				Weapon predator = ProbeObjects.NewWeapon(character, document.SelectSingleNode("/chummer/weapons/weapon[name = \"Ares Predator IV\"]"));
 				WeaponMod mod = new WeaponMod(character);
 				mod.Create(document.SelectSingleNode("/chummer/mods/mod[name = \"Firing Selection Change, Small Mod (FA)\"]"), new TreeNode());
 				predator.WeaponMods.Add(mod);
 				answers.Add("mod adds FA: " + (predator.AllowMode("FA") ? "allowed" : "refused"));
 				return answers.ToArray();
-			}
-
-			private static Weapon NewWeapon(Character character, XmlNode node)
-			{
-				Weapon weapon = new Weapon(character);
-				weapon.Create(node, character, new TreeNode(), null, null, null, false);
-				return weapon;
 			}
 		}
 	}
