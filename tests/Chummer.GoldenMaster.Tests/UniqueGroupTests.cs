@@ -21,7 +21,7 @@ namespace Chummer.GoldenMaster.Tests
 		};
 
 		// - case -> result, read off the running code
-		// - exact: one case per loop that collects group names, one per precedence branch
+		// - exact: one case per loop that collects group names, one per branch of the precedence chain
 		private static readonly IReadOnlyDictionary<string, string> Pinned =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
@@ -38,6 +38,8 @@ namespace Chummer.GoldenMaster.Tests
 				{ "AttributeModifiers precedence1", "1" },
 				{ "ToolTip precedence0", "REA (1) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
 				{ "ToolTip precedence1", "REA (1) + Booster1 (1) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
+				{ "AttributeModifiers A", "2" },
+				{ "ToolTip A", "REA (1) + Other2 (2) + Booster3 (3) + Ballistic Encumbrance (-1) + Impact Encumbrance (-2)" },
 			};
 
 		[Fact]
@@ -55,20 +57,21 @@ namespace Chummer.GoldenMaster.Tests
 			}
 			actual.Add("AttributeValueModifiers",
 				With(Improvement.ImprovementType.Attribute, "LOGBase", false).LOG.AttributeValueModifiers.ToString());
-			foreach (string precedence in new[] { "precedence0", "precedence1" })
+			Improvement.ImprovementType attribute = Improvement.ImprovementType.Attribute;
+			Improvement.ImprovementSource armor = Improvement.ImprovementSource.ArmorEncumbrance;
+			Improvement.ImprovementSource other = Improvement.ImprovementSource.Custom;
+			// A is an ordinary group: the plain branch.
+			foreach (string group in new[] { "precedence0", "precedence1", "A" })
 			{
-				Improvement.ImprovementType attribute = Improvement.ImprovementType.Attribute;
-				Improvement.ImprovementSource armor = Improvement.ImprovementSource.ArmorEncumbrance;
-				Improvement.ImprovementSource other = Improvement.ImprovementSource.Custom;
 				Character character = new Character();
-				character.Improvements.Add(Create(attribute, "REA", precedence, 1, other, "Booster1", false));
-				character.Improvements.Add(Create(attribute, "REA", precedence, 3, other, "Booster3", false));
+				character.Improvements.Add(Create(attribute, "REA", group, 1, other, "Booster1", false));
+				character.Improvements.Add(Create(attribute, "REA", group, 3, other, "Booster3", false));
 				character.Improvements.Add(Create(attribute, "REA", "", -1, armor, "Ballistic Encumbrance", false));
 				character.Improvements.Add(Create(attribute, "REA", "", -2, armor, "Impact Encumbrance", false));
 				// An ungrouped bonus like Lightning Reflexes.
 				character.Improvements.Add(Create(attribute, "REA", "", 2, other, "Other2", false));
-				actual.Add("AttributeModifiers " + precedence, character.REA.AttributeModifiers.ToString());
-				actual.Add("ToolTip " + precedence, character.REA.ToolTip());
+				actual.Add("AttributeModifiers " + group, character.REA.AttributeModifiers.ToString());
+				actual.Add("ToolTip " + group, character.REA.ToolTip());
 			}
 
 			string[] differing = actual.Keys.Union(Pinned.Keys, StringComparer.Ordinal)
