@@ -17,10 +17,11 @@ namespace Chummer.GoldenMaster.Tests
 		private const string UntranslatedAdvantage = "+1 DV on Blades attacks";
 		private const string RemovedAdvantage = "+1 DV on Club attacks";
 
-		// - "language | exists | name | missing", read off the running code
-		// - empty: the advantage check never runs, so the two gaps go unreported
+		// "language | exists | name | missing", read off the running code
 		private static readonly string[] PinnedReports =
 		{
+			"de-gaps | False | " + RemovedAdvantage + " | ",
+			"de-gaps | True | " + UntranslatedAdvantage + " | translate",
 		};
 
 		[Fact]
