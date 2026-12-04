@@ -104,7 +104,7 @@ namespace Chummer.Tests.Localization
 		public static IEnumerable<TranslatedText> TextsIn(string language, XmlDocument languageDoc)
 		{
 			return TranslationsUnder(languageDoc.DocumentElement).Select(node => new TranslatedText(language,
-				BlockFileOf(node) + " " + PathOf(node),
+				BlockFileOf(node) + " " + PathOf(node) + EnclosingNameOf(node),
 				node.Name == "translate" ? node.InnerText : ((XmlElement)node).GetAttribute("translate")));
 		}
 
@@ -206,9 +206,21 @@ namespace Chummer.Tests.Localization
 		}
 
 		// - element path below the block, then the text a reader would search for
+		private static XmlNode OwnerOf(XmlNode node)
+		{
+			return node.Name == "translate" ? node.ParentNode : node;
+		}
+
+		// - an advantage repeats under several arts: the art tells them apart
+		private static string EnclosingNameOf(XmlNode node)
+		{
+			XmlNode name = OwnerOf(node).SelectSingleNode("ancestor::*[name][1]/name");
+			return name == null ? "" : " (in " + name.InnerText + ")";
+		}
+
 		private static string PathOf(XmlNode node)
 		{
-			XmlNode owner = node.Name == "translate" ? node.ParentNode : node;
+			XmlNode owner = OwnerOf(node);
 			List<string> path = new List<string>();
 			for (XmlNode step = owner; step != null && !(step is XmlElement element && element.HasAttribute("file"))
 				&& step.ParentNode is XmlElement; step = step.ParentNode)

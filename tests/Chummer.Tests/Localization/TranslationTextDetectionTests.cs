@@ -20,6 +20,19 @@ namespace Chummer.Tests.Localization
 				Displays("<spells><spell><name>Fireball</name><translate>Feuerball\t</translate></spell></spells>"));
 		}
 
+		[Fact]
+		public void AdvantageIsKeyedWithItsArt()
+		{
+			Assert.Equal(new[]
+				{
+					"de martialarts.xml martialarts/martialart/advantages/advantage: Feint (in Aikido) -> [ Finte]",
+					"de martialarts.xml martialarts/martialart/advantages/advantage: Feint (in Judo) -> [ Finte]",
+				},
+				Displays("<martialarts><martialart><name>Aikido</name><advantages><advantage translate=\" Finte\">Feint</advantage>"
+					+ "</advantages></martialart><martialart><name>Judo</name><advantages><advantage translate=\" Finte\">Feint</advantage>"
+					+ "</advantages></martialart></martialarts>", "martialarts.xml"));
+		}
+
 		// - XmlDocument drops a whitespace-only text node: such a translation reads as empty
 		[Fact]
 		public void WhitespaceOnlyElementReadsAsEmpty()
@@ -28,9 +41,9 @@ namespace Chummer.Tests.Localization
 				Displays("<spells><spell><name>Fireball</name><translate>\n\t</translate></spell></spells>"));
 		}
 
-		private static string[] Displays(string block)
+		private static string[] Displays(string block, string fileName = "spells.xml")
 		{
-			return TranslationReferences.TextsIn("de", Xml.Parse("<chummer><chummer file=\"spells.xml\">" + block + "</chummer></chummer>"))
+			return TranslationReferences.TextsIn("de", Xml.Parse("<chummer><chummer file=\"" + fileName + "\">" + block + "</chummer></chummer>"))
 				.Select(text => text.Display).ToArray();
 		}
 	}

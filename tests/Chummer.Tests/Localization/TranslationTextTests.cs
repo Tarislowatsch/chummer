@@ -13,8 +13,9 @@ namespace Chummer.Tests.Localization
 		private static readonly IReadOnlyDictionary<string, int> KnownEdgeWhitespace =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
-				// - one per art: Sangre y Acero, Eztlitzli, Ars Cybernetica
-				{ "de martialarts.xml martialarts/martialart/advantages/advantage: Reduce ranged combat 'attacker in melee combat' modifier by 1 -> [ Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1]", 3 },
+				{ "de martialarts.xml martialarts/martialart/advantages/advantage: Reduce ranged combat 'attacker in melee combat' modifier by 1 (in Ars Cybernetica) -> [ Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1]", 1 },
+				{ "de martialarts.xml martialarts/martialart/advantages/advantage: Reduce ranged combat 'attacker in melee combat' modifier by 1 (in Eztlitzli) -> [ Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1]", 1 },
+				{ "de martialarts.xml martialarts/martialart/advantages/advantage: Reduce ranged combat 'attacker in melee combat' modifier by 1 (in Sangre y Acero) -> [ Senkung des Fernkampfmodifikators „Angreifer im Nahkampf“ um 1]", 1 },
 				{ "de metamagic.xml metamagics/metamagic: Delay Spell -> [Zauberverzögerung ]", 1 },
 				{ "de vehicles.xml mods/mod: Morphing License Plate -> [Smartschild\\t]", 1 },
 				{ "de vehicles.xml vehicles/vehicle: Ares-Segway Terrier (PMV) -> [Ares-Segway Terrier ]", 1 },
