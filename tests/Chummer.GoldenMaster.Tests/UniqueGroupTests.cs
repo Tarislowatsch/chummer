@@ -57,13 +57,16 @@ namespace Chummer.GoldenMaster.Tests
 				With(Improvement.ImprovementType.Attribute, "LOGBase", false).LOG.AttributeValueModifiers.ToString());
 			foreach (string precedence in new[] { "precedence0", "precedence1" })
 			{
+				Improvement.ImprovementType attribute = Improvement.ImprovementType.Attribute;
+				Improvement.ImprovementSource armor = Improvement.ImprovementSource.ArmorEncumbrance;
+				Improvement.ImprovementSource other = Improvement.ImprovementSource.Custom;
 				Character character = new Character();
-				character.Improvements.Add(Entry(precedence, 1, Improvement.ImprovementSource.Custom, "Booster1"));
-				character.Improvements.Add(Entry(precedence, 3, Improvement.ImprovementSource.Custom, "Booster3"));
-				character.Improvements.Add(Entry("", -1, Improvement.ImprovementSource.ArmorEncumbrance, "Ballistic Encumbrance"));
-				character.Improvements.Add(Entry("", -2, Improvement.ImprovementSource.ArmorEncumbrance, "Impact Encumbrance"));
+				character.Improvements.Add(Create(attribute, "REA", precedence, 1, other, "Booster1", false));
+				character.Improvements.Add(Create(attribute, "REA", precedence, 3, other, "Booster3", false));
+				character.Improvements.Add(Create(attribute, "REA", "", -1, armor, "Ballistic Encumbrance", false));
+				character.Improvements.Add(Create(attribute, "REA", "", -2, armor, "Impact Encumbrance", false));
 				// An ungrouped bonus like Lightning Reflexes.
-				character.Improvements.Add(Entry("", 2, Improvement.ImprovementSource.Custom, "Other2"));
+				character.Improvements.Add(Create(attribute, "REA", "", 2, other, "Other2", false));
 				actual.Add("AttributeModifiers " + precedence, character.REA.AttributeModifiers.ToString());
 				actual.Add("ToolTip " + precedence, character.REA.ToolTip());
 			}
@@ -77,35 +80,31 @@ namespace Chummer.GoldenMaster.Tests
 			Assert.True(differing.Length == 0, "Unique groups differ from the pin:\n" + string.Join("\n", differing));
 		}
 
-		// - Value feeds ValueOf, Augmented times Rating feeds the attribute
 		private static Character With(Improvement.ImprovementType type, string improvedName, bool custom)
 		{
 			Character character = new Character();
 			foreach (KeyValuePair<string, int> group in Groups)
 			{
-				Improvement improvement = new Improvement();
-				improvement.ImproveType = type;
-				improvement.ImproveSource = Improvement.ImprovementSource.Custom;
-				improvement.ImprovedName = improvedName;
-				improvement.SourceName = (group.Key == "" ? "Ungrouped" : group.Key) + group.Value;
-				improvement.UniqueName = group.Key;
-				improvement.Value = group.Value;
-				improvement.Augmented = group.Value;
-				improvement.Custom = custom;
-				character.Improvements.Add(improvement);
+				string sourceName = (group.Key == "" ? "Ungrouped" : group.Key) + group.Value;
+				character.Improvements.Add(Create(type, improvedName, group.Key, group.Value,
+					Improvement.ImprovementSource.Custom, sourceName, custom));
 			}
 			return character;
 		}
 
-		private static Improvement Entry(string unique, int augmented, Improvement.ImprovementSource source, string sourceName)
+		// Value feeds ValueOf, Augmented times Rating feeds the attribute.
+		private static Improvement Create(Improvement.ImprovementType type, string improvedName, string unique, int value,
+			Improvement.ImprovementSource source, string sourceName, bool custom)
 		{
 			Improvement improvement = new Improvement();
-			improvement.ImproveType = Improvement.ImprovementType.Attribute;
+			improvement.ImproveType = type;
 			improvement.ImproveSource = source;
-			improvement.ImprovedName = "REA";
+			improvement.ImprovedName = improvedName;
 			improvement.SourceName = sourceName;
 			improvement.UniqueName = unique;
-			improvement.Augmented = augmented;
+			improvement.Value = value;
+			improvement.Augmented = value;
+			improvement.Custom = custom;
 			return improvement;
 		}
 	}
