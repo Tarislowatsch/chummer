@@ -50,15 +50,15 @@ namespace Chummer.GoldenMaster.Tests
 			"de | Ares Predator IV: Pistolen (0)",
 			"de | Parashield Dart Pistol: Exotische Fernkampfwaffe (0)",
 			"de | Hardliner Gloves: Waffenloser Kampf (0)",
-			"de | useskill Say \"Hi\": throws XPathException",
+			"de | useskill Say \"Hi\": Say \"Hi\" (0)",
 			"fr | Ares Predator IV: Pistolets (0)",
 			"fr | Parashield Dart Pistol: Arme à distance exotique (0)",
 			"fr | Hardliner Gloves: Combat à mains nues (0)",
-			"fr | useskill Say \"Hi\": throws XPathException",
+			"fr | useskill Say \"Hi\": Say \"Hi\" (0)",
 			"jp | Ares Predator IV: ピストル (0)",
 			"jp | Parashield Dart Pistol: 特殊射撃武器 (0)",
 			"jp | Hardliner Gloves: 素手戦闘 (0)",
-			"jp | useskill Say \"Hi\": throws XPathException",
+			"jp | useskill Say \"Hi\": Say \"Hi\" (0)",
 		};
 
 		[Fact]

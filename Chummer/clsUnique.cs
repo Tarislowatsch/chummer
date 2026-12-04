@@ -2020,7 +2020,7 @@ namespace Chummer
 					if (_blnKnowledgeSkill)
 						strXPath = "/chummer/knowledgeskills/skill";
 					XmlDocument objXmlDocument = XmlManager.Instance.Load("skills.xml");
-					XmlNode objNode = objXmlDocument.SelectSingleNode(strXPath + "[name = \"" + _strName + "\"]");
+					XmlNode objNode = objXmlDocument.SelectSingleNode(strXPath + "[name = " + XPathLiteral.Of(_strName) + "]");
 					if (objNode != null)
 					{
 						if (objNode["translate"] != null)
