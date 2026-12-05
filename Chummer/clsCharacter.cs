@@ -1281,6 +1281,21 @@ namespace Chummer
 				_lstCyberware.Add(objCyberware);
 			}
 
+			// A save from before initiative read its precedence keeps the bonus ungrouped.
+			CommonFunctions objCommon = new CommonFunctions(this);
+			foreach (Improvement objImprovement in _lstImprovements)
+			{
+				if (objImprovement.ImproveType != Improvement.ImprovementType.Initiative
+					|| objImprovement.UniqueName != "")
+					continue;
+
+				Cyberware objSource = objCommon.FindCyberware(objImprovement.SourceName, _lstCyberware);
+				XmlNode objInitiative = objSource != null && objSource.Bonus != null
+					? objSource.Bonus["initiative"] : null;
+				if (objInitiative != null && objInitiative.Attributes["precedence"] != null)
+					objImprovement.UniqueName = "precedence" + objInitiative.Attributes["precedence"].InnerText;
+			}
+
 			// Spells.
 			objXmlNodeList = objXmlDocument.SelectNodes("/character/spells/spell");
 			foreach (XmlNode objXmlSpell in objXmlNodeList)
