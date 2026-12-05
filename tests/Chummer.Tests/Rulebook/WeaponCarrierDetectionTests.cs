@@ -179,6 +179,20 @@ namespace Chummer.Tests.Rulebook
 		}
 
 		[Fact]
+		public void CarriesInMarksTheCarriersThePredicateRejects()
+		{
+			const string weapons = "<weapons><weapon><name>Gun</name></weapon></weapons>";
+			System.Xml.XmlDocument vehicles = Xml.Parse("<chummer><vehicles>"
+				+ "<vehicle><name>Van</name><category>Cars</category>" + weapons + "</vehicle>"
+				+ "<vehicle><name>Heli</name><category>Rotocraft</category>" + weapons + "</vehicle>"
+				+ "</vehicles></chummer>");
+			Declarations declared = Declared("vehicles", "Cars");
+
+			Assert.Equal(new[] { true, false }, WeaponCarriers.CarriesIn(null, "vehicles.xml", vehicles,
+				item => WeaponCarriers.IsListed(item, declared)).Select(carry => carry.CarrierListed));
+		}
+
+		[Fact]
 		public void ACollectionWithoutCategoryContractIsListed()
 		{
 			System.Xml.XmlNode item = Xml
