@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Forms;
 using System.Xml;
 using Xunit;
 
@@ -26,8 +25,7 @@ namespace Chummer.GoldenMaster.Tests
 			Character character = new Character();
 			XmlNode node = XmlManager.Instance.Load("gear.xml")
 				.SelectSingleNode("/chummer/gears/gear[name = \"" + package + "\"]");
-			Gear gear = new Gear(character);
-			gear.Create(node, character, new TreeNode(), 0, new List<Weapon>(), new List<TreeNode>());
+			Gear gear = ProbeObjects.NewGear(character, node);
 
 			List<string> wrong = new List<string>();
 			int grandchildren = Collect(package, gear, 0, wrong);
