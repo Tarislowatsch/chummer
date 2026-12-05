@@ -64,7 +64,7 @@ namespace Chummer.Tests.Consumption.Fields
 			{
 				{ "Armor", "2F3AFB5E5AECFF27" },
 				{ "ArmorMod", "E3DDE9B7F47171C7" },
-				{ "Commlink", "0EFE74C7646EDAEA" },
+				{ "Commlink", "88B2C0905F2829C7" },
 				{ "CritterPower", "6843119E61C45999" },
 				{ "Cyberware", "6822557BE36876FD" },
 				{ "Gear", "683ED3D31245810A" },

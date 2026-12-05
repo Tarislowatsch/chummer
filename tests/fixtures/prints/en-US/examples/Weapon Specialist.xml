@@ -2252,10 +2252,10 @@
 				<weaponname />
 				<location />
 				<ranges>
-					<short />
-					<medium />
-					<long />
-					<extreme />
+					<short>0-6</short>
+					<medium>7-12</medium>
+					<long>13-18</long>
+					<extreme>19-30</extreme>
 				</ranges>
 				<currentammo />
 				<ammoslot1 />
@@ -2400,10 +2400,10 @@
 				<weaponname />
 				<location />
 				<ranges>
-					<short />
-					<medium />
-					<long />
-					<extreme />
+					<short>0-9</short>
+					<medium>10-36</medium>
+					<long>37-90</long>
+					<extreme>91-150</extreme>
 				</ranges>
 				<currentammo />
 				<ammoslot1 />
@@ -2437,10 +2437,10 @@
 				<weaponname />
 				<location />
 				<ranges>
-					<short />
-					<medium />
-					<long />
-					<extreme />
+					<short>0-6</short>
+					<medium>7-12</medium>
+					<long>13-18</long>
+					<extreme>19-30</extreme>
 				</ranges>
 				<currentammo />
 				<ammoslot1 />
@@ -2806,10 +2806,10 @@
 				<weaponname />
 				<location />
 				<ranges>
-					<short />
-					<medium />
-					<long />
-					<extreme />
+					<short>0-3</short>
+					<medium>4-6</medium>
+					<long>7-15</long>
+					<extreme>16-21</extreme>
 				</ranges>
 				<currentammo />
 				<ammoslot1 />
@@ -2843,10 +2843,10 @@
 				<weaponname />
 				<location />
 				<ranges>
-					<short />
-					<medium />
-					<long />
-					<extreme />
+					<short>0-3</short>
+					<medium>4-6</medium>
+					<long>7-9</long>
+					<extreme>10-15</extreme>
 				</ranges>
 				<currentammo />
 				<ammoslot1 />

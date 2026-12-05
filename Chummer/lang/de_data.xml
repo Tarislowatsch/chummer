@@ -2419,7 +2419,7 @@
 			</power>
 			<power>
 				<name>Engulf (RW)</name>
-				<page>224</page>
+				<page>342</page>
 				<translate>Verschlingen</translate>
 			</power>
 			<power>
@@ -2569,7 +2569,7 @@
 			</power>
 			<power>
 				<name>Binding (RW)</name>
-				<page>218</page>
+				<page>338</page>
 				<translate>Bindung</translate>
 			</power>
 			<power>
@@ -2743,11 +2743,6 @@
 				<translate>Rochade</translate>
 			</power>
 			<power>
-				<name>Info Sortilege</name>
-				<page>169</page>
-				<translate>Informationsgespür</translate>
-			</power>
-			<power>
 				<name>Probability Distribution</name>
 				<page>169</page>
 				<translate>Wahrscheinlichkeitsverteilung</translate>
@@ -2801,16 +2796,6 @@
 				<name>Resonance Drain</name>
 				<page>195</page>
 				<translate>Resonanzentzug</translate>
-			</power>
-			<power>
-				<name>Siphon</name>
-				<page>195</page>
-				<translate>Siphon</translate>
-			</power>
-			<power>
-				<name>Sparky</name>
-				<page>195</page>
-				<translate>Resonanzschock</translate>
 			</power>
 			<power>
 				<name>Surge</name>
@@ -4830,71 +4815,6 @@
 				<translate>Verbündeter</translate>
 			</metatype>
 			<metatype>
-				<name>Spirit of Air</name>
-				<page>302</page>
-				<translate>Luftgeist</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Air, Greater Form</name>
-				<page>302</page>
-				<translate>Luftgeist, Große Form</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Beasts</name>
-				<page>302</page>
-				<translate>Geist des Tieres</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Beasts, Greater Form</name>
-				<page>302</page>
-				<translate>Geist des Tieres, Große Form</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Earth</name>
-				<page>303</page>
-				<translate>Erdgeist</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Earth, Greater Form</name>
-				<page>303</page>
-				<translate>Erdgeist, Große Form</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Fire</name>
-				<page>303</page>
-				<translate>Feuergeist</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Fire, Greater Form</name>
-				<page>303</page>
-				<translate>Feuergeist, Große Form</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Man</name>
-				<page>303</page>
-				<translate>Geist des Menschen</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Man, Greater Form</name>
-				<page>303</page>
-				<translate>Geist des Menschen, Große Form</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Water</name>
-				<page>303</page>
-				<translate>Wassergeist</translate>
-			</metatype>
-			<metatype>
-				<name>Spirit of Water, Greater Form</name>
-				<page>303</page>
-				<translate>Wassergeist, Große Form</translate>
-			</metatype>
-			<metatype>
-				<name>Watcher Spirit</name>
-				<page>303</page>
-				<translate>Watcher</translate>
-			</metatype>
-			<metatype>
 				<name>Guardian Spirit</name>
 				<page>96</page>
 				<translate>Schutzgeist</translate>
@@ -5195,46 +5115,6 @@
 				<translate>Geisterspinne</translate>
 			</metatype>
 			<metatype>
-				<name>Eastern Dragon</name>
-				<page>303</page>
-				<translate>Östlicher Drache</translate>
-			</metatype>
-			<metatype>
-				<name>Feathered Serpent</name>
-				<page>304</page>
-				<translate>Gefiederte Schlange</translate>
-			</metatype>
-			<metatype>
-				<name>Leviathan</name>
-				<page>304</page>
-				<translate>Leviathan</translate>
-			</metatype>
-			<metatype>
-				<name>Western Dragon</name>
-				<page>303</page>
-				<translate>Westlicher Drache</translate>
-			</metatype>
-			<metatype>
-				<name>Great Eastern Dragon</name>
-				<page>303</page>
-				<translate>Großer Östlicher Drache</translate>
-			</metatype>
-			<metatype>
-				<name>Great Feathered Serpent</name>
-				<page>304</page>
-				<translate>Große Gefiederte Schlange</translate>
-			</metatype>
-			<metatype>
-				<name>Great Leviathan</name>
-				<page>304</page>
-				<translate>Großer Leviathan</translate>
-			</metatype>
-			<metatype>
-				<name>Great Western Dragon</name>
-				<page>303</page>
-				<translate>Großer Westlicher Drache</translate>
-			</metatype>
-			<metatype>
 				<name>Chimera</name>
 				<page>89</page>
 				<translate>Chimäre</translate>
@@ -5488,31 +5368,6 @@
 				<name>Contagion Sprite</name>
 				<page>180</page>
 				<translate>Infektions-Sprite</translate>
-			</metatype>
-			<metatype>
-				<name>Courier Sprite</name>
-				<page>242</page>
-				<translate>Kurier-Sprite</translate>
-			</metatype>
-			<metatype>
-				<name>Crack Sprite</name>
-				<page>242</page>
-				<translate>Infiltrator-Sprite</translate>
-			</metatype>
-			<metatype>
-				<name>Data Sprite</name>
-				<page>242</page>
-				<translate>Daten-Sprite</translate>
-			</metatype>
-			<metatype>
-				<name>Fault Sprite</name>
-				<page>242</page>
-				<translate>Stör-Sprite</translate>
-			</metatype>
-			<metatype>
-				<name>Machine Sprite</name>
-				<page>242</page>
-				<translate>Maschinen-Sprite</translate>
 			</metatype>
 			<metatype>
 				<name>Meltdown Sprite</name>
@@ -28346,11 +28201,6 @@
 				<name>Frying Pan</name>
 				<page>18</page>
 				<translate>Bratpfanne</translate>
-			</weapon>
-			<weapon>
-				<name>Jupiter Taser Club</name>
-				<page>17</page>
-				<translate>Jupiter Taserschlagstock</translate>
 			</weapon>
 			<weapon>
 				<name>Mace</name>

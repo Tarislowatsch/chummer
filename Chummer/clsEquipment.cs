@@ -4567,23 +4567,33 @@ namespace Chummer
 			{
 			}
 
-			if (GlobalOptions.Instance.Language != "en-us")
+			bool blnTranslated = GlobalOptions.Instance.Language != "en-us";
+			// A save from before a data fix keeps the empty range its weapon was bought with.
+			bool blnRangeMissing = _strRange == "" && _strType == "Ranged";
+			if (blnTranslated || blnRangeMissing)
 			{
 				XmlDocument objXmlDocument = XmlManager.Instance.Load("weapons.xml");
-				XmlNode objWeaponNode = objXmlDocument.SelectSingleNode("/chummer/weapons/weapon[name = \"" + _strName + "\"]");
+				XmlNode objWeaponNode = objXmlDocument.SelectSingleNode(
+					"/chummer/weapons/weapon[name = " + XPathLiteral.Of(_strName) + "]");
 				if (objWeaponNode != null)
 				{
-					if (objWeaponNode["translate"] != null)
+					if (blnRangeMissing && objWeaponNode["range"] != null)
+						_strRange = objWeaponNode["range"].InnerText;
+					if (blnTranslated && objWeaponNode["translate"] != null)
 						_strAltName = objWeaponNode["translate"].InnerText;
-					if (objWeaponNode["altpage"] != null)
+					if (blnTranslated && objWeaponNode["altpage"] != null)
 						_strAltPage = objWeaponNode["altpage"].InnerText;
 				}
 
-				objWeaponNode = objXmlDocument.SelectSingleNode("/chummer/categories/category[. = \"" + _strCategory + "\"]");
-				if (objWeaponNode != null)
+				if (blnTranslated)
 				{
-					if (objWeaponNode.Attributes["translate"] != null)
-						_strAltCategory = objWeaponNode.Attributes["translate"].InnerText;
+					objWeaponNode = objXmlDocument.SelectSingleNode(
+						"/chummer/categories/category[. = " + XPathLiteral.Of(_strCategory) + "]");
+					if (objWeaponNode != null)
+					{
+						if (objWeaponNode.Attributes["translate"] != null)
+							_strAltCategory = objWeaponNode.Attributes["translate"].InnerText;
+					}
 				}
 			}
 
@@ -9915,7 +9925,7 @@ namespace Chummer
 					objChild.Cost10 = "0";
 					objChild.MinRating = intChildRating;
 					objChild.MaxRating = intChildRating;
-					objChild.Parent = this;
+					objChild.Parent = objParent;
 					objParent.Children.Add(objChild);
 
 					// Change the Capacity of the child if necessary.
@@ -12020,7 +12030,8 @@ namespace Chummer
 				}
 
 				XmlDocument objXmlGearDocument = XmlManager.Instance.Load("gear.xml");
-				CreateChildren(objXmlGearDocument, objXmlGear, this, objNode, objCharacter, blnCreateChildren);
+				// A commlink is never hacked: frmSelectGear hides that box for its categories.
+				CreateChildren(objXmlGearDocument, objXmlGear, this, objNode, objCharacter, false);
 			}
 
 			// Add the Copy Protection and Registration plugins to the Matrix program. This does not apply if Unwired is not enabled, Hacked is selected, or this is a Suite being added (individual programs will add it to themselves).

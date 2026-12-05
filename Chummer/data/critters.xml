@@ -13638,7 +13638,7 @@
 				</enabletab>
 			</bonus>
 			<powers>
-				<power>Binding</power>
+				<power>Binding (RW)</power>
 				<power>Corrosive Secretions</power>
 				<power select="Fire">Immunity</power>
 				<power select="Cold, Mild">Allergy</power>
@@ -14490,7 +14490,7 @@
 				</enabletab>
 			</bonus>
 			<powers>
-				<power>Binding</power>
+				<power>Binding (RW)</power>
 				<power>Compulsion</power>
 				<power select="Low-Light Vision, Sonar">Enhanced Senses</power>
 				<power>Movement</power>
@@ -15352,7 +15352,7 @@
 			</bonus>
 			<powers>
 				<power>Adaptive Coloration</power>
-				<power>Binding</power>
+				<power>Binding (RW)</power>
 				<power>Compulsion</power>
 				<power select="Bite: DV 5P, AP 0">Natural Weapon</power>
 			</powers>
@@ -15422,7 +15422,7 @@
 				</enabletab>
 			</bonus>
 			<powers>
-				<power>Binding</power>
+				<power>Binding (RW)</power>
 				<power>Dual Natured</power>
 				<power>Essence Drain</power>
 				<power>Gestalt Consciousness</power>
@@ -15632,7 +15632,7 @@
 			<powers>
 				<power>Concealment</power>
 				<power>Corrosive Spit</power>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power select="Motion Detection">Enhanced Senses</power>
 				<power>Regeneration</power>
 				<power select="Hearing, Vision">Reduced Senses</power>
@@ -15846,7 +15846,7 @@
 			</bonus>
 			<powers>
 				<power>Corrosive Spit</power>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power select="Depth Perception">Enhanced Senses</power>
 				<power select="Bite: DV 4P, AP -1">Natural Weapon</power>
 				<power>Venom</power>
@@ -16561,7 +16561,7 @@
 			<powers>
 				<power>Animal Control</power>
 				<power>Compulsion</power>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power select="Sonar">Enhanced Senses</power>
 				<power>Fear</power>
 				<power select="Normal Weapons">Immunity</power>
@@ -16780,7 +16780,7 @@
 				</enabletab>
 			</bonus>
 			<powers>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power select="Electricity">Elemental Attack</power>
 				<power select="Sonar">Enhanced Senses</power>
 				<power>Magical Guard</power>
@@ -17207,7 +17207,7 @@
 			</bonus>
 			<powers>
 				<power>Adaptive Coloration</power>
-				<power>Binding</power>
+				<power>Binding (RW)</power>
 				<power select="Touch, 360-Degree Vision">Enhanced Senses</power>
 				<power select="Toxins">Immunity</power>
 				<power select="Bite: DV 3P, AP 0">Natural Weapon</power>
@@ -18367,7 +18367,7 @@
 			<powers>
 				<power>Adaptive Coloration</power>
 				<power>Animal Control</power>
-				<power>Binding</power>
+				<power>Binding (RW)</power>
 				<power>Guard</power>
 				<power>Movement</power>
 			</powers>
@@ -21163,7 +21163,7 @@
 				</enabletab>
 			</bonus>
 			<powers>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power select="Low-Light Vision, Smell">Enhanced Senses</power>
 				<power rating="7">Hardened Armor</power>
 				<power select="Bite: DV 5P, AP -2">Natural Weapon</power>
@@ -21375,8 +21375,8 @@
 				</enabletab>
 			</bonus>
 			<powers>
-				<power>Binding</power>
-				<power>Engulf</power>
+				<power>Binding (RW)</power>
+				<power>Engulf (RW)</power>
 				<power select="Low-Light Vision, Thermographic Vision">Enhanced Senses</power>
 				<power rating="6">Hardened Armor</power>
 				<power>Paralyzing Touch</power>
@@ -24012,7 +24012,7 @@
 			</bonus>
 			<powers>
 				<power>Corrosive Secretions</power>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power select="Pathogens, Toxins">Immunity</power>
 				<power select="Bite: DV 2P, AP 0">Natural Weapon</power>
 				<power select="Dioxins, trace only">Dietary Requirement</power>
@@ -24657,7 +24657,7 @@
 				<power>Concealment</power>
 				<power>Confusion</power>
 				<power select="Water">Elemental Attack</power>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power>Fey Glamour</power>
 				<power>Materialization</power>
 				<power>Movement</power>
@@ -25433,7 +25433,7 @@
 				<power>Noxious Breath</power>
 				<power>Paralyzing Touch</power>
 				<power>Paralyzing Howl</power>
-				<power>Spirit Pact</power>
+				<power>Spirit Pact (RW)</power>
 			</optionalpowers>
 			<skills>
 				<skill rating="F">Assensing</skill>
@@ -25520,7 +25520,7 @@
 				<power>Noxious Breath</power>
 				<power>Paralyzing Touch</power>
 				<power>Paralyzing Howl</power>
-				<power>Spirit Pact</power>
+				<power>Spirit Pact (RW)</power>
 				<power>Innate Spell</power>
 			</optionalpowers>
 			<skills>
@@ -25607,7 +25607,7 @@
 				<power select="DV ForceP, AP 0">Natural Weapon</power>
 				<power>Sapience</power>
 				<power>Silence</power>
-				<power>Spirit Pact</power>
+				<power>Spirit Pact (RW)</power>
 			</powers>
 			<optionalpowers />
 			<skills>
@@ -28353,7 +28353,7 @@
 				<power>Search</power>
 				<power>Shadow Cloak</power>
 				<power>Sonic Projection</power>
-				<power>Spirit Pact</power>
+				<power>Spirit Pact (RW)</power>
 			</powers>
 			<optionalpowers />
 			<skills>
@@ -28521,7 +28521,7 @@
 				<power>Magical Guard</power>
 				<power>Possession</power>
 				<power>Sapience</power>
-				<power>Spirit Pact</power>
+				<power>Spirit Pact (RW)</power>
 			</powers>
 			<optionalpowers />
 			<skills>
@@ -28770,7 +28770,7 @@
 				<power>Possession</power>
 				<power>Psychokinesis</power>
 				<power>Sapience</power>
-				<power>Spirit Pact</power>
+				<power>Spirit Pact (RW)</power>
 			</powers>
 			<optionalpowers>
 				<power>Innate Spell</power>
@@ -28853,12 +28853,12 @@
 				<power>Aura Masking</power>
 				<power>Banishing Resistance</power>
 				<power>Compulsion</power>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power>Fear</power>
 				<power>Possession</power>
 				<power>Regeneration</power>
 				<power>Sapience</power>
-				<power>Spirit Pact</power>
+				<power>Spirit Pact (RW)</power>
 			</powers>
 			<optionalpowers>
 				<power>Guard</power>
@@ -28934,7 +28934,7 @@
 			<powers>
 				<power>Astral Form</power>
 				<power>Banishing Resistance</power>
-				<power>Binding</power>
+				<power>Binding (RW)</power>
 				<power>Guard</power>
 				<power>Materialization</power>
 				<power>Movement</power>
@@ -28944,7 +28944,7 @@
 				<power>Search</power>
 			</powers>
 			<optionalpowers>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 			</optionalpowers>
 			<skills>
 				<skill rating="F">Assensing</skill>
@@ -29020,7 +29020,7 @@
 				<power>Banishing Resistance</power>
 				<power>Concealment</power>
 				<power>Confusion</power>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power>Fear</power>
 				<power>Guard</power>
 				<power>Magical Guard</power>
@@ -29111,7 +29111,7 @@
 				<power>Confusion</power>
 				<power select="Cold">Elemental Attack</power>
 				<power>Energy Aura</power>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power>Materialization</power>
 				<power>Movement</power>
 				<power>Personal Domain</power>
@@ -29284,7 +29284,7 @@
 				<power>Animal Control</power>
 				<power>Astral Form</power>
 				<power>Banishing Resistance</power>
-				<power>Binding</power>
+				<power>Binding (RW)</power>
 				<power select="Hearing, Low-Light Vision, Vibration">Enhanced Senses</power>
 				<power>Materialization</power>
 				<power>Movement</power>
@@ -30610,7 +30610,7 @@
 			</bonus>
 			<powers>
 				<power>Dragonspeech</power>
-				<power>Engulf</power>
+				<power>Engulf (RW)</power>
 				<power rating="12">Hardened Armor</power>
 				<power>Metahuman Form</power>
 				<power rating="12">Mystic Armor</power>

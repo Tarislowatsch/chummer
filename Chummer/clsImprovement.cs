@@ -882,6 +882,13 @@ namespace Chummer
 
 		#region Helper Methods
 
+		// - the higher of the ungrouped sum and the precedence result counts
+		// - the house rule lets precedence always win
+		public static bool UngroupedWins(CharacterOptions objOptions, int intUngrouped, int intPrecedence)
+		{
+			return !objOptions.PrecedenceReplacesUngrouped && intUngrouped > intPrecedence;
+		}
+
 		/// <summary>
 		/// Retrieve the total Improvement value for the specified ImprovementType.
 		/// </summary>
@@ -944,6 +951,7 @@ namespace Chummer
 				}
 			}
 
+			int intUngrouped = intValue;
 			// Run through the list of UniqueNames and pick out the highest value for each one.
 			foreach (string strName in lstUniqueName)
 			{
@@ -959,18 +967,22 @@ namespace Chummer
 				intValue += intHighest;
 			}
 
-			if (lstUniqueName.Contains("precedence1"))
+			// - a focus adds to the mentor's spell category bonus: precedence only picks the highest focus
+			bool blnPrecedenceDecides = objImprovementType != Improvement.ImprovementType.SpellCategory;
+			if (blnPrecedenceDecides && lstUniqueName.Contains("precedence1"))
 			{
-				intValue = 0;
+				int intPrecedence = 0;
 				// Retrieve all of the items that are precedence1 and nothing else.
 				foreach (string[,] strValues in lstUniquePair)
 				{
 					if (strValues[0, 0] == "precedence1")
-						intValue += Convert.ToInt32(strValues[0, 1]);
+						intPrecedence += Convert.ToInt32(strValues[0, 1]);
 				}
+				intValue = UngroupedWins(_objCharacter.Options, intUngrouped, intPrecedence)
+					? intUngrouped : intPrecedence;
 			}
 
-			if (lstUniqueName.Contains("precedence0"))
+			if (blnPrecedenceDecides && lstUniqueName.Contains("precedence0"))
 			{
 				// Retrieve only the highest precedence0 value.
 				// Run through the list of UniqueNames and pick out the highest value for each one.
@@ -983,7 +995,8 @@ namespace Chummer
 							intHighest = Convert.ToInt32(strValues[0, 1]);
 					}
 				}
-				intValue = intHighest;
+				intValue = UngroupedWins(_objCharacter.Options, intUngrouped, intHighest)
+					? intUngrouped : intHighest;
 			}
 
 			// Factor in Custom Improvements.
@@ -1825,7 +1838,13 @@ namespace Chummer
 				// Check for Initiative modifiers.
 				if (NodeExists(nodBonus, "initiative"))
 				{
-					CreateImprovement("", objImprovementSource, strSourceName, Improvement.ImprovementType.Initiative, strUnique, ValueToInt(nodBonus["initiative"].InnerText, intRating));
+					string strUseUnique = strUnique;
+					if (nodBonus["initiative"].Attributes["precedence"] != null)
+						strUseUnique = "precedence" + nodBonus["initiative"].Attributes["precedence"].InnerText;
+
+					CreateImprovement("", objImprovementSource, strSourceName,
+						Improvement.ImprovementType.Initiative, strUseUnique,
+						ValueToInt(nodBonus["initiative"].InnerText, intRating));
 				}
 
 				// Check for Initiative Pass modifiers. Only the highest one ever applies.

@@ -421,11 +421,9 @@ namespace Chummer
 			}
 		}
 
-		// - the higher of the ungrouped sum and the precedence result counts
-		// - the house rule lets precedence always win
 		private bool UngroupedWins(int intUngrouped, int intPrecedence)
 		{
-			return !_objCharacter.Options.PrecedenceReplacesUngrouped && intUngrouped > intPrecedence;
+			return ImprovementManager.UngroupedWins(_objCharacter.Options, intUngrouped, intPrecedence);
 		}
 
 		/// <summary>

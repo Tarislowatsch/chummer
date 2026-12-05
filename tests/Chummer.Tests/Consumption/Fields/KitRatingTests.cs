@@ -10,8 +10,13 @@ namespace Chummer.Tests.Consumption.Fields
 	public class KitRatingTests
 	{
 		// - format: <kit> / <item>, copied from the failure output
+		// - a power without levels at rating 2 costs twice, its bonus still acts at level 1
 		private static readonly HashSet<string> KnownExcessRatings = new HashSet<string>(StringComparer.Ordinal)
 		{
+			"Adept of All Trades / Improved Sense",
+			"Adept of All Trades / Killing Hands",
+			"Tracker / Improved Sense",
+			"Tracker / Traceless Walk",
 		};
 
 		private static bool IsDefect(KitRatings.Finding finding)
@@ -54,6 +59,9 @@ namespace Chummer.Tests.Consumption.Fields
 				{ "pack cyberware children: Fits", 8 },
 				{ "pack cyberware: Fits", 17 },
 				{ "pack gear: Fits", 137 },
+				{ "pack powers: Exceeds", 4 },
+				{ "pack powers: Fits", 2 },
+				{ "pack powers: NoMaximum", 21 },
 				{ "pack programs: NoMaximum", 35 },
 				{ "pack vehicle gear: none", 0 },
 				{ "pack vehicle mods: Fits", 4 },
@@ -82,7 +90,6 @@ namespace Chummer.Tests.Consumption.Fields
 				{ "knowledgeskills/skill/rating", "AddPACKSKit caps it at the skill maximum itself" },
 				{ "selectmartialart/@rating", "martialarts.xml has no rating maximum" },
 				{ "martialarts/martialart/rating", "martialarts.xml has no rating maximum" },
-				{ "powers/power/rating", "powers.xml levels is yes, no or a count: no plain maximum" },
 				{ "programs/program/options/option/rating", "no reference rule finds the option: no kit names one" },
 			};
 

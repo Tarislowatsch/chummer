@@ -24,6 +24,11 @@ namespace Chummer.Tests.Consumption.Fields
 		[InlineData("pack gear", "4", "qty", KitRatings.Outcome.NotANumber)]
 		[InlineData("pack programs", "5", "", KitRatings.Outcome.NoMaximum)]
 		[InlineData("pack programs", "5", "4", KitRatings.Outcome.Exceeds)]
+		[InlineData("pack powers", "1", "no", KitRatings.Outcome.Fits)]
+		[InlineData("pack powers", "2", "no", KitRatings.Outcome.Exceeds)]
+		[InlineData("pack powers", "6", "yes", KitRatings.Outcome.NoMaximum)]
+		[InlineData("pack powers", "4", "3", KitRatings.Outcome.Exceeds)]
+		[InlineData("pack gear", "1", "no", KitRatings.Outcome.NotANumber)]
 		public void ARatingIsComparedAsTheItemReadsItsMaximum(string ruleId, string rating, string maximum,
 			KitRatings.Outcome expected)
 		{

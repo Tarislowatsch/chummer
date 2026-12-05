@@ -22,16 +22,29 @@ namespace Chummer.Tests.Consumption.Fields
 			NoMaximum,
 		}
 
+		// - how a non-numeric maximum reads
+		public enum Mode
+		{
+			Plain,
+
+			// - VehicleMod reads a maximum of "qty" as a count: the rating is a quantity then
+			Quantity,
+
+			// - powers.xml levels: "no" allows one level, "yes" leaves MAG as the cap
+			Levels,
+		}
+
 		// One kit list whose rating goes to an item with a maximum.
 		public sealed class Limit
 		{
-			public Limit(string ruleId, string conversionPath, string maximumField, Absent absent, bool quantityMode = false)
+			public Limit(string ruleId, string conversionPath, string maximumField,
+				Absent absent, Mode mode = Mode.Plain)
 			{
 				RuleId = ruleId;
 				ConversionPath = conversionPath;
 				MaximumField = maximumField;
 				Absent = absent;
-				QuantityMode = quantityMode;
+				Mode = mode;
 			}
 
 			// - the CrossFileReferences rule whose lookup finds the item
@@ -44,8 +57,7 @@ namespace Chummer.Tests.Consumption.Fields
 
 			public Absent Absent { get; }
 
-			// - VehicleMod reads a maximum of "qty" as a count: the rating is a quantity then
-			public bool QuantityMode { get; }
+			public Mode Mode { get; }
 
 			public CrossFileReferences.ReferenceRule Rule =>
 				CrossFileReferences.Rules.Single(rule => string.Equals(rule.Id, RuleId, StringComparison.Ordinal));
@@ -60,8 +72,10 @@ namespace Chummer.Tests.Consumption.Fields
 			new Limit("pack cyberware children", "cyberwares/cyberware/cyberwares/cyberware/rating", "rating", Absent.Zero),
 			new Limit("pack bioware", "biowares/bioware/rating", "rating", Absent.Zero),
 			new Limit("pack armor mods", "armors/armor/mods/mod/rating", "maxrating", Absent.Zero),
-			new Limit("pack vehicle mods", "vehicles/vehicle/mods/mod/rating", "rating", Absent.Zero, quantityMode: true),
+			new Limit("pack vehicle mods", "vehicles/vehicle/mods/mod/rating", "rating",
+				Absent.Zero, Mode.Quantity),
 			new Limit("pack programs", "programs/program/rating", "maxrating", Absent.NoMaximum),
+			new Limit("pack powers", "powers/power/rating", "levels", Absent.Zero, Mode.Levels),
 		};
 
 		public enum Outcome
@@ -130,8 +144,12 @@ namespace Chummer.Tests.Consumption.Fields
 		{
 			if (target == null)
 				return Outcome.NoTarget;
-			if (limit.QuantityMode && maximum == "qty")
+			if (limit.Mode == Mode.Quantity && maximum == "qty")
 				return Outcome.Quantity;
+			if (limit.Mode == Mode.Levels && maximum == "yes")
+				return Outcome.NoMaximum;
+			if (limit.Mode == Mode.Levels && maximum == "no")
+				maximum = "1";
 			if (string.IsNullOrEmpty(maximum) && limit.Absent == Absent.NoMaximum)
 				return Outcome.NoMaximum;
 
