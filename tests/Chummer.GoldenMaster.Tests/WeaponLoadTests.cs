@@ -1,8 +1,5 @@
 ﻿using System;
-using System.IO;
 using System.Linq;
-using System.Text;
-using System.Windows.Forms;
 using System.Xml;
 using Xunit;
 
@@ -58,7 +55,7 @@ namespace Chummer.GoldenMaster.Tests
 					.SelectSingleNode("/chummer/weapons/weapon[name = \"" + dataName + "\"]");
 				Weapon created = ProbeObjects.NewWeapon(character, node);
 
-				XmlDocument save = Saved(created);
+				XmlDocument save = ProbeObjects.Saved(created.Save);
 				save.SelectSingleNode("weapon/range").InnerText = "";
 				if (savedName != null)
 					save.SelectSingleNode("weapon/name").InnerText = savedName;
@@ -75,19 +72,10 @@ namespace Chummer.GoldenMaster.Tests
 					return (savedName ?? dataName) + " | throws " + exception.GetType().Name;
 				}
 
-				string range = Saved(loaded).SelectSingleNode("weapon/range").InnerText;
+				string range = ProbeObjects.Saved(loaded.Save)
+					.SelectSingleNode("weapon/range").InnerText;
 				return (savedName ?? dataName) + " | " + range
 					+ ", " + loaded.DisplayNameShort + ", " + loaded.Page + ", " + loaded.DisplayCategory;
-			}
-
-			private static XmlDocument Saved(Weapon weapon)
-			{
-				StringBuilder text = new StringBuilder();
-				using (XmlTextWriter writer = new XmlTextWriter(new StringWriter(text)))
-					weapon.Save(writer);
-				XmlDocument document = new XmlDocument();
-				document.LoadXml(text.ToString());
-				return document;
 			}
 		}
 	}

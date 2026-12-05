@@ -2286,8 +2286,8 @@
 			<gear>
 				<name>Grapple Gun</name>
 				<name_english>Grapple Gun</name_english>
-				<category>Grapple Gun</category>
-				<category_english>Grapple Gun</category_english>
+				<category>Grapple Gun and Accessories</category>
+				<category_english>Grapple Gun and Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -2317,8 +2317,8 @@
 			<gear>
 				<name>Contact Lenses</name>
 				<name_english>Contact Lenses</name_english>
-				<category>Vision Sensors and Imaging Devices</category>
-				<category_english>Vision Sensors and Imaging Devices</category_english>
+				<category>Vision Enhancers</category>
+				<category_english>Vision Enhancers</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>

@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using System.Xml;
 using Xunit;
@@ -91,12 +90,7 @@ namespace Chummer.GoldenMaster.Tests
 
 		private static XmlNode Saved(Action<XmlTextWriter> save)
 		{
-			StringBuilder text = new StringBuilder();
-			using (XmlTextWriter writer = new XmlTextWriter(new StringWriter(text)))
-				save(writer);
-			XmlDocument document = new XmlDocument();
-			document.LoadXml(text.ToString());
-			return document.DocumentElement;
+			return ProbeObjects.Saved(save).DocumentElement;
 		}
 	}
 }
