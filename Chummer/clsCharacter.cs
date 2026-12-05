@@ -263,7 +263,7 @@ namespace Chummer
 			// <essenceatspecialstart />
 			objWriter.WriteElementString("essenceatspecialstart", _decEssenceAtSpecialStart.ToString(GlobalOptions.Instance.CultureInfo));
 			// <essencestartfrommaximum />
-			objWriter.WriteElementString("essencestartfrommaximum", bool.TrueString);
+			objWriter.WriteElementString("essencestartfrommaximum", string.Empty);
 
 			// <name />
 			objWriter.WriteElementString("name", _strName);
@@ -1137,7 +1137,7 @@ namespace Chummer
 			_attESS.Load(objXmlCharacter);
 
 			// - finishing creation raised MAG/RES by a penalty counted from 6
-			// - a save with the marker was finished without that penalty
+			// - a save with the marker counts the penalty from the maximum
 			bool blnOldSave =
 				objXmlDocument.SelectSingleNode("/character/essencestartfrommaximum") == null;
 			if (_blnCreated && blnOldSave
