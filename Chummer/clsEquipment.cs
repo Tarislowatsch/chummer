@@ -10350,7 +10350,8 @@ namespace Chummer
 			if (GlobalOptions.Instance.Language != "en-us")
 			{
 				XmlDocument objXmlDocument = XmlManager.Instance.Load("gear.xml");
-				XmlNode objGearNode = objXmlDocument.SelectSingleNode("/chummer/gears/gear[name = \"" + _strName + "\"]");
+				XmlNode objGearNode = objXmlDocument.SelectSingleNode(
+					"/chummer/gears/gear[name = " + XPathLiteral.Of(_strName) + "]");
 				if (objGearNode != null)
 				{
 					if (objGearNode["translate"] != null)
@@ -10362,7 +10363,8 @@ namespace Chummer
 				if (_strAltName.StartsWith("Stacked Focus"))
 					_strAltName = _strAltName.Replace("Stacked Focus", LanguageManager.Instance.GetString("String_StackedFocus"));
 
-				objGearNode = objXmlDocument.SelectSingleNode("/chummer/categories/category[. = \"" + _strCategory + "\"]");
+				objGearNode = objXmlDocument.SelectSingleNode(
+					"/chummer/categories/category[. = " + XPathLiteral.Of(_strCategory) + "]");
 				if (objGearNode != null)
 				{
 					if (objGearNode.Attributes["translate"] != null)

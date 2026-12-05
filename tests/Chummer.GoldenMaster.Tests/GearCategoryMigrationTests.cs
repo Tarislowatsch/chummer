@@ -44,7 +44,8 @@ namespace Chummer.GoldenMaster.Tests
 				+ " | unchanged, shown as Camping- und Überlebensausrüstung, no record",
 			"de | Unknown Goggles / Unknown Sensors"
 				+ " | unchanged, shown as Unknown Sensors, no record",
-			"de | Say \"Hi\" / Say \"Sensors\" | throws XPathException",
+			"de | Say \"Hi\" / Say \"Sensors\""
+				+ " | unchanged, shown as Say \"Sensors\", no record",
 		};
 
 		[Fact]
