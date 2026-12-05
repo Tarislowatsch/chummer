@@ -30,6 +30,10 @@ namespace Chummer.GoldenMaster.Tests
 				+ " | unchanged, shown as Unknown Sensors, no record",
 			"en-us | Say \"Hi\" / Say \"Sensors\""
 				+ " | unchanged, shown as Say \"Sensors\", no record",
+			"en-us | Say \"Hi\" / Commlink"
+				+ " | unchanged, shown as Commlink, no record",
+			"en-us | Say \"Hi\" / Commlink Operating System"
+				+ " | unchanged, shown as Commlink Operating System, no record",
 			"de | Mage Sight Goggles / Vision Sensors and Imaging Devices"
 				+ " | Mage Sight Goggles / Vision Enhancers"
 				+ ", shown as Optische Geräte, record",
@@ -46,6 +50,8 @@ namespace Chummer.GoldenMaster.Tests
 				+ " | unchanged, shown as Unknown Sensors, no record",
 			"de | Say \"Hi\" / Say \"Sensors\""
 				+ " | unchanged, shown as Say \"Sensors\", no record",
+			"de | Say \"Hi\" / Commlink | throws XPathException",
+			"de | Say \"Hi\" / Commlink Operating System | throws XPathException",
 		};
 
 		[Fact]
@@ -78,11 +84,37 @@ namespace Chummer.GoldenMaster.Tests
 					Loaded("Mage Sight Goggles", "Unknown Goggles", "Unknown Sensors"),
 					// - custom data or an edited save may put a quote into a name
 					Loaded("Mage Sight Goggles", "Say \"Hi\"", "Say \"Sensors\""),
+					// - both hide Gear.Load with a copy of their own
+					Loaded("Sony Emperor", "Say \"Hi\"", null, AsCommlink),
+					Loaded("Vector Xim", "Say \"Hi\"", null, AsOperatingSystem),
 				};
 			}
 
-			private static string Loaded(string dataName, string savedName, string savedCategory)
+			private static Gear AsGear(Character character, XmlNode node)
 			{
+				Gear gear = new Gear(character);
+				gear.Load(node);
+				return gear;
+			}
+
+			private static Gear AsCommlink(Character character, XmlNode node)
+			{
+				Commlink commlink = new Commlink(character);
+				commlink.Load(node);
+				return commlink;
+			}
+
+			private static Gear AsOperatingSystem(Character character, XmlNode node)
+			{
+				OperatingSystem system = new OperatingSystem(character);
+				system.Load(node);
+				return system;
+			}
+
+			private static string Loaded(string dataName, string savedName, string savedCategory,
+				Func<Character, XmlNode, Gear> load = null)
+			{
+				load = load ?? AsGear;
 				Character character = new Character();
 				XmlDocument data = XmlManager.Instance.Load("gear.xml");
 				string record = "/chummer/gears/gear[name = " + XPathLiteral.Of(dataName) + "]";
@@ -96,10 +128,10 @@ namespace Chummer.GoldenMaster.Tests
 				string saved = save.SelectSingleNode("gear/name").InnerText
 					+ " / " + save.SelectSingleNode("gear/category").InnerText;
 
-				Gear loaded = new Gear(character);
+				Gear loaded;
 				try
 				{
-					loaded.Load(save.DocumentElement);
+					loaded = load(character, save.DocumentElement);
 				}
 				catch (Exception exception)
 				{
