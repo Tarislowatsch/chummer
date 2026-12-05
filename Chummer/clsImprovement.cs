@@ -1838,7 +1838,13 @@ namespace Chummer
 				// Check for Initiative modifiers.
 				if (NodeExists(nodBonus, "initiative"))
 				{
-					CreateImprovement("", objImprovementSource, strSourceName, Improvement.ImprovementType.Initiative, strUnique, ValueToInt(nodBonus["initiative"].InnerText, intRating));
+					string strUseUnique = strUnique;
+					if (nodBonus["initiative"].Attributes["precedence"] != null)
+						strUseUnique = "precedence" + nodBonus["initiative"].Attributes["precedence"].InnerText;
+
+					CreateImprovement("", objImprovementSource, strSourceName,
+						Improvement.ImprovementType.Initiative, strUseUnique,
+						ValueToInt(nodBonus["initiative"].InnerText, intRating));
 				}
 
 				// Check for Initiative Pass modifiers. Only the highest one ever applies.

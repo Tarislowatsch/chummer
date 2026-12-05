@@ -29,9 +29,9 @@ namespace Chummer.GoldenMaster.Tests
 				{ "spell category precedence0 with mentor, house rule", "5" },
 				{ "initiative precedence1 below ungrouped", "3" },
 				// - Boosted Reflexes 2 and Infected: Nosferatu, their initiative nodes from the data
-				{ "initiative unique name, precedence 1", "" },
+				{ "initiative unique name, precedence 1", "precedence1" },
 				{ "initiative unique name, no precedence", "" },
-				{ "initiative Boosted Reflexes 2 and Nosferatu", "5" },
+				{ "initiative Boosted Reflexes 2 and Nosferatu", "3" },
 			};
 
 		[Fact]
