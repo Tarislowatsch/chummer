@@ -2252,10 +2252,10 @@
 				<weaponname />
 				<location />
 				<ranges>
-					<short />
-					<medium />
-					<long />
-					<extreme />
+					<short>0-16</short>
+					<medium>17-32</medium>
+					<long>33-48</long>
+					<extreme>49-80</extreme>
 				</ranges>
 				<currentammo />
 				<ammoslot1 />
@@ -2289,10 +2289,10 @@
 				<weaponname />
 				<location />
 				<ranges>
-					<short />
-					<medium />
-					<long />
-					<extreme />
+					<short>0-16</short>
+					<medium>17-32</medium>
+					<long>33-48</long>
+					<extreme>49-80</extreme>
 				</ranges>
 				<currentammo />
 				<ammoslot1 />

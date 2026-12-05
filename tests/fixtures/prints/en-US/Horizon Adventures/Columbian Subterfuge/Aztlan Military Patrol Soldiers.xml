@@ -2475,10 +2475,10 @@
 				<weaponname />
 				<location />
 				<ranges>
-					<short />
-					<medium />
-					<long />
-					<extreme />
+					<short>20-70</short>
+					<medium>71-150</medium>
+					<long>151-450</long>
+					<extreme>451-1500</extreme>
 				</ranges>
 				<currentammo />
 				<ammoslot1 />

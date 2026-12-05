@@ -2314,9 +2314,9 @@
 				</accessories>
 				<ranges>
 					<short>0-5</short>
-					<medium>6-15</medium>
-					<long>16-30</long>
-					<extreme>31-50</extreme>
+					<medium>6-20</medium>
+					<long>21-40</long>
+					<extreme>41-60</extreme>
 				</ranges>
 				<currentammo />
 				<ammoslot1 />
