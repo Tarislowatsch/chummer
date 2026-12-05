@@ -43,7 +43,8 @@ namespace Chummer.GoldenMaster.Tests
 
 				Gear program = commlink.Children.Single();
 				Assert.Equal("Analyze", program.Name);
-				Assert.Equal(new string[0], program.Children.Select(child => child.Name).ToArray());
+				Assert.Equal(new[] { "Copy Protection", "Registration" },
+					program.Children.Select(child => child.Name).ToArray());
 			}
 			finally
 			{

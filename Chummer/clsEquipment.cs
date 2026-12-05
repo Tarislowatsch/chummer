@@ -12020,7 +12020,8 @@ namespace Chummer
 				}
 
 				XmlDocument objXmlGearDocument = XmlManager.Instance.Load("gear.xml");
-				CreateChildren(objXmlGearDocument, objXmlGear, this, objNode, objCharacter, blnCreateChildren);
+				// A commlink is never hacked: frmSelectGear hides that box for its categories.
+				CreateChildren(objXmlGearDocument, objXmlGear, this, objNode, objCharacter, false);
 			}
 
 			// Add the Copy Protection and Registration plugins to the Matrix program. This does not apply if Unwired is not enabled, Hacked is selected, or this is a Suite being added (individual programs will add it to themselves).
