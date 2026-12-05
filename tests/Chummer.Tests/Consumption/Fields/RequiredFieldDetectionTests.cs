@@ -251,6 +251,28 @@ namespace Chummer.Tests.Consumption.Fields
 					"_name = objXmlSample[\"name\"].InnerText;"));
 		}
 
+		// - a read through a member can make a field required just like an indexer read
+		[Fact]
+		public void AddingAReadThroughAMemberChangesTheFingerprint()
+		{
+			Assert.NotEqual(
+				FingerprintOf("_name = objXmlSample[\"name\"].InnerText;"),
+				FingerprintOf(
+					"_name = objXmlSample[\"name\"].InnerText;",
+					"_parent = objXmlSample.ParentNode[\"name\"].InnerText;"));
+		}
+
+		[Fact]
+		public void ALineWithoutTheParameterDoesNotChangeTheFingerprint()
+		{
+			Assert.Equal(
+				FingerprintOf("_name = objXmlSample[\"name\"].InnerText;"),
+				FingerprintOf(
+					"_name = objXmlSample[\"name\"].InnerText;",
+					"_count = objXmlSamples.Count;",
+					"_node = _objXmlSample;"));
+		}
+
 		// - a read moved into a try relaxes the contract without touching the read itself
 		[Fact]
 		public void WrappingAReadInTryChangesTheFingerprint()
@@ -288,6 +310,24 @@ namespace Chummer.Tests.Consumption.Fields
 				"	public void Create(",
 				"		XmlNode objXmlSample)",
 				"	{",
+				"		_name = objXmlSample[\"name\"].InnerText;",
+				"	}",
+				"}",
+			};
+
+			Assert.Equal(
+				FingerprintOf("_name = objXmlSample[\"name\"].InnerText;"),
+				RequiredFields.FingerprintsIn(SourceLines.Of(lines))["Sample"]);
+		}
+
+		[Fact]
+		public void ASignatureSharingItsLineWithTheBraceIsNotFingerprinted()
+		{
+			string[] lines =
+			{
+				"public class Sample",
+				"{",
+				"	public void Create(XmlNode objXmlSample) {",
 				"		_name = objXmlSample[\"name\"].InnerText;",
 				"	}",
 				"}",

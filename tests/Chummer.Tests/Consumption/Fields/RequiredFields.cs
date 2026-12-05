@@ -217,7 +217,7 @@ namespace Chummer.Tests.Consumption.Fields
 		public static IReadOnlyList<RequiredFieldRule> Rules => DeclaredRules.Value;
 
 		// - the rule table drifts permissive only: a dropped field stays green, nobody checks it
-		// - so this hashes, per class, every read of the Create parameter plus the try/catch around it
+		// - so it hashes every line naming the Create parameter plus the try/catch around it
 		// - a changed hash means the rule wants re-deriving against the changed method
 		public static IReadOnlyDictionary<string, string> EntityCreateFingerprints()
 		{
@@ -240,8 +240,8 @@ namespace Chummer.Tests.Consumption.Fields
 
 			foreach (EntityTypes.CreateMethod method in EntityTypes.CreateMethodsIn(source))
 			{
-				AddFingerprint(fingerprints, method.ClassName,
-					SourceLines.Fingerprint(NodeReadsIn(source, method.LineIndex, method.Parameter)));
+				AddFingerprint(fingerprints, method.ClassName, SourceLines.Fingerprint(
+					ParameterLinesIn(source, method.LineIndex, method.Parameter)));
 			}
 
 			return fingerprints;
@@ -261,15 +261,20 @@ namespace Chummer.Tests.Consumption.Fields
 			fingerprints.Add(className, fingerprint);
 		}
 
-		// - the lines inside one Create that its required-field rule was read off
+		// - any mention, not just param[: a read through a member or an alias starts there too
 		// - extent by brace depth: a nested type or lambda cannot end the method early
-		private static IEnumerable<string> NodeReadsIn(SourceLines source, int signatureLine, string parameter)
+		// - the signature names the parameter as well: lines up to its opening brace are skipped
+		private static IEnumerable<string> ParameterLinesIn(SourceLines source, int signatureLine,
+			string parameter)
 		{
-			Regex read = new Regex(@"\b" + Regex.Escape(parameter) + @"\s*\[");
+			Regex mention = new Regex(@"\b" + Regex.Escape(parameter) + @"\b");
+			SourceLines method = source.BlockFrom(signatureLine);
+			int body = Array.FindIndex(method.Bare, line => line.IndexOf('{') >= 0) + 1;
 
-			return source.BlockFrom(signatureLine).Code
+			return method.Code.Skip(body)
 				.Select(line => line.Trim())
-				.Where(line => read.IsMatch(line) || line == "try" || line.StartsWith("catch", StringComparison.Ordinal))
+				.Where(line => mention.IsMatch(line) || line == "try"
+					|| line.StartsWith("catch", StringComparison.Ordinal))
 				.Select(line => Regex.Replace(line, @"\s+", " "));
 		}
 
