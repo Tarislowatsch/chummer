@@ -251,6 +251,27 @@ namespace Chummer.Tests.Consumption.Fields
 					"_name = objXmlSample[\"name\"].InnerText;"));
 		}
 
+		// - a read through a member can make a field required just like an indexer read
+		[Fact]
+		public void AddingAReadThroughAMemberChangesTheFingerprint()
+		{
+			Assert.NotEqual(
+				FingerprintOf("_name = objXmlSample[\"name\"].InnerText;"),
+				FingerprintOf(
+					"_name = objXmlSample[\"name\"].InnerText;",
+					"_parent = objXmlSample.ParentNode[\"name\"].InnerText;"));
+		}
+
+		[Fact]
+		public void ALineWithoutTheParameterDoesNotChangeTheFingerprint()
+		{
+			Assert.Equal(
+				FingerprintOf("_name = objXmlSample[\"name\"].InnerText;"),
+				FingerprintOf(
+					"_name = objXmlSample[\"name\"].InnerText;",
+					"_count = objXmlSamples.Count;"));
+		}
+
 		// - a read moved into a try relaxes the contract without touching the read itself
 		[Fact]
 		public void WrappingAReadInTryChangesTheFingerprint()
