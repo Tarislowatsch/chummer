@@ -240,8 +240,8 @@ namespace Chummer.Tests.Consumption.Fields
 
 			foreach (EntityTypes.CreateMethod method in EntityTypes.CreateMethodsIn(source))
 			{
-				AddFingerprint(fingerprints, method.ClassName,
-					SourceLines.Fingerprint(NodeReadsIn(source, method.LineIndex, method.Parameter)));
+				AddFingerprint(fingerprints, method.ClassName, SourceLines.Fingerprint(
+					ParameterLinesIn(source, method.LineIndex, method.Parameter)));
 			}
 
 			return fingerprints;
@@ -264,7 +264,8 @@ namespace Chummer.Tests.Consumption.Fields
 		// - any mention, not just param[: a read through a member or an alias starts there too
 		// - extent by brace depth: a nested type or lambda cannot end the method early
 		// - the signature names the parameter as well: lines up to its opening brace are skipped
-		private static IEnumerable<string> NodeReadsIn(SourceLines source, int signatureLine, string parameter)
+		private static IEnumerable<string> ParameterLinesIn(SourceLines source, int signatureLine,
+			string parameter)
 		{
 			Regex mention = new Regex(@"\b" + Regex.Escape(parameter) + @"\b");
 			SourceLines method = source.BlockFrom(signatureLine);
