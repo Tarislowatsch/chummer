@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
@@ -17,9 +18,11 @@ namespace Chummer.GoldenMaster.Tests
 			"en-us | Hammerli 620S | Heavy Pistols, Hammerli 620S, 317, Light Pistols",
 			"en-us | Ares Predator IV | , Ares Predator IV, 317, Heavy Pistols",
 			"en-us | Unknown Blaster | , Unknown Blaster, 317, Unknown Pistols",
+			"en-us | Say \"Hi\" | , Say \"Hi\", 317, Say \"Pistols\"",
 			"de | Hammerli 620S | Heavy Pistols, Hammerli 620S, 362, Leichte Pistolen",
 			"de | Ares Predator IV | , Ares Predator IV, 362, Schwere Pistolen",
 			"de | Unknown Blaster | , Unknown Blaster, 317, Unknown Pistols",
+			"de | Say \"Hi\" | , Say \"Hi\", 317, Say \"Pistols\"",
 		};
 
 		[Fact]
@@ -43,6 +46,8 @@ namespace Chummer.GoldenMaster.Tests
 					Loaded("Ares Predator IV", null, null),
 					// - a custom weapon gone from the data: neither the item nor its category resolves
 					Loaded("Ares Predator IV", "Unknown Blaster", "Unknown Pistols"),
+					// - custom data or an edited save may put a quote into a name
+					Loaded("Ares Predator IV", "Say \"Hi\"", "Say \"Pistols\""),
 				};
 			}
 
@@ -61,7 +66,15 @@ namespace Chummer.GoldenMaster.Tests
 					save.SelectSingleNode("weapon/category").InnerText = savedCategory;
 
 				Weapon loaded = new Weapon(character);
-				loaded.Load(save.DocumentElement);
+				try
+				{
+					loaded.Load(save.DocumentElement);
+				}
+				catch (Exception exception)
+				{
+					return (savedName ?? dataName) + " | throws " + exception.GetType().Name;
+				}
+
 				string range = Saved(loaded).SelectSingleNode("weapon/range").InnerText;
 				return (savedName ?? dataName) + " | " + range
 					+ ", " + loaded.DisplayNameShort + ", " + loaded.Page + ", " + loaded.DisplayCategory;

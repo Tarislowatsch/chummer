@@ -4573,7 +4573,8 @@ namespace Chummer
 			if (blnTranslated || blnRangeMissing)
 			{
 				XmlDocument objXmlDocument = XmlManager.Instance.Load("weapons.xml");
-				XmlNode objWeaponNode = objXmlDocument.SelectSingleNode("/chummer/weapons/weapon[name = \"" + _strName + "\"]");
+				XmlNode objWeaponNode = objXmlDocument.SelectSingleNode(
+					"/chummer/weapons/weapon[name = " + XPathLiteral.Of(_strName) + "]");
 				if (objWeaponNode != null)
 				{
 					if (blnRangeMissing && objWeaponNode["range"] != null)
@@ -4587,7 +4588,7 @@ namespace Chummer
 				if (blnTranslated)
 				{
 					objWeaponNode = objXmlDocument.SelectSingleNode(
-						"/chummer/categories/category[. = \"" + _strCategory + "\"]");
+						"/chummer/categories/category[. = " + XPathLiteral.Of(_strCategory) + "]");
 					if (objWeaponNode != null)
 					{
 						if (objWeaponNode.Attributes["translate"] != null)
