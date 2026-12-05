@@ -65,7 +65,11 @@ namespace Chummer.Tests.Localization
 		[Fact]
 		public void EmptyRuleFlagsOnlyTheEmptyTexts()
 		{
-			Assert.Equal(new[] { "de spells.xml spells/spell: Empty -> []", "de spells.xml spells/spell: Blank -> []" },
+			Assert.Equal(new[]
+				{
+					"de spells.xml spells/spell: Empty -> []",
+					"de spells.xml spells/spell: Blank -> []",
+				},
 				Displays(RuleCases, rule: TranslationTextTests.IsEmpty));
 		}
 
