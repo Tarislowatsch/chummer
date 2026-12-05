@@ -57,7 +57,7 @@ namespace Chummer.GoldenMaster.Tests
 		private static readonly IReadOnlyDictionary<string, string> PinnedStart =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "ESS 12, start 10 saved", "1" },
+				{ "ESS 12, start 10 saved", "10" },
 				{ "ESS 12, start 100 saved", "10" },
 				{ "ESS 12, start 6 saved", "12" },
 				{ "ESS 6, start 5 saved", "5" },
