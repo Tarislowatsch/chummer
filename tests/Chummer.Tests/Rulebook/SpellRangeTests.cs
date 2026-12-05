@@ -12,10 +12,6 @@ namespace Chummer.Tests.Rulebook
 		private static readonly IReadOnlyDictionary<string, string> KnownUnusualRanges =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "Improved Polar Fog", "LOS(A)" },
-				{ "Insulate", "LOS(A)" },
-				{ "Pack Snow", "LOS(A)" },
-				{ "Polar Fog", "LOS(A)" },
 			};
 
 		[Fact]
@@ -32,8 +28,7 @@ namespace Chummer.Tests.Rulebook
 			{
 				{ "LOI", 4 },
 				{ "LOS", 75 },
-				{ "LOS (A)", 73 },
-				{ "LOS(A)", 4 },
+				{ "LOS (A)", 77 },
 				{ "T", 94 },
 				{ "T (A)", 3 },
 			};

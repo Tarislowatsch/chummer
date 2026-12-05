@@ -2984,7 +2984,7 @@
 			<descriptor />
 			<category>Manipulation</category>
 			<type>P</type>
-			<range>LOS(A)</range>
+			<range>LOS (A)</range>
 			<damage>0</damage>
 			<duration>S</duration>
 			<dv>(F/2)-1</dv>
@@ -2996,7 +2996,7 @@
 			<descriptor>Physical</descriptor>
 			<category>Manipulation</category>
 			<type>P</type>
-			<range>LOS(A)</range>
+			<range>LOS (A)</range>
 			<damage>0</damage>
 			<duration>P</duration>
 			<dv>(F/2)+4</dv>
@@ -3020,7 +3020,7 @@
 			<descriptor>Realistic, Single-Sense, Area</descriptor>
 			<category>Illusion</category>
 			<type>M</type>
-			<range>LOS(A)</range>
+			<range>LOS (A)</range>
 			<damage>0</damage>
 			<duration>S</duration>
 			<dv>(F/2)-1</dv>
@@ -3032,7 +3032,7 @@
 			<descriptor>Realistic, Single-Sense, Area</descriptor>
 			<category>Illusion</category>
 			<type>P</type>
-			<range>LOS(A)</range>
+			<range>LOS (A)</range>
 			<damage>0</damage>
 			<duration>S</duration>
 			<dv>(F/2)+1</dv>
