@@ -759,9 +759,6 @@ namespace Chummer
 			try
 			{
 				_decEssenceAtSpecialStart = Convert.ToDecimal(objXmlCharacter["essenceatspecialstart"].InnerText, GlobalOptions.Instance.CultureInfo);
-				// fix to work around a mistake made when saving decimal values in previous versions.
-				if (_decEssenceAtSpecialStart > EssenceMaximum)
-					_decEssenceAtSpecialStart /= 10;
 			}
 			catch
 			{
@@ -1135,6 +1132,11 @@ namespace Chummer
 			_attRES.Load(objXmlCharacter);
 			objXmlCharacter = objXmlDocument.SelectSingleNode("/character/attributes/attribute[name = \"ESS\"]");
 			_attESS.Load(objXmlCharacter);
+
+			// - older versions saved some starts ten times too high
+			// - the bound stays at 6 or more: a smaller maximum still saves the default 6
+			if (_decEssenceAtSpecialStart > Math.Max(EssenceMaximum, DefaultEssenceAtSpecialStart))
+				_decEssenceAtSpecialStart /= 10;
 
 			// - finishing creation raised MAG/RES by a penalty counted from 6
 			// - a save with the marker counts the penalty from the maximum

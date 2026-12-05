@@ -47,8 +47,25 @@ namespace Chummer.GoldenMaster.Tests
 				{ "old save, ESS 2, created, start 2 saved", "MAG 5, RES 1" },
 				{ "old save, ESS 2, in creation", "MAG 5, RES 1" },
 				{ "old save, ESS 6, created", "MAG 5, RES 1" },
+				// - above ESS 6 nothing is migrated: the Essence at finishing is not in the save
 				{ "old save, ESS 12, created", "MAG 5, RES 1" },
 				{ "ESS 2, finished now, saved and loaded", "MAG 5, RES 1" },
+			};
+
+		// - "<case> -> EssenceAtSpecialStart after the load"
+		// - older versions saved some starts ten times too high
+		private static readonly IReadOnlyDictionary<string, string> PinnedStart =
+			new Dictionary<string, string>(StringComparer.Ordinal)
+			{
+				{ "ESS 12, start 10 saved", "10" },
+				{ "ESS 12, start 100 saved", "10" },
+				{ "ESS 12, start 6 saved", "12" },
+				{ "ESS 6, start 5 saved", "5" },
+				{ "ESS 6, start 55 saved", "5.5" },
+				{ "ESS 6, custom EssenceMax +2, start 7 saved", "7" },
+				{ "ESS 2, start 6 saved", "2" },
+				{ "ESS 2, start 20 saved", "2" },
+				{ "ESS 2, start 5 saved", "5" },
 			};
 
 		[Fact]
@@ -97,6 +114,31 @@ namespace Chummer.GoldenMaster.Tests
 			PinnedLines.AssertEqual("Loaded MAG/RES differ from the pin", PinnedLoad, actual);
 		}
 
+		[Fact]
+		public void TheLoadKeepsASavedStartBelowTheMaximum()
+		{
+			Dictionary<string, string> actual =
+				new Dictionary<string, string>(StringComparer.Ordinal);
+			try
+			{
+				actual.Add("ESS 12, start 10 saved", LoadedStart(12, "10"));
+				actual.Add("ESS 12, start 100 saved", LoadedStart(12, "100"));
+				actual.Add("ESS 12, start 6 saved", LoadedStart(12, "6"));
+				actual.Add("ESS 6, start 5 saved", LoadedStart(6, "5"));
+				actual.Add("ESS 6, start 55 saved", LoadedStart(6, "55"));
+				actual.Add("ESS 6, custom EssenceMax +2, start 7 saved", LoadedStart(6, "7", 2));
+				actual.Add("ESS 2, start 6 saved", LoadedStart(2, "6"));
+				actual.Add("ESS 2, start 20 saved", LoadedStart(2, "20"));
+				actual.Add("ESS 2, start 5 saved", LoadedStart(2, "5"));
+			}
+			finally
+			{
+				File.Delete(SavePath);
+			}
+
+			PinnedLines.AssertEqual("Loaded start differs from the pin", PinnedStart, actual);
+		}
+
 		private static Character WithEssence(int essenceMaximum, int essenceChange)
 		{
 			Character character = new Character();
@@ -131,7 +173,8 @@ namespace Chummer.GoldenMaster.Tests
 		}
 
 		// - the fixture saves no essenceatspecialstart, like every other fixture
-		private static void Saved(int maximum, bool created, string start, bool resonance)
+		private static void Saved(int maximum, bool created, string start, bool resonance,
+			int essenceMaxBonus = 0)
 		{
 			XmlDocument save = new XmlDocument();
 			save.Load(Path.Combine(Fixtures.CharactersDir, "examples", "Combat Mage.chum"));
@@ -146,6 +189,17 @@ namespace Chummer.GoldenMaster.Tests
 			if (start != null)
 				character.AppendChild(save.CreateElement("essenceatspecialstart"))
 					.InnerText = start;
+			if (essenceMaxBonus != 0)
+			{
+				Improvement bonus = new Improvement();
+				bonus.ImproveType = Improvement.ImprovementType.EssenceMax;
+				bonus.ImproveSource = Improvement.ImprovementSource.Custom;
+				bonus.SourceName = "probe";
+				bonus.Value = essenceMaxBonus;
+				bonus.Custom = true;
+				save.SelectSingleNode("/character/improvements").AppendChild(
+					save.ImportNode(ProbeObjects.Saved(bonus.Save).DocumentElement, true));
+			}
 			save.Save(SavePath);
 		}
 
@@ -153,6 +207,12 @@ namespace Chummer.GoldenMaster.Tests
 		{
 			Saved(maximum, created, start, resonance);
 			return Values(LoadedCharacter());
+		}
+
+		private static string LoadedStart(int maximum, string start, int essenceMaxBonus = 0)
+		{
+			Saved(maximum, true, start, false, essenceMaxBonus);
+			return LoadedCharacter().EssenceAtSpecialStart.ToString(CultureInfo.InvariantCulture);
 		}
 
 		private static string Reloaded(int essenceMaximum)
