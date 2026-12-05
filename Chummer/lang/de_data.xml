@@ -21061,7 +21061,7 @@
 				<specs>
 					<spec translate="Sturmkanonen">Assault Cannons</spec>
 					<spec translate="Granatwerfer">Grenade Launchers</spec>
-					<spec translate="Granatwerfer">Guided Missiles</spec>
+					<spec translate="Lenkraketen">Guided Missiles</spec>
 					<spec translate="Maschinengewehre">Machine Guns</spec>
 					<spec translate="Raketenwerfer">Rocket Launchers</spec>
 				</specs>
@@ -22332,7 +22332,6 @@
 					<spec translate="Kleinasien">Asia - Minor</spec>
 					<spec translate="Mittlerer Osten">Middle East</spec>
 					<spec translate="Australien">Australia</spec>
-					<spec translate="Politics">Politics</spec>
 				</specs>
 			</skill>
 			<skill>

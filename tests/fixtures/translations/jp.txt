@@ -3898,7 +3898,6 @@ skills.xml /knowledgeskills/skill[Politics]/specs/spec[Asia - Pacific] @translat
 skills.xml /knowledgeskills/skill[Politics]/specs/spec[Asia - Minor] @translate = 中央アジア
 skills.xml /knowledgeskills/skill[Politics]/specs/spec[Middle East] @translate = 中東
 skills.xml /knowledgeskills/skill[Politics]/specs/spec[Australia] @translate = オーストラリア
-skills.xml /knowledgeskills/skill[Politics]/specs/spec[Politics] @translate = 政治
 skills.xml /knowledgeskills/skill[Literature] translate = 文学
 skills.xml /knowledgeskills/skill[Literature]/specs/spec[Science Fiction] @translate = SF
 skills.xml /knowledgeskills/skill[Literature]/specs/spec[Poetry] @translate = 詩

@@ -130,14 +130,19 @@ namespace Chummer.Tests.Kernel
 		// - throws on a missing base file: an empty view would leave its theories green on zero cases
 		public static IReadOnlyList<string> FilesWithPacks(IEnumerable<string> baseFileNames)
 		{
-			string[] names = baseFileNames.ToArray();
-			string missing = names.FirstOrDefault(name => !DataFilesWithPacks.Any(file => file.BaseFileName == name));
+			return DataFilesWithPacksOf(baseFileNames.ToArray()).Select(file => file.FilePath).ToArray();
+		}
+
+		// - as FilesWithPacks, for callers that also need the label
+		public static IReadOnlyList<DataFile> DataFilesWithPacksOf(params string[] baseFileNames)
+		{
+			string missing = baseFileNames.FirstOrDefault(
+				name => !DataFilesWithPacks.Any(file => file.BaseFileName == name));
 			if (missing != null)
 				throw new FileNotFoundException("No data file " + missing + " under Chummer/data", missing);
 
 			return DataFilesWithPacks
-				.Where(file => names.Contains(file.BaseFileName, StringComparer.Ordinal))
-				.Select(file => file.FilePath)
+				.Where(file => baseFileNames.Contains(file.BaseFileName, StringComparer.Ordinal))
 				.ToArray();
 		}
 

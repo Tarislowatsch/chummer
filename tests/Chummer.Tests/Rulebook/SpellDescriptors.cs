@@ -18,24 +18,16 @@ namespace Chummer.Tests.Rulebook
 
 		public static IEnumerable<string> MissingIn(XmlDocument spells)
 		{
-			return SpellsIn(spells)
+			return SpellData.SpellsIn(spells)
 				.Where(spell => CategoriesWithDescriptors.Contains(CategoryOf(spell)) && !HasDescriptor(spell))
-				.Select(spell => spell["name"]?.InnerText ?? "(unnamed)");
+				.Select(SpellData.NameOf);
 		}
 
 		// - "<category>: with" or "<category>: without", one count per spell
 		public static IEnumerable<string> SidesIn(XmlDocument spells)
 		{
-			return SpellsIn(spells)
+			return SpellData.SpellsIn(spells)
 				.Select(spell => CategoryOf(spell) + ": " + (HasDescriptor(spell) ? "with" : "without"));
-		}
-
-		public static IReadOnlyList<XmlDocument> Data =>
-			DataPaths.FilesWithPacks("spells.xml").Select(Xml.Load).ToArray();
-
-		private static IEnumerable<XmlNode> SpellsIn(XmlDocument spells)
-		{
-			return spells.SelectNodes("/chummer/spells/spell").Cast<XmlNode>();
 		}
 
 		private static string CategoryOf(XmlNode spell)
