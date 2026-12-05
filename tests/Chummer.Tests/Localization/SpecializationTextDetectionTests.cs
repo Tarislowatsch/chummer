@@ -75,6 +75,16 @@ namespace Chummer.Tests.Localization
 			Assert.Equal("Revolver", SpecializationTexts.TranslationsOf(entries)["skills/Pistols/0"]);
 		}
 
+		// - a translation whose spec the English file lacks never reaches the list
+		[Fact]
+		public void ADroppedEntryIsIgnored()
+		{
+			TranslationReferences.Entry dropped = new TranslationReferences.Entry("de", "skills.xml",
+				TranslationReferences.Kind.Spec, "Pistols: Derringers", TranslationReferences.Outcome.Dropped);
+
+			Assert.Empty(SpecializationTexts.TranslationsOf(new[] { dropped }));
+		}
+
 		private static TranslationReferences.Entry SpecEntry(XmlNode target, string payload)
 		{
 			return new TranslationReferences.Entry("de", "skills.xml", TranslationReferences.Kind.Spec,
