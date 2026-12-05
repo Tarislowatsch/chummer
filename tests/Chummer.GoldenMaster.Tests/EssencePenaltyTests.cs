@@ -41,19 +41,21 @@ namespace Chummer.GoldenMaster.Tests
 		private static readonly IReadOnlyDictionary<string, string> PinnedLoad =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "ESS 2, created", "MAG 1, RES 1" },
-				{ "ESS 2, created, saved and loaded again", "MAG 1, RES 1" },
-				{ "ESS 2, created, RES instead of MAG", "MAG 5, RES 2" },
-				{ "ESS 2, created, start 2 saved", "MAG 5, RES 1" },
-				{ "ESS 2, in creation", "MAG 5, RES 1" },
-				{ "ESS 6, created", "MAG 5, RES 1" },
-				{ "ESS 12, created", "MAG 5, RES 1" },
+				{ "old save, ESS 2, created", "MAG 1, RES 1" },
+				{ "old save, ESS 2, created, saved and loaded again", "MAG 1, RES 1" },
+				{ "old save, ESS 2, created, RES instead of MAG", "MAG 5, RES 2" },
+				{ "old save, ESS 2, created, start 2 saved", "MAG 5, RES 1" },
+				{ "old save, ESS 2, in creation", "MAG 5, RES 1" },
+				{ "old save, ESS 6, created", "MAG 5, RES 1" },
+				{ "old save, ESS 12, created", "MAG 5, RES 1" },
+				{ "ESS 2, finished now, saved and loaded", "MAG 5, RES 1" },
 			};
 
 		[Fact]
 		public void ThePenaltyCountsFromTheMetatypeMaximum()
 		{
-			Dictionary<string, string> actual = new Dictionary<string, string>(StringComparer.Ordinal)
+			Dictionary<string, string> actual =
+				new Dictionary<string, string>(StringComparer.Ordinal)
 			{
 				{ "ESS 6", Penalty(WithEssence(6, 0)) },
 				{ "ESS 6, 2 lost", Penalty(WithEssence(6, -2)) },
@@ -73,16 +75,19 @@ namespace Chummer.GoldenMaster.Tests
 		[Fact]
 		public void AnOldCareerSaveLosesThePenaltyCountedFromSix()
 		{
-			Dictionary<string, string> actual = new Dictionary<string, string>(StringComparer.Ordinal);
+			Dictionary<string, string> actual =
+				new Dictionary<string, string>(StringComparer.Ordinal);
 			try
 			{
-				actual.Add("ESS 2, created", Loaded(2, true, null, false));
-				actual.Add("ESS 2, created, saved and loaded again", Reloaded());
-				actual.Add("ESS 2, created, RES instead of MAG", Loaded(2, true, null, true));
-				actual.Add("ESS 2, created, start 2 saved", Loaded(2, true, "2", false));
-				actual.Add("ESS 2, in creation", Loaded(2, false, null, false));
-				actual.Add("ESS 6, created", Loaded(6, true, null, false));
-				actual.Add("ESS 12, created", Loaded(12, true, null, false));
+				actual.Add("old save, ESS 2, created", Loaded(2, true, null, false));
+				actual.Add("old save, ESS 2, created, saved and loaded again", Reloaded(2));
+				actual.Add("old save, ESS 2, created, RES instead of MAG",
+					Loaded(2, true, null, true));
+				actual.Add("old save, ESS 2, created, start 2 saved", Loaded(2, true, "2", false));
+				actual.Add("old save, ESS 2, in creation", Loaded(2, false, null, false));
+				actual.Add("old save, ESS 6, created", Loaded(6, true, null, false));
+				actual.Add("old save, ESS 12, created", Loaded(12, true, null, false));
+				actual.Add("ESS 2, finished now, saved and loaded", Finished(2));
 			}
 			finally
 			{
@@ -126,7 +131,7 @@ namespace Chummer.GoldenMaster.Tests
 		}
 
 		// - the fixture saves no essenceatspecialstart, like every other fixture
-		private static string Loaded(int essenceMaximum, bool created, string savedStart, bool resonance)
+		private static void Saved(int maximum, bool created, string start, bool resonance)
 		{
 			XmlDocument save = new XmlDocument();
 			save.Load(Path.Combine(Fixtures.CharactersDir, "examples", "Combat Mage.chum"));
@@ -137,22 +142,40 @@ namespace Chummer.GoldenMaster.Tests
 			if (resonance)
 				Attribute(save, "RES")["value"].InnerText = "6";
 			Attribute(save, "ESS")["metatypemax"].InnerText =
-				essenceMaximum.ToString(CultureInfo.InvariantCulture);
-			if (savedStart != null)
-				character.AppendChild(save.CreateElement("essenceatspecialstart")).InnerText = savedStart;
+				maximum.ToString(CultureInfo.InvariantCulture);
+			if (start != null)
+				character.AppendChild(save.CreateElement("essenceatspecialstart"))
+					.InnerText = start;
 			save.Save(SavePath);
+		}
+
+		private static string Loaded(int maximum, bool created, string start, bool resonance)
+		{
+			Saved(maximum, created, start, resonance);
 			return Values(LoadedCharacter());
 		}
 
-		private static string Reloaded()
+		private static string Reloaded(int essenceMaximum)
 		{
+			Saved(essenceMaximum, true, null, false);
 			LoadedCharacter().Save();
+			return Values(LoadedCharacter());
+		}
+
+		// - like frmCreate: Created is set long after MAG, so the start keeps its default
+		private static string Finished(int essenceMaximum)
+		{
+			Saved(essenceMaximum, false, null, false);
+			Character character = LoadedCharacter();
+			character.Created = true;
+			character.Save();
 			return Values(LoadedCharacter());
 		}
 
 		private static XmlNode Attribute(XmlDocument save, string name)
 		{
-			return save.SelectSingleNode("/character/attributes/attribute[name = \"" + name + "\"]");
+			return save.SelectSingleNode(
+				"/character/attributes/attribute[name = \"" + name + "\"]");
 		}
 
 		private static Character LoadedCharacter()

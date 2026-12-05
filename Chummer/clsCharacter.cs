@@ -262,6 +262,8 @@ namespace Chummer
 
 			// <essenceatspecialstart />
 			objWriter.WriteElementString("essenceatspecialstart", _decEssenceAtSpecialStart.ToString(GlobalOptions.Instance.CultureInfo));
+			// <essencestartfrommaximum />
+			objWriter.WriteElementString("essencestartfrommaximum", bool.TrueString);
 
 			// <name />
 			objWriter.WriteElementString("name", _strName);
@@ -1135,16 +1137,18 @@ namespace Chummer
 			_attESS.Load(objXmlCharacter);
 
 			// - finishing creation raised MAG/RES by a penalty counted from 6
-			// - storing the maximum marks the save as migrated
-			if (_blnCreated && _decEssenceAtSpecialStart == DefaultEssenceAtSpecialStart
+			// - a save with the marker was finished without that penalty
+			bool blnOldSave =
+				objXmlDocument.SelectSingleNode("/character/essencestartfrommaximum") == null;
+			if (_blnCreated && blnOldSave
+				&& _decEssenceAtSpecialStart == DefaultEssenceAtSpecialStart
 				&& _attESS.MetatypeMaximum < DefaultEssenceAtSpecialStart)
 			{
-				int intExcess = Convert.ToInt32(DefaultEssenceAtSpecialStart) - _attESS.MetatypeMaximum;
+				int intExcess = (int)DefaultEssenceAtSpecialStart - _attESS.MetatypeMaximum;
 				if (_blnMAGEnabled)
 					_attMAG.Value -= intExcess;
 				if (_blnRESEnabled)
 					_attRES.Value -= intExcess;
-				_decEssenceAtSpecialStart = _attESS.MetatypeMaximum;
 			}
 
 			// A.I. Attributes.
