@@ -13,18 +13,6 @@ namespace Chummer.GoldenMaster.Tests
 		// - "<package>: <gear> under <holder>, parent <Parent>", read off the running code
 		private static readonly string[] KnownWrongParents =
 		{
-			"Iris Antivirus: Viral Resistance under Analyze, parent Iris Antivirus",
-			"Iris Antivirus: Viral Resistance under Purge, parent Iris Antivirus",
-			"Homewrecker: Shredder under Attack, parent Homewrecker",
-			"Homewrecker: Area under Attack, parent Homewrecker",
-			"Homewrecker: Armor Piercing under Attack, parent Homewrecker",
-			"Pocket Hacker: Pilot under Agent, parent Pocket Hacker",
-			"Pocket Hacker: Browse under Agent, parent Pocket Hacker",
-			"Pocket Hacker: Exploit under Agent, parent Pocket Hacker",
-			"Pocket Hacker: Stealth under Agent, parent Pocket Hacker",
-			"Singularity Seeker: Crashguard under Browse, parent Singularity Seeker",
-			"Singularity Seeker: Pilot under Agent, parent Singularity Seeker",
-			"Singularity Seeker: Browse under Agent, parent Singularity Seeker",
 		};
 
 		// - every gear package whose usegear nests a usegear, as measured in gear.xml

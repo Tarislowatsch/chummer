@@ -9925,7 +9925,7 @@ namespace Chummer
 					objChild.Cost10 = "0";
 					objChild.MinRating = intChildRating;
 					objChild.MaxRating = intChildRating;
-					objChild.Parent = this;
+					objChild.Parent = objParent;
 					objParent.Children.Add(objChild);
 
 					// Change the Capacity of the child if necessary.
