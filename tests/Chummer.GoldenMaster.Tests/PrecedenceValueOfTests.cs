@@ -19,14 +19,15 @@ namespace Chummer.GoldenMaster.Tests
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
 				// - High Pain Tolerance 2 against Damage Compensators 1 and Pain Resistance 2
-				{ "threshold offset precedence0 below ungrouped", "2" },
+				{ "threshold offset precedence0 below ungrouped", "3" },
 				{ "threshold offset precedence0 below ungrouped, house rule", "2" },
 				{ "threshold offset precedence0 above ungrouped", "3" },
-				{ "threshold offset precedence1 below ungrouped", "1" },
+				{ "threshold offset precedence1 below ungrouped", "2" },
+				{ "threshold offset precedence1 below ungrouped, house rule", "1" },
 				// - two foci (3, 1) and a mentor's +2 on the same category
-				{ "spell category precedence0 with mentor", "3" },
-				{ "spell category precedence0 with mentor, house rule", "3" },
-				{ "initiative precedence1 below ungrouped", "1" },
+				{ "spell category precedence0 with mentor", "5" },
+				{ "spell category precedence0 with mentor, house rule", "5" },
+				{ "initiative precedence1 below ungrouped", "3" },
 				// - Boosted Reflexes 2 and Infected: Nosferatu, their initiative nodes from the data
 				{ "initiative unique name, precedence 1", "" },
 				{ "initiative unique name, no precedence", "" },
@@ -49,6 +50,8 @@ namespace Chummer.GoldenMaster.Tests
 				ValueOf(Offset, null, false, Grouped("precedence0", 3), Ungrouped(1)));
 			actual.Add("threshold offset precedence1 below ungrouped",
 				ValueOf(Offset, null, false, Grouped("precedence1", 1), Ungrouped(2)));
+			actual.Add("threshold offset precedence1 below ungrouped, house rule",
+				ValueOf(Offset, null, true, Grouped("precedence1", 1), Ungrouped(2)));
 			actual.Add("initiative precedence1 below ungrouped",
 				ValueOf(Initiative, null, false, Grouped("precedence1", 1), Ungrouped(3)));
 
