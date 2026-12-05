@@ -18,7 +18,7 @@ namespace Chummer.Tests.Rulebook
 		public void EverySpellRangeHasAKnownForm()
 		{
 			PinReport.AssertEqual("Spell ranges outside the known forms", KnownUnusualRanges,
-				SpellRanges.UnknownIn(SpellRanges.Data));
+				SpellRanges.UnknownIn(SpellData.Files));
 		}
 
 		// - once the list above is empty, a selector that reads nothing would still pass
@@ -37,7 +37,7 @@ namespace Chummer.Tests.Rulebook
 		public void EveryRangeReachesItsMeasuredSpells()
 		{
 			PinReport.AssertEqual("Spells per range", PinnedRanges,
-				SpellRanges.Data.SelectMany(SpellRanges.RangesIn)
+				SpellData.Files.SelectMany(file => SpellRanges.RangesIn(file.Document))
 					.GroupBy(range => range, StringComparer.Ordinal)
 					.ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal));
 		}

@@ -52,14 +52,14 @@ namespace Chummer.Tests.Rulebook
 		public void EveryCategoryReachesItsMeasuredSpells()
 		{
 			PinReport.AssertEqual("Spells per category, with and without descriptor", PinnedSides,
-				SpellDescriptors.Data.SelectMany(SpellDescriptors.SidesIn)
+				SpellData.Files.SelectMany(file => SpellDescriptors.SidesIn(file.Document))
 					.GroupBy(side => side, StringComparer.Ordinal)
 					.ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal));
 		}
 
 		private static IEnumerable<string> Missing()
 		{
-			return SpellDescriptors.Data.SelectMany(SpellDescriptors.MissingIn);
+			return SpellData.Files.SelectMany(file => SpellDescriptors.MissingIn(file.Document));
 		}
 	}
 }

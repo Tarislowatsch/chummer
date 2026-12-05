@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Xml;
-using Chummer.Tests.Kernel;
 
 namespace Chummer.Tests.Rulebook
 {
@@ -16,26 +15,27 @@ namespace Chummer.Tests.Rulebook
 				"T", "T (A)", "LOS", "LOS (A)", "LOI",
 			};
 
-		// - spell name to its range, for every range outside the known forms
-		public static IReadOnlyDictionary<string, string> UnknownIn(IEnumerable<XmlDocument> spellFiles)
+		// - "<file>: <spell>" to its range, for every range outside the known forms
+		// - grouped: a name twice in one file must report, not throw
+		public static IReadOnlyDictionary<string, string> UnknownIn(
+			IEnumerable<SpellData.SpellFile> files)
 		{
-			return spellFiles.SelectMany(SpellsIn)
+			return files.SelectMany(UnknownIn)
+				.GroupBy(found => found.Key, found => found.Value, StringComparer.Ordinal)
+				.ToDictionary(group => group.Key, group => string.Join(", ", group), StringComparer.Ordinal);
+		}
+
+		private static IEnumerable<KeyValuePair<string, string>> UnknownIn(SpellData.SpellFile file)
+		{
+			return SpellData.SpellsIn(file.Document)
 				.Where(spell => !KnownForms.Contains(RangeOf(spell)))
-				.ToDictionary(spell => spell["name"]?.InnerText ?? "(unnamed)", RangeOf,
-					StringComparer.Ordinal);
+				.Select(spell => new KeyValuePair<string, string>(
+					file.Label + ": " + SpellData.NameOf(spell), RangeOf(spell)));
 		}
 
 		public static IEnumerable<string> RangesIn(XmlDocument spells)
 		{
-			return SpellsIn(spells).Select(RangeOf);
-		}
-
-		public static IReadOnlyList<XmlDocument> Data =>
-			DataPaths.FilesWithPacks("spells.xml").Select(Xml.Load).ToArray();
-
-		private static IEnumerable<XmlNode> SpellsIn(XmlDocument spells)
-		{
-			return spells.SelectNodes("/chummer/spells/spell").Cast<XmlNode>();
+			return SpellData.SpellsIn(spells).Select(RangeOf);
 		}
 
 		private static string RangeOf(XmlNode spell)
