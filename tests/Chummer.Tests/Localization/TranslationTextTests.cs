@@ -50,7 +50,7 @@ namespace Chummer.Tests.Localization
 		private static readonly IReadOnlyDictionary<string, int> PinnedTextCounts =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
-				{ "de", 7472 },
+				{ "de", 7442 },
 				{ "fr", 5709 },
 				{ "jp", 3127 },
 			};
