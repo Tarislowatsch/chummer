@@ -60,7 +60,9 @@ namespace Chummer
 		private int _intBurntStreetCred = 0;
 		private int _intNuyen = 0;
 		private int _intMaxAvail = 12;
-		private decimal _decEssenceAtSpecialStart = 6.0m;
+		// - saves store this default for MAG/RES the character started with
+		private const decimal DefaultEssenceAtSpecialStart = 6.0m;
+		private decimal _decEssenceAtSpecialStart = DefaultEssenceAtSpecialStart;
 
 		// General character info.
 		private string _strName = "";
@@ -260,6 +262,8 @@ namespace Chummer
 
 			// <essenceatspecialstart />
 			objWriter.WriteElementString("essenceatspecialstart", _decEssenceAtSpecialStart.ToString(GlobalOptions.Instance.CultureInfo));
+			// <essencestartfrommaximum />
+			objWriter.WriteElementString("essencestartfrommaximum", string.Empty);
 
 			// <name />
 			objWriter.WriteElementString("name", _strName);
@@ -1131,6 +1135,21 @@ namespace Chummer
 			_attRES.Load(objXmlCharacter);
 			objXmlCharacter = objXmlDocument.SelectSingleNode("/character/attributes/attribute[name = \"ESS\"]");
 			_attESS.Load(objXmlCharacter);
+
+			// - finishing creation raised MAG/RES by a penalty counted from 6
+			// - a save with the marker counts the penalty from the maximum
+			bool blnOldSave =
+				objXmlDocument.SelectSingleNode("/character/essencestartfrommaximum") == null;
+			if (_blnCreated && blnOldSave
+				&& _decEssenceAtSpecialStart == DefaultEssenceAtSpecialStart
+				&& _attESS.MetatypeMaximum < DefaultEssenceAtSpecialStart)
+			{
+				int intExcess = (int)DefaultEssenceAtSpecialStart - _attESS.MetatypeMaximum;
+				if (_blnMAGEnabled)
+					_attMAG.Value -= intExcess;
+				if (_blnRESEnabled)
+					_attRES.Value -= intExcess;
+			}
 
 			// A.I. Attributes.
 			try
@@ -3564,6 +3583,10 @@ namespace Chummer
 		{
 			get
 			{
+				// - the default means the metatype maximum: a Great Dragon starts at 12
+				// - a later gain at exactly 6 with another maximum reads wrong: accepted as rare
+				if (_decEssenceAtSpecialStart == DefaultEssenceAtSpecialStart)
+					return _attESS.MetatypeMaximum;
 				return _decEssenceAtSpecialStart;
 			}
 		}
