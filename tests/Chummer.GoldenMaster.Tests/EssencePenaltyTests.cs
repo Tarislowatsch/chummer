@@ -196,6 +196,7 @@ namespace Chummer.GoldenMaster.Tests
 				bonus.ImproveSource = Improvement.ImprovementSource.Custom;
 				bonus.SourceName = "probe";
 				bonus.Value = essenceMaxBonus;
+				bonus.Custom = true;
 				save.SelectSingleNode("/character/improvements").AppendChild(
 					save.ImportNode(ProbeObjects.Saved(bonus.Save).DocumentElement, true));
 			}
