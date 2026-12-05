@@ -20,12 +20,12 @@ namespace Chummer.Tests.Rulebook
 		public static IReadOnlyDictionary<string, string> UnknownIn(
 			IEnumerable<SpellData.SpellFile> files)
 		{
-			return files.SelectMany(UnknownIn)
+			return files.SelectMany(UnknownInFile)
 				.GroupBy(found => found.Key, found => found.Value, StringComparer.Ordinal)
 				.ToDictionary(group => group.Key, group => string.Join(", ", group), StringComparer.Ordinal);
 		}
 
-		private static IEnumerable<KeyValuePair<string, string>> UnknownIn(SpellData.SpellFile file)
+		private static IEnumerable<KeyValuePair<string, string>> UnknownInFile(SpellData.SpellFile file)
 		{
 			return SpellData.SpellsIn(file.Document)
 				.Where(spell => !KnownForms.Contains(RangeOf(spell)))
