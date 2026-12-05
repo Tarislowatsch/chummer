@@ -29,7 +29,7 @@ namespace Chummer.Tests.Localization
 			return repeated;
 		}
 
-		// - keyed by SpecKey, so any copy of skills.xml can be read against them
+		// - keyed by SpecKey, not by node
 		// - a later entry for the same spec wins: the merge sets the attribute again
 		public static Dictionary<string, string> TranslationsOf(
 			IEnumerable<TranslationReferences.Entry> entries)

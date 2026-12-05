@@ -220,7 +220,7 @@ namespace Chummer.Tests.Rulebook
 				.OrderBy(key => key, StringComparer.Ordinal);
 		}
 
-		// - public so the detection tests can drive it with hand-built items
+		// - public for the detection tests
 		// - a collection without a category contract has no picker filter to fall through
 		public static bool IsListed(XmlNode item, Declarations declared)
 		{
