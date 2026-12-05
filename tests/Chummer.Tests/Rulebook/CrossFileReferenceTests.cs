@@ -92,11 +92,6 @@ namespace Chummer.Tests.Rulebook
 			"Mine: RWE Gang Feng",
 			"Mine: NA Anti-Tank",
 			"Mine: KM-18 Zweihänder",
-			// Empty before the rule existed: no range was ever decided for these.
-			"Commlink: Stun Gas Deployment",
-			"Commlink: Small Explosive Device",
-			"Commlink: Flash-Pak",
-			"Commlink: Mini Flamethrower",
 		};
 
 		[Fact]
@@ -247,7 +242,7 @@ namespace Chummer.Tests.Rulebook
 				{ "vessel powers", 7 },
 				{ "weapon accessories", 152 },
 				{ "weapon mods", 357 },
-				{ "weapon range", 311 },
+				{ "weapon range", 315 },
 				{ "weapon range by category", 301 },
 				{ "weapon underbarrel", 14 },
 				{ "weapon useskill", 90 },
