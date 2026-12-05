@@ -50,8 +50,10 @@ namespace Chummer.GoldenMaster.Tests
 				+ " | unchanged, shown as Unknown Sensors, no record",
 			"de | Say \"Hi\" / Say \"Sensors\""
 				+ " | unchanged, shown as Say \"Sensors\", no record",
-			"de | Say \"Hi\" / Commlink | throws XPathException",
-			"de | Say \"Hi\" / Commlink Operating System | throws XPathException",
+			"de | Say \"Hi\" / Commlink"
+				+ " | unchanged, shown as Kommlink, no record",
+			"de | Say \"Hi\" / Commlink Operating System"
+				+ " | unchanged, shown as Betriebssysteme, no record",
 		};
 
 		[Fact]
