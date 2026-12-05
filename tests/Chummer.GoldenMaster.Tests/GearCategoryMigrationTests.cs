@@ -30,10 +30,10 @@ namespace Chummer.GoldenMaster.Tests
 				+ " | unchanged, shown as Unknown Sensors, no record",
 			"en-us | Say \"Hi\" / Say \"Sensors\""
 				+ " | unchanged, shown as Say \"Sensors\", no record",
-			"en-us | Say \"Hi\" / Commlink"
-				+ " | unchanged, shown as Commlink, no record",
-			"en-us | Say \"Hi\" / Commlink Operating System"
-				+ " | unchanged, shown as Commlink Operating System, no record",
+			"en-us | Say \"Hi\" / Say \"Links\""
+				+ " | unchanged, shown as Say \"Links\", no record",
+			"en-us | Say \"Hi\" / Say \"Systems\""
+				+ " | unchanged, shown as Say \"Systems\", no record",
 			"de | Mage Sight Goggles / Vision Sensors and Imaging Devices"
 				+ " | Mage Sight Goggles / Vision Enhancers"
 				+ ", shown as Optische Geräte, record",
@@ -50,10 +50,10 @@ namespace Chummer.GoldenMaster.Tests
 				+ " | unchanged, shown as Unknown Sensors, no record",
 			"de | Say \"Hi\" / Say \"Sensors\""
 				+ " | unchanged, shown as Say \"Sensors\", no record",
-			"de | Say \"Hi\" / Commlink"
-				+ " | unchanged, shown as Kommlink, no record",
-			"de | Say \"Hi\" / Commlink Operating System"
-				+ " | unchanged, shown as Betriebssysteme, no record",
+			"de | Say \"Hi\" / Say \"Links\""
+				+ " | unchanged, shown as Say \"Links\", no record",
+			"de | Say \"Hi\" / Say \"Systems\""
+				+ " | unchanged, shown as Say \"Systems\", no record",
 		};
 
 		[Fact]
@@ -87,8 +87,9 @@ namespace Chummer.GoldenMaster.Tests
 					// - custom data or an edited save may put a quote into a name
 					Loaded("Mage Sight Goggles", "Say \"Hi\"", "Say \"Sensors\""),
 					// - both hide Gear.Load with a copy of their own
-					Loaded("Sony Emperor", "Say \"Hi\"", null, AsCommlink),
-					Loaded("Vector Xim", "Say \"Hi\"", null, AsOperatingSystem),
+					// - Load is called directly: the class does not follow from the category
+					Loaded("Sony Emperor", "Say \"Hi\"", "Say \"Links\"", AsCommlink),
+					Loaded("Vector Xim", "Say \"Hi\"", "Say \"Systems\"", AsOperatingSystem),
 				};
 			}
 
