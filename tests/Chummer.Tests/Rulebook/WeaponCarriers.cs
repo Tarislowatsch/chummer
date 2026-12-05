@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using Chummer.Tests.Kernel;
+using Declarations = System.Collections.Generic.IReadOnlyDictionary<string,
+	System.Collections.Generic.IReadOnlyCollection<string>>;
 
 namespace Chummer.Tests.Rulebook
 {
@@ -67,13 +69,15 @@ namespace Chummer.Tests.Rulebook
 		// One reference that adds a weapon by name.
 		public sealed class Carry
 		{
-			public Carry(string scope, string ruleId, string name, string ownerWeapon, string source = null)
+			public Carry(string scope, string ruleId, string name, string ownerWeapon, string source = null,
+				bool carrierListed = true)
 			{
 				Scope = scope;
 				RuleId = ruleId;
 				Name = name;
 				OwnerWeapon = ownerWeapon;
 				Source = source;
+				CarrierListed = carrierListed;
 			}
 
 			public string Scope { get; }
@@ -87,11 +91,14 @@ namespace Chummer.Tests.Rulebook
 
 			// - <file>/<collection>/<name> of the top-level item holding the reference
 			public string Source { get; }
+
+			// - false when no picker lists the carrier: its category is undeclared
+			public bool CarrierListed { get; }
 		}
 
 		// - a base weapon needs a base carrier: without the pack nobody gets it
 		// - a pack weapon takes a carrier from the base or its own pack
-		// - a carrier inside a weapon counts once that weapon is reachable itself
+		// - a carrier counts once it is listed, or once its owning weapon is reachable
 		public static IEnumerable<Weapon> Unreachable(IReadOnlyList<Weapon> weapons, IReadOnlyList<Carry> carries,
 			IEnumerable<string> replaced = null)
 		{
@@ -107,7 +114,9 @@ namespace Chummer.Tests.Rulebook
 				foreach (Weapon weapon in weapons.Where(weapon => !reachable.Contains(weapon.Key)).ToArray())
 				{
 					if (carriesByName[weapon.Name].Any(carry => Adds(carry, weapon, rewritten)
-						&& (carry.OwnerWeapon == null || reachable.Contains(KeyOf(carry.Scope, carry.OwnerWeapon)))))
+						&& (carry.OwnerWeapon == null
+							? carry.CarrierListed
+							: reachable.Contains(KeyOf(carry.Scope, carry.OwnerWeapon)))))
 					{
 						reachable.Add(weapon.Key);
 						grew = true;
@@ -141,7 +150,10 @@ namespace Chummer.Tests.Rulebook
 		{
 			Dictionary<string, XmlDocument> bases = new Dictionary<string, XmlDocument>(StringComparer.Ordinal);
 			List<KeyValuePair<PackFiles.PackFile, XmlDocument>> packs = new List<KeyValuePair<PackFiles.PackFile, XmlDocument>>();
-			foreach (PackFiles.PackFile file in PackFiles.Paired())
+			HashSet<string> relevant = new HashSet<string>(Rules.Select(rule => rule.SourceFile),
+				StringComparer.OrdinalIgnoreCase) { WeaponsFile };
+			foreach (PackFiles.PackFile file in PackFiles.Paired()
+				.Where(file => relevant.Contains(file.BaseFileName)))
 			{
 				XmlDocument baseDocument;
 				if (!bases.TryGetValue(file.BaseFileName, out baseDocument))
@@ -165,14 +177,58 @@ namespace Chummer.Tests.Rulebook
 
 		private static IReadOnlyList<Carry> CarriesInData(IEnumerable<KeyValuePair<PackFiles.PackFile, XmlDocument>> packs)
 		{
-			List<Carry> carries = Rules.Select(rule => rule.SourceFile)
-				.Distinct(StringComparer.OrdinalIgnoreCase)
-				.SelectMany(fileName => CarriesIn(null, fileName, Xml.Load(Path.Combine(DataPaths.ChummerDataDir, fileName))))
-				.ToList();
+			List<Carry> carries = new List<Carry>();
+			foreach (string fileName in Rules.Select(rule => rule.SourceFile)
+				.Distinct(StringComparer.OrdinalIgnoreCase))
+			{
+				Declarations declared = BaseDeclarations(fileName);
+				XmlDocument document = Xml.Load(Path.Combine(DataPaths.ChummerDataDir, fileName));
+				carries.AddRange(CarriesIn(null, fileName, document, item => IsListed(item, declared)));
+			}
+
 			foreach (KeyValuePair<PackFiles.PackFile, XmlDocument> pack in packs)
-				carries.AddRange(CarriesIn(pack.Key.PackName, pack.Key.BaseFileName, pack.Value));
+			{
+				Declarations declared = CustomContent.CategoryContractsIn(pack.Key, pack.Value)
+					.ToDictionary(contract => contract.CollectionName, contract => contract.DeclaredCategories,
+						StringComparer.Ordinal);
+				carries.AddRange(CarriesIn(pack.Key.PackName, pack.Key.BaseFileName, pack.Value,
+					item => IsListed(item, declared)));
+			}
 
 			return carries;
+		}
+
+		// - collection -> declared categories, for the collections with a category contract
+		private static Declarations BaseDeclarations(string fileName)
+		{
+			return CategoryDeclarations.CategoryKeyedCollections()
+				.Select(testCase => CategoryDeclarations.ContractFor((string)testCase[0], (string)testCase[1]))
+				.Where(contract => string.Equals(Path.GetFileName(contract.FilePath), fileName,
+					StringComparison.OrdinalIgnoreCase))
+				.ToDictionary(contract => contract.CollectionName, contract => contract.DeclaredCategories,
+					StringComparer.Ordinal);
+		}
+
+		// - the carrier collections IsListed waves through: no category contract to check against
+		public static IEnumerable<string> CarrierCollectionsWithoutContract()
+		{
+			return Rules.Where(rule => !WeaponOwnedRules.Contains(rule.Id))
+				.Select(rule => new { rule.SourceFile, Collection = rule.SourceXPath.Split('/')[2] })
+				.Where(carrier => !BaseDeclarations(carrier.SourceFile).ContainsKey(carrier.Collection))
+				.Select(carrier => RuleCorpus.TableKey(carrier.SourceFile, carrier.Collection))
+				.Distinct(StringComparer.Ordinal)
+				.OrderBy(key => key, StringComparer.Ordinal);
+		}
+
+		// - public so the detection tests can drive it with hand-built items
+		// - a collection without a category contract has no picker filter to fall through
+		public static bool IsListed(XmlNode item, Declarations declared)
+		{
+			IReadOnlyCollection<string> categories;
+			if (!declared.TryGetValue(item.ParentNode.Name, out categories))
+				return true;
+
+			return item["category"] != null && categories.Contains(item["category"].InnerText);
 		}
 
 		// - Load writes the override's InnerXml over the base item
@@ -213,7 +269,8 @@ namespace Chummer.Tests.Rulebook
 		}
 
 		// - read off the nodes: Reference.ItemName names a vehicle or weapon inside a kit, not the kit
-		public static IEnumerable<Carry> CarriesIn(string scope, string fileName, XmlDocument document)
+		public static IEnumerable<Carry> CarriesIn(string scope, string fileName, XmlDocument document,
+			Func<XmlNode, bool> isListed = null)
 		{
 			IReadOnlyDictionary<XmlNode, string> weaponIds = WeaponIdsIn(document);
 			foreach (CrossFileReferences.ReferenceRule rule in Rules
@@ -231,7 +288,8 @@ namespace Chummer.Tests.Rulebook
 					if (WeaponOwnedRules.Contains(rule.Id))
 						weaponIds.TryGetValue(item, out owner);
 					yield return new Carry(scope, rule.Id, name, owner,
-						fileName + "/" + item.ParentNode.Name + "/" + item["name"]?.InnerText);
+						fileName + "/" + item.ParentNode.Name + "/" + item["name"]?.InnerText,
+						isListed == null || isListed(item));
 				}
 			}
 		}

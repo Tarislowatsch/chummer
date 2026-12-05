@@ -1,5 +1,8 @@
+using System.Collections.Generic;
 using System.Linq;
 using Chummer.Tests.Kernel;
+using Declarations = System.Collections.Generic.IReadOnlyDictionary<string,
+	System.Collections.Generic.IReadOnlyCollection<string>>;
 using Xunit;
 
 namespace Chummer.Tests.Rulebook
@@ -134,6 +137,63 @@ namespace Chummer.Tests.Rulebook
 
 			Assert.Equal(new[] { kept },
 				pack.SelectNodes("/chummer/weapons/weapon/name").Cast<System.Xml.XmlNode>().Select(name => name.InnerText));
+		}
+
+		// - the DocWagon CRT Air Unit sat in a misspelt vehicle category, yet "carried" its weapons
+		[Fact]
+		public void AnUnlistedCarrierDoesNotReachItsWeapon()
+		{
+			WeaponCarriers.Weapon weapon = CarrierOnly(null, "Gun", "vehicle weapons");
+
+			Assert.Single(Unreachable(new[] { weapon },
+				new WeaponCarriers.Carry(null, "vehicle weapons", "Gun", null, carrierListed: false)));
+			Assert.Empty(Unreachable(new[] { weapon },
+				new WeaponCarriers.Carry(null, "vehicle weapons", "Gun", null)));
+		}
+
+		// - a weapon carrier counts through its own reachability: carrier-only categories are unlisted
+		[Fact]
+		public void AnUnderbarrelIgnoresTheListingOfItsWeapon()
+		{
+			WeaponCarriers.Weapon[] weapons =
+			{
+				CarrierOnly(null, "Parent", "gear addweapon"),
+				CarrierOnly(null, "Child", "weapon underbarrel"),
+			};
+
+			Assert.Empty(Unreachable(weapons,
+				new WeaponCarriers.Carry(null, "weapon underbarrel", "Child", "Parent", carrierListed: false),
+				new WeaponCarriers.Carry(null, "gear addweapon", "Parent", null)));
+		}
+
+		[Theory]
+		[InlineData("<vehicle><name>Van</name><category>Cars</category></vehicle>", true)]
+		[InlineData("<vehicle><name>Van</name><category>Rotocraft</category></vehicle>", false)]
+		[InlineData("<vehicle><name>Van</name></vehicle>", false)]
+		public void ACarrierIsListedOnlyUnderADeclaredCategory(string vehicle, bool listed)
+		{
+			System.Xml.XmlNode item = Xml.Parse("<chummer><vehicles>" + vehicle + "</vehicles></chummer>")
+				.SelectSingleNode("/chummer/vehicles/vehicle");
+
+			Assert.Equal(listed, WeaponCarriers.IsListed(item, Declared("vehicles", "Cars")));
+		}
+
+		[Fact]
+		public void ACollectionWithoutCategoryContractIsListed()
+		{
+			System.Xml.XmlNode item = Xml
+				.Parse("<chummer><packs><pack><name>Kit</name></pack></packs></chummer>")
+				.SelectSingleNode("/chummer/packs/pack");
+
+			Assert.True(WeaponCarriers.IsListed(item, Declared("vehicles", "Cars")));
+		}
+
+		private static Declarations Declared(string collection, params string[] categories)
+		{
+			return new Dictionary<string, IReadOnlyCollection<string>>
+			{
+				{ collection, new HashSet<string>(categories) },
+			};
 		}
 
 		private static WeaponCarriers.Weapon CarrierOnly(string scope, string name, params string[] admittedBy)

@@ -75,6 +75,15 @@ namespace Chummer.Tests.Rulebook
 		{
 		};
 
+		// - WeaponCarriers.IsListed counts a carrier without contract as listed, unchecked
+		[Fact]
+		public void EveryCarrierCollectionHasACategoryContract()
+		{
+			FailureReport.AssertNoneInFull("These carrier collections have no category contract, "
+				+ "so no carrier there is checked for a picker that lists it",
+				WeaponCarriers.CarrierCollectionsWithoutContract().ToArray());
+		}
+
 		// - an empty rule set would leave every carrier-only weapon "unreachable" for the wrong reason
 		[Fact]
 		public void CarrierRulesCoverItemsVehiclesAndKits()
