@@ -135,7 +135,7 @@
 			<descriptor>Indirect, Elemental</descriptor>
 			<category>Combat</category>
 			<type>P</type>
-			<range>LOS (A)</range>
+			<range>T (A)</range>
 			<damage>P</damage>
 			<duration>I</duration>
 			<dv>(F/2)+4</dv>
