@@ -62,6 +62,7 @@ namespace Chummer.GoldenMaster.Tests
 				{ "ESS 12, start 6 saved", "12" },
 				{ "ESS 6, start 5 saved", "5" },
 				{ "ESS 6, start 55 saved", "5.5" },
+				{ "ESS 6, custom EssenceMax +2, start 7 saved", "7" },
 				{ "ESS 2, start 6 saved", "2" },
 				{ "ESS 2, start 20 saved", "2" },
 				{ "ESS 2, start 5 saved", "5" },
@@ -125,6 +126,7 @@ namespace Chummer.GoldenMaster.Tests
 				actual.Add("ESS 12, start 6 saved", LoadedStart(12, "6"));
 				actual.Add("ESS 6, start 5 saved", LoadedStart(6, "5"));
 				actual.Add("ESS 6, start 55 saved", LoadedStart(6, "55"));
+				actual.Add("ESS 6, custom EssenceMax +2, start 7 saved", LoadedStart(6, "7", 2));
 				actual.Add("ESS 2, start 6 saved", LoadedStart(2, "6"));
 				actual.Add("ESS 2, start 20 saved", LoadedStart(2, "20"));
 				actual.Add("ESS 2, start 5 saved", LoadedStart(2, "5"));
@@ -171,7 +173,8 @@ namespace Chummer.GoldenMaster.Tests
 		}
 
 		// - the fixture saves no essenceatspecialstart, like every other fixture
-		private static void Saved(int maximum, bool created, string start, bool resonance)
+		private static void Saved(int maximum, bool created, string start, bool resonance,
+			int essenceMaxBonus = 0)
 		{
 			XmlDocument save = new XmlDocument();
 			save.Load(Path.Combine(Fixtures.CharactersDir, "examples", "Combat Mage.chum"));
@@ -186,6 +189,16 @@ namespace Chummer.GoldenMaster.Tests
 			if (start != null)
 				character.AppendChild(save.CreateElement("essenceatspecialstart"))
 					.InnerText = start;
+			if (essenceMaxBonus != 0)
+			{
+				Improvement bonus = new Improvement();
+				bonus.ImproveType = Improvement.ImprovementType.EssenceMax;
+				bonus.ImproveSource = Improvement.ImprovementSource.Custom;
+				bonus.SourceName = "probe";
+				bonus.Value = essenceMaxBonus;
+				save.SelectSingleNode("/character/improvements").AppendChild(
+					save.ImportNode(ProbeObjects.Saved(bonus.Save).DocumentElement, true));
+			}
 			save.Save(SavePath);
 		}
 
@@ -195,9 +208,9 @@ namespace Chummer.GoldenMaster.Tests
 			return Values(LoadedCharacter());
 		}
 
-		private static string LoadedStart(int maximum, string start)
+		private static string LoadedStart(int maximum, string start, int essenceMaxBonus = 0)
 		{
-			Saved(maximum, true, start, false);
+			Saved(maximum, true, start, false, essenceMaxBonus);
 			return LoadedCharacter().EssenceAtSpecialStart.ToString(CultureInfo.InvariantCulture);
 		}
 
