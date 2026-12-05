@@ -144,7 +144,7 @@
 				<min>0</min>
 				<max>10</max>
 				<aug>10</aug>
-				<bp>30</bp>
+				<bp>175</bp>
 			</attribute>
 			<attribute>
 				<name>RES</name>
@@ -153,7 +153,7 @@
 				<min>0</min>
 				<max>5</max>
 				<aug>5</aug>
-				<bp>0</bp>
+				<bp>10</bp>
 			</attribute>
 			<attribute>
 				<name>ESS</name>

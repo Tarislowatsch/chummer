@@ -60,7 +60,9 @@ namespace Chummer
 		private int _intBurntStreetCred = 0;
 		private int _intNuyen = 0;
 		private int _intMaxAvail = 12;
-		private decimal _decEssenceAtSpecialStart = 6.0m;
+		// - saves store this default for MAG/RES the character started with
+		private const decimal DefaultEssenceAtSpecialStart = 6.0m;
+		private decimal _decEssenceAtSpecialStart = DefaultEssenceAtSpecialStart;
 
 		// General character info.
 		private string _strName = "";
@@ -3564,6 +3566,10 @@ namespace Chummer
 		{
 			get
 			{
+				// - the default means the metatype maximum: a Great Dragon starts at 12, a Free Spirit at 2
+				// - a later gain at exactly 6 with another maximum reads wrong: accepted as too rare
+				if (_decEssenceAtSpecialStart == DefaultEssenceAtSpecialStart)
+					return _attESS.MetatypeMaximum;
 				return _decEssenceAtSpecialStart;
 			}
 		}

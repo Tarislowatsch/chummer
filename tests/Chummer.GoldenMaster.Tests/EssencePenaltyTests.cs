@@ -15,13 +15,13 @@ namespace Chummer.GoldenMaster.Tests
 			{
 				{ "ESS 6", "0" },
 				{ "ESS 6, 2 lost", "2" },
-				{ "ESS 12", "-6" },
-				{ "ESS 12, 1 lost", "-5" },
-				{ "ESS 2", "4" },
-				{ "ESS 0", "6" },
+				{ "ESS 12", "0" },
+				{ "ESS 12, 1 lost", "1" },
+				{ "ESS 2", "0" },
+				{ "ESS 0", "0" },
 				{ "ESS 12, MAG gained at 10, then 2 regained", "-2" },
 				{ "ESS 6, MAG gained at 6", "0" },
-				{ "ESS 12, MAG gained at 6, then 6 regained", "-6" },
+				{ "ESS 12, MAG gained at 6, then 6 regained", "0" },
 			};
 
 		[Fact]

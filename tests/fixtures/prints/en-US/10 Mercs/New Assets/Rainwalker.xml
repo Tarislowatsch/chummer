@@ -142,10 +142,10 @@
 				<name>MAG</name>
 				<base>20</base>
 				<total>20</total>
-				<min>0</min>
+				<min>9</min>
 				<max>36</max>
 				<aug>36</aug>
-				<bp>525</bp>
+				<bp>825</bp>
 			</attribute>
 			<attribute>
 				<name>RES</name>
