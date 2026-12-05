@@ -12,9 +12,6 @@ namespace Chummer.Tests.Localization
 		private static readonly IReadOnlyDictionary<string, string> KnownRepeatedSpecializations =
 			new Dictionary<string, string>(StringComparer.Ordinal)
 			{
-				{ "de skills/Heavy Weapons: Granatwerfer", "Grenade Launchers, Guided Missiles" },
-				{ "fr knowledgeskills/Politics: Politique", "Political, Politics" },
-				{ "jp knowledgeskills/Politics: 政治", "Political, Politics" },
 			};
 
 		[Fact]
@@ -29,10 +26,10 @@ namespace Chummer.Tests.Localization
 		private static readonly IReadOnlyDictionary<string, int> PinnedSpecCounts =
 			new Dictionary<string, int>(StringComparer.Ordinal)
 			{
-				{ "de", 970 },
-				{ "en", 1000 },
-				{ "fr", 988 },
-				{ "jp", 943 },
+				{ "de", 969 },
+				{ "en", 999 },
+				{ "fr", 987 },
+				{ "jp", 942 },
 			};
 
 		[Fact]

@@ -8611,7 +8611,7 @@ skills.xml /skills/skill[Heavy Weapons] translate = Schwere Waffen
 skills.xml /skills/skill[Heavy Weapons] altpage = 148
 skills.xml /skills/skill[Heavy Weapons]/specs/spec[Assault Cannons] @translate = Sturmkanonen
 skills.xml /skills/skill[Heavy Weapons]/specs/spec[Grenade Launchers] @translate = Granatwerfer
-skills.xml /skills/skill[Heavy Weapons]/specs/spec[Guided Missiles] @translate = Granatwerfer
+skills.xml /skills/skill[Heavy Weapons]/specs/spec[Guided Missiles] @translate = Lenkraketen
 skills.xml /skills/skill[Heavy Weapons]/specs/spec[Machine Guns] @translate = Maschinengewehre
 skills.xml /skills/skill[Heavy Weapons]/specs/spec[Rocket Launchers] @translate = Raketenwerfer
 skills.xml /skills/skill[Industrial Mechanic] translate = Industriemechanik
@@ -9431,7 +9431,6 @@ skills.xml /knowledgeskills/skill[Politics]/specs/spec[Asia - Pacific] @translat
 skills.xml /knowledgeskills/skill[Politics]/specs/spec[Asia - Minor] @translate = Kleinasien
 skills.xml /knowledgeskills/skill[Politics]/specs/spec[Middle East] @translate = Mittlerer Osten
 skills.xml /knowledgeskills/skill[Politics]/specs/spec[Australia] @translate = Australien
-skills.xml /knowledgeskills/skill[Politics]/specs/spec[Politics] @translate = Politics
 skills.xml /knowledgeskills/skill[Literature] translate = Literatur
 skills.xml /knowledgeskills/skill[Literature]/specs/spec[Science Fiction] @translate = Science Fiction
 skills.xml /knowledgeskills/skill[Literature]/specs/spec[Poetry] @translate = Poesie
