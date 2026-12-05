@@ -47,8 +47,24 @@ namespace Chummer.GoldenMaster.Tests
 				{ "old save, ESS 2, created, start 2 saved", "MAG 5, RES 1" },
 				{ "old save, ESS 2, in creation", "MAG 5, RES 1" },
 				{ "old save, ESS 6, created", "MAG 5, RES 1" },
+				// - above ESS 6 nothing is migrated: the Essence at finishing is not in the save
 				{ "old save, ESS 12, created", "MAG 5, RES 1" },
 				{ "ESS 2, finished now, saved and loaded", "MAG 5, RES 1" },
+			};
+
+		// - "<case> -> EssenceAtSpecialStart after the load"
+		// - older versions saved some starts ten times too high
+		private static readonly IReadOnlyDictionary<string, string> PinnedStart =
+			new Dictionary<string, string>(StringComparer.Ordinal)
+			{
+				{ "ESS 12, start 10 saved", "1" },
+				{ "ESS 12, start 100 saved", "10" },
+				{ "ESS 12, start 6 saved", "12" },
+				{ "ESS 6, start 5 saved", "5" },
+				{ "ESS 6, start 55 saved", "5.5" },
+				{ "ESS 2, start 6 saved", "2" },
+				{ "ESS 2, start 20 saved", "2" },
+				{ "ESS 2, start 5 saved", "5" },
 			};
 
 		[Fact]
@@ -95,6 +111,30 @@ namespace Chummer.GoldenMaster.Tests
 			}
 
 			PinnedLines.AssertEqual("Loaded MAG/RES differ from the pin", PinnedLoad, actual);
+		}
+
+		[Fact]
+		public void TheLoadKeepsASavedStartBelowTheMaximum()
+		{
+			Dictionary<string, string> actual =
+				new Dictionary<string, string>(StringComparer.Ordinal);
+			try
+			{
+				actual.Add("ESS 12, start 10 saved", LoadedStart(12, "10"));
+				actual.Add("ESS 12, start 100 saved", LoadedStart(12, "100"));
+				actual.Add("ESS 12, start 6 saved", LoadedStart(12, "6"));
+				actual.Add("ESS 6, start 5 saved", LoadedStart(6, "5"));
+				actual.Add("ESS 6, start 55 saved", LoadedStart(6, "55"));
+				actual.Add("ESS 2, start 6 saved", LoadedStart(2, "6"));
+				actual.Add("ESS 2, start 20 saved", LoadedStart(2, "20"));
+				actual.Add("ESS 2, start 5 saved", LoadedStart(2, "5"));
+			}
+			finally
+			{
+				File.Delete(SavePath);
+			}
+
+			PinnedLines.AssertEqual("Loaded start differs from the pin", PinnedStart, actual);
 		}
 
 		private static Character WithEssence(int essenceMaximum, int essenceChange)
@@ -153,6 +193,12 @@ namespace Chummer.GoldenMaster.Tests
 		{
 			Saved(maximum, created, start, resonance);
 			return Values(LoadedCharacter());
+		}
+
+		private static string LoadedStart(int maximum, string start)
+		{
+			Saved(maximum, true, start, false);
+			return LoadedCharacter().EssenceAtSpecialStart.ToString(CultureInfo.InvariantCulture);
 		}
 
 		private static string Reloaded(int essenceMaximum)
