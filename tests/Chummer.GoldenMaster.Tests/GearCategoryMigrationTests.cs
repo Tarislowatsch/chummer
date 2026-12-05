@@ -15,13 +15,15 @@ namespace Chummer.GoldenMaster.Tests
 		private static readonly string[] Pinned =
 		{
 			"en-us | Mage Sight Goggles / Vision Sensors and Imaging Devices"
-				+ " | unchanged, shown as Vision Sensors and Imaging Devices, no record",
+				+ " | Mage Sight Goggles / Vision Enhancers"
+				+ ", shown as Vision Enhancers, record",
 			"en-us | Mage Sight Goggles / Vision Enhancers"
 				+ " | unchanged, shown as Vision Enhancers, record",
 			"en-us | Microphone / Audio Sensors and Enhancers"
 				+ " | unchanged, shown as Audio Sensors and Enhancers, no record",
 			"en-us | Docwagon Contract: Gold / Docwagon Contract"
-				+ " | unchanged, shown as Docwagon Contract, no record",
+				+ " | DocWagon Contract: Gold / DocWagon Contract"
+				+ ", shown as DocWagon Contract, record",
 			"en-us | Gas Mask / Camping and Survival Gear"
 				+ " | unchanged, shown as Camping and Survival Gear, no record",
 			"en-us | Unknown Goggles / Unknown Sensors"
@@ -29,13 +31,15 @@ namespace Chummer.GoldenMaster.Tests
 			"en-us | Say \"Hi\" / Say \"Sensors\""
 				+ " | unchanged, shown as Say \"Sensors\", no record",
 			"de | Mage Sight Goggles / Vision Sensors and Imaging Devices"
-				+ " | unchanged, shown as Vision Sensors and Imaging Devices, no record",
+				+ " | Mage Sight Goggles / Vision Enhancers"
+				+ ", shown as Optische Geräte, record",
 			"de | Mage Sight Goggles / Vision Enhancers"
 				+ " | unchanged, shown as Optische Geräte, record",
 			"de | Microphone / Audio Sensors and Enhancers"
 				+ " | unchanged, shown as Audio Sensors and Enhancers, no record",
 			"de | Docwagon Contract: Gold / Docwagon Contract"
-				+ " | unchanged, shown as Docwagon Contract, no record",
+				+ " | DocWagon Contract: Gold / DocWagon Contract"
+				+ ", shown as DocWagon-Vertrag, record",
 			"de | Gas Mask / Camping and Survival Gear"
 				+ " | unchanged, shown as Camping- und Überlebensausrüstung, no record",
 			"de | Unknown Goggles / Unknown Sensors"

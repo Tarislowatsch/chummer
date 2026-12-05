@@ -2664,8 +2664,8 @@
 			<gear>
 				<name>AR Gloves</name>
 				<name_english>AR Gloves</name_english>
-				<category>Electronic Accessory</category>
-				<category_english>Electronic Accessory</category_english>
+				<category>Commlink Accessories</category>
+				<category_english>Commlink Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -2693,10 +2693,10 @@
 				<notes />
 			</gear>
 			<gear>
-				<name>Docwagon Contract: Basic</name>
-				<name_english>Docwagon Contract: Basic</name_english>
-				<category>Docwagon Contract</category>
-				<category_english>Docwagon Contract</category_english>
+				<name>DocWagon Contract: Basic</name>
+				<name_english>DocWagon Contract: Basic</name_english>
+				<category>DocWagon Contract</category>
+				<category_english>DocWagon Contract</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>

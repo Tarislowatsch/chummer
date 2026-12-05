@@ -3387,8 +3387,8 @@
 			<gear>
 				<name>Plasteel Restraints</name>
 				<name_english>Plasteel Restraints</name_english>
-				<category>Restraints</category>
-				<category_english>Restraints</category_english>
+				<category>Security Devices</category>
+				<category_english>Security Devices</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -3418,8 +3418,8 @@
 			<gear>
 				<name>Containment Manacles</name>
 				<name_english>Containment Manacles</name_english>
-				<category>Restraints</category>
-				<category_english>Restraints</category_english>
+				<category>Security Devices</category>
+				<category_english>Security Devices</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -3478,10 +3478,10 @@
 				<notes />
 			</gear>
 			<gear>
-				<name>Docwagon Contract: Gold</name>
-				<name_english>Docwagon Contract: Gold</name_english>
-				<category>Docwagon Contract</category>
-				<category_english>Docwagon Contract</category_english>
+				<name>DocWagon Contract: Gold</name>
+				<name_english>DocWagon Contract: Gold</name_english>
+				<category>DocWagon Contract</category>
+				<category_english>DocWagon Contract</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>

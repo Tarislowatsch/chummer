@@ -2609,8 +2609,8 @@
 			<gear>
 				<name>Goggles</name>
 				<name_english>Goggles</name_english>
-				<category>Vision Sensors and Imaging Devices</category>
-				<category_english>Vision Sensors and Imaging Devices</category_english>
+				<category>Vision Enhancers</category>
+				<category_english>Vision Enhancers</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -2734,8 +2734,8 @@
 			<gear>
 				<name>Gas Mask</name>
 				<name_english>Gas Mask</name_english>
-				<category>Survival Gear</category>
-				<category_english>Survival Gear</category_english>
+				<category>Toxic Environment Gear</category>
+				<category_english>Toxic Environment Gear</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>

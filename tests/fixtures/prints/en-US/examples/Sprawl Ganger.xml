@@ -2590,8 +2590,8 @@
 			<gear>
 				<name>Sim Module (Hot)</name>
 				<name_english>Sim Module (Hot)</name_english>
-				<category>Electronic Accessory</category>
-				<category_english>Electronic Accessory</category_english>
+				<category>Commlink Accessories</category>
+				<category_english>Commlink Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -2745,8 +2745,8 @@
 			<gear>
 				<name>Glasses</name>
 				<name_english>Glasses</name_english>
-				<category>Vision Sensors and Imaging Devices</category>
-				<category_english>Vision Sensors and Imaging Devices</category_english>
+				<category>Vision Enhancers</category>
+				<category_english>Vision Enhancers</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -2808,8 +2808,8 @@
 			<gear>
 				<name>AR Gloves</name>
 				<name_english>AR Gloves</name_english>
-				<category>Electronic Accessory</category>
-				<category_english>Electronic Accessory</category_english>
+				<category>Commlink Accessories</category>
+				<category_english>Commlink Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>

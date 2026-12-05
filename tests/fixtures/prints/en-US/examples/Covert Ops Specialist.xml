@@ -2752,8 +2752,8 @@
 			<gear>
 				<name>Sim Module (Cold)</name>
 				<name_english>Sim Module (Cold)</name_english>
-				<category>Electronic Accessory</category>
-				<category_english>Electronic Accessory</category_english>
+				<category>Commlink Accessories</category>
+				<category_english>Commlink Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -2907,8 +2907,8 @@
 			<gear>
 				<name>Trodes</name>
 				<name_english>Trodes</name_english>
-				<category>Electronic Accessory</category>
-				<category_english>Electronic Accessory</category_english>
+				<category>Commlink Accessories</category>
+				<category_english>Commlink Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -2938,8 +2938,8 @@
 			<gear>
 				<name>AR Gloves</name>
 				<name_english>AR Gloves</name_english>
-				<category>Electronic Accessory</category>
-				<category_english>Electronic Accessory</category_english>
+				<category>Commlink Accessories</category>
+				<category_english>Commlink Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -3124,8 +3124,8 @@
 			<gear>
 				<name>Gas Mask</name>
 				<name_english>Gas Mask</name_english>
-				<category>Survival Gear</category>
-				<category_english>Survival Gear</category_english>
+				<category>Toxic Environment Gear</category>
+				<category_english>Toxic Environment Gear</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -3186,8 +3186,8 @@
 			<gear>
 				<name>Grapple Gun</name>
 				<name_english>Grapple Gun</name_english>
-				<category>Grapple Gun</category>
-				<category_english>Grapple Gun</category_english>
+				<category>Grapple Gun and Accessories</category>
+				<category_english>Grapple Gun and Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -3217,8 +3217,8 @@
 			<gear>
 				<name>Climbing Gear</name>
 				<name_english>Climbing Gear</name_english>
-				<category>Survival Gear</category>
-				<category_english>Survival Gear</category_english>
+				<category>Camping and Survival Gear</category>
+				<category_english>Camping and Survival Gear</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -3248,8 +3248,8 @@
 			<gear>
 				<name>Stealth Rope (100 m)</name>
 				<name_english>Stealth Rope (100 m)</name_english>
-				<category>Grapple Gun</category>
-				<category_english>Grapple Gun</category_english>
+				<category>Grapple Gun and Accessories</category>
+				<category_english>Grapple Gun and Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -3279,8 +3279,8 @@
 			<gear>
 				<name>Catalyst Stick</name>
 				<name_english>Catalyst Stick</name_english>
-				<category>Grapple Gun</category>
-				<category_english>Grapple Gun</category_english>
+				<category>Grapple Gun and Accessories</category>
+				<category_english>Grapple Gun and Accessories</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -3310,8 +3310,8 @@
 			<gear>
 				<name>Rappelling Gloves</name>
 				<name_english>Rappelling Gloves</name_english>
-				<category>Survival Gear</category>
-				<category_english>Survival Gear</category_english>
+				<category>Camping and Survival Gear</category>
+				<category_english>Camping and Survival Gear</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>
@@ -3341,8 +3341,8 @@
 			<gear>
 				<name>Gecko Tape Gloves</name>
 				<name_english>Gecko Tape Gloves</name_english>
-				<category>Survival Gear</category>
-				<category_english>Survival Gear</category_english>
+				<category>Camping and Survival Gear</category>
+				<category_english>Camping and Survival Gear</category_english>
 				<iscommlink>False</iscommlink>
 				<ispersona>False</ispersona>
 				<isnexus>False</isnexus>

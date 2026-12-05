@@ -10091,6 +10091,32 @@ namespace Chummer
 			objWriter.WriteEndElement();
 		}
 
+		// - older data used gear categories that gear.xml no longer declares
+		// - the only record of the same name, ignoring case, gives the current name and category
+		private void AdoptOnlyNamesake()
+		{
+			XmlDocument objXmlDocument = XmlManager.Instance.Load("gear.xml");
+			string strCategory = XPathLiteral.Of(_strCategory);
+			if (objXmlDocument.SelectSingleNode("/chummer/categories/category[. = " + strCategory + "]") != null)
+				return;
+
+			XmlNode objNamesake = null;
+			foreach (XmlNode objXmlGear in objXmlDocument.SelectNodes("/chummer/gears/gear"))
+			{
+				string strName = objXmlGear["name"].InnerText;
+				if (!string.Equals(strName, _strName, StringComparison.OrdinalIgnoreCase))
+					continue;
+				if (objNamesake != null)
+					return;
+				objNamesake = objXmlGear;
+			}
+
+			if (objNamesake == null)
+				return;
+			_strName = objNamesake["name"].InnerText;
+			_strCategory = objNamesake["category"].InnerText;
+		}
+
 		/// <summary>
 		/// Load the Gear from the XmlNode.
 		/// </summary>
@@ -10100,6 +10126,7 @@ namespace Chummer
 			_guiID = Guid.Parse(objNode["guid"].InnerText);
 			_strName = objNode["name"].InnerText;
 			_strCategory = objNode["category"].InnerText;
+			AdoptOnlyNamesake();
 			_strCapacity = objNode["capacity"].InnerText;
 			try
 			{
