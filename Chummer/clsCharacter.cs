@@ -1134,6 +1134,19 @@ namespace Chummer
 			objXmlCharacter = objXmlDocument.SelectSingleNode("/character/attributes/attribute[name = \"ESS\"]");
 			_attESS.Load(objXmlCharacter);
 
+			// - finishing creation raised MAG/RES by a penalty counted from 6
+			// - storing the maximum marks the save as migrated
+			if (_blnCreated && _decEssenceAtSpecialStart == DefaultEssenceAtSpecialStart
+				&& _attESS.MetatypeMaximum < DefaultEssenceAtSpecialStart)
+			{
+				int intExcess = Convert.ToInt32(DefaultEssenceAtSpecialStart) - _attESS.MetatypeMaximum;
+				if (_blnMAGEnabled)
+					_attMAG.Value -= intExcess;
+				if (_blnRESEnabled)
+					_attRES.Value -= intExcess;
+				_decEssenceAtSpecialStart = _attESS.MetatypeMaximum;
+			}
+
 			// A.I. Attributes.
 			try
 			{
@@ -3566,8 +3579,8 @@ namespace Chummer
 		{
 			get
 			{
-				// - the default means the metatype maximum: a Great Dragon starts at 12, a Free Spirit at 2
-				// - a later gain at exactly 6 with another maximum reads wrong: accepted as too rare
+				// - the default means the metatype maximum: a Great Dragon starts at 12
+				// - a later gain at exactly 6 with another maximum reads wrong: accepted as rare
 				if (_decEssenceAtSpecialStart == DefaultEssenceAtSpecialStart)
 					return _attESS.MetatypeMaximum;
 				return _decEssenceAtSpecialStart;
