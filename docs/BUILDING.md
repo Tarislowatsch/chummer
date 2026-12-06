@@ -309,6 +309,11 @@ CI uses it to split the net across parallel jobs.
   given MSBuild version resolves a default.
 - **The form net runs in its own job**, `form net`, split into three shards that
   run in parallel. It builds Debug only: Release runs the same form code.
+- **Required checks are job names.** Branch protection on `main` requires
+  `build (Debug)`, `build (Release)` and `form net (0)` to `form net (2)`. The
+  shard names come from the matrix. A change to the shard count must update
+  branch protection in the same step. A new shard is not required on its own,
+  and a removed one blocks every pull request.
 
 ### The runtime content check
 
