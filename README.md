@@ -26,13 +26,39 @@ into a folder of its own and start `Chummer.exe`. Chummer needs Windows with the
 What changed in each version is listed on the releases page and in
 `changelog.txt`, which Chummer also shows under **Help → Revision History**.
 
-## Relationship to Chummer5a
+## Maintained mostly by AI
 
-[Chummer5a](https://github.com/chummer5a/chummer5a) is the actively
-maintained successor project, targeting SR5. This repository is a separate
-codebase: the original SR4 application, last touched in 2013, its history
-otherwise untouched since. It shares no code or history with Chummer5a's SR5
-line beyond a common ancestor.
+Most of the work in this repository is done by an AI coding agent (Claude
+Code): analysis, tests, code and data fixes, release tooling and most of the
+documentation. A human maintainer sets the priorities, settles rule questions
+against the SR4 rulebooks and reviews every change before it is merged. The
+safeguards below catch a lot, but not everything: expect mistakes.
+
+Every change goes through these steps:
+
+- **Pull request only.** Changes reach `main` through pull requests. The
+  maintainer reviews each one, often over several rounds, and merges it. The
+  AI does not merge.
+- **CI on every pull request.** Debug and Release are built and both test
+  suites run. A red build blocks the merge.
+- **Golden master.** All 398 example and test characters are loaded and
+  printed, and each print is compared byte for byte with a checked-in
+  baseline. Any change in what Chummer computes shows up as a diff the
+  reviewer has to accept.
+- **Data tests.** Game data and translations are checked for well-formed XML,
+  schema, references between files, required fields and complete
+  translations. Every character sheet must compile.
+- **Pin before fix.** A bug fix starts with a test that records the current
+  behaviour of the unchanged code. The fix then changes that test, so the
+  review sees exactly what the fix changes.
+- **Coverage and mutations.** Changed application code must be covered by
+  tests (95 % of changed lines, 80 % of branches, measured per pull request,
+  not yet enforced by CI). Deliberately broken variants of a fix must turn a
+  test red.
+- **Hand tests where no test reaches.** UI changes are tried in the running
+  application. A fix inside the UI forms waits until a test can cover it.
+- **Releases ship what was tested.** A release publishes the exact package
+  that was built and tested in its pull request.
 
 ## Optional content packs
 
