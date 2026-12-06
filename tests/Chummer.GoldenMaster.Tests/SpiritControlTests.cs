@@ -54,6 +54,23 @@ namespace Chummer.GoldenMaster.Tests
 			Assert.Equal(sprite, kept);
 		}
 
+		// A language switch would leave translated documents in the shared XmlManager cache.
+		[Fact]
+		public void TranslatedKindKeepsItsNameAsValue()
+		{
+			XmlDocument critters = new XmlDocument();
+			critters.LoadXml("<chummer><metatypes><metatype><name>Spirit of Air</name>"
+				+ "<translate>Luftgeist</translate></metatype></metatypes></chummer>");
+			MethodInfo method = typeof(SpiritControl).GetMethod(
+				"CritterItem", BindingFlags.NonPublic | BindingFlags.Static);
+
+			object[] arguments = { "Spirit of Air", critters };
+			ListItem item = (ListItem)method.Invoke(null, arguments);
+
+			Assert.Equal("Spirit of Air", item.Value);
+			Assert.Equal("Luftgeist", item.Name);
+		}
+
 		// The control binds its list only on a shown form.
 		private static string[] Rebuild(
 			Character character, SpiritType type, string name, string tradition, out string kept)

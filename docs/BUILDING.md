@@ -281,6 +281,8 @@ the character for some fixtures, and the plain load never runs that code.
   The fixtures in `KnownFormDifferences` have a second baseline in
   `tests/fixtures/form-prints/`. `KnownDialogs` and `KnownOpenFailures` list the
   expected dialogs and errors. Every list is exact.
+- `FormSaveTests` also saves each opened fixture that has spirits. The saved
+  spirit names must match the fixture's.
 - The net takes about four minutes, so its tests carry the trait
   `Category=FormPrint`. To run everything else:
 

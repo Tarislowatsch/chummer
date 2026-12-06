@@ -38,7 +38,7 @@ namespace Chummer.GoldenMaster.Tests
 		internal static readonly Dictionary<string, Type> KnownOpenFailures =
 			new Dictionary<string, Type>(StringComparer.Ordinal)
 		{
-			// Its tradition is not in traditions.xml.
+			// Its tradition is in a custom data file the tests do not install.
 			{ @"10 Mercs\New Assets\Rainwalker.chum", typeof(NullReferenceException) },
 		};
 
