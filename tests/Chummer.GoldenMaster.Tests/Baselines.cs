@@ -23,7 +23,8 @@ namespace Chummer.GoldenMaster.Tests
 		public static string Root => Path.Combine(Fixtures.RepoRoot, "tests", "fixtures", "prints");
 
 		// Only fixtures whose print changes when opened in their form.
-		public static string FormRoot => Path.Combine(Fixtures.RepoRoot, "tests", "fixtures", "form-prints");
+		public static string FormRoot =>
+			Path.Combine(Fixtures.RepoRoot, "tests", "fixtures", "form-prints");
 
 		public static string PathFor(string relativePath, CultureInfo culture)
 		{
@@ -87,7 +88,8 @@ namespace Chummer.GoldenMaster.Tests
 
 			string mismatch = Mismatch(path, actual);
 			if (mismatch != null)
-				Assert.Fail(mismatch + "\nIf the change is intended, run with " + AcceptVariable + "=1 and review it with git diff.");
+				Assert.Fail(mismatch + "\nIf the change is intended, run with " + AcceptVariable
+					+ "=1 and review it with git diff.");
 		}
 
 		// - null when the file holds exactly the formatted print
@@ -95,10 +97,13 @@ namespace Chummer.GoldenMaster.Tests
 		public static string Mismatch(string path, string formattedPrint)
 		{
 			if (!File.Exists(path))
-				return "No baseline at " + path + ". Run with " + AcceptVariable + "=1 to write it.";
+				return "No baseline at " + path + ". Run with " + AcceptVariable
+					+ "=1 to write it.";
 
 			string expected = File.ReadAllText(path, NoBom);
-			return expected == formattedPrint ? null : path + " differs from the print. " + FirstDifference(expected, formattedPrint);
+			if (expected == formattedPrint)
+				return null;
+			return path + " differs from the print. " + FirstDifference(expected, formattedPrint);
 		}
 
 		internal static string FirstDifference(string expected, string actual)

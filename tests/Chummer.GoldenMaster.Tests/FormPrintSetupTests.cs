@@ -5,11 +5,12 @@ using Xunit;
 
 namespace Chummer.GoldenMaster.Tests
 {
-	// Runs without the FormPrint trait: these guards must hold in every job, not only in the shards.
+	// No FormPrint trait: these guards run in every job.
 	[Collection(AppHost.Collection)]
 	public class FormPrintSetupTests
 	{
-		private static readonly string[] Paths = Enumerable.Range(0, 10).Select(i => "f" + i).ToArray();
+		private static readonly string[] Paths =
+			Enumerable.Range(0, 10).Select(i => "f" + i).ToArray();
 
 		[Theory]
 		[InlineData(1)]
@@ -47,7 +48,8 @@ namespace Chummer.GoldenMaster.Tests
 		[Fact]
 		public void EveryListedFixtureIsOpened()
 		{
-			HashSet<string> opened = new HashSet<string>(FormPrintTests.OpenableFixtures(), StringComparer.Ordinal);
+			HashSet<string> opened =
+				new HashSet<string>(FormPrintTests.OpenableFixtures(), StringComparer.Ordinal);
 			IEnumerable<string> listed = FormPrintTests.KnownFormDifferences
 				.Concat(FormPrintTests.KnownOpenFailures.Keys)
 				.Concat(FormPrintTests.KnownDialogs.Keys);
@@ -58,7 +60,8 @@ namespace Chummer.GoldenMaster.Tests
 		[Fact]
 		public void NoFixtureBothFailsAndDiffers()
 		{
-			Assert.Empty(FormPrintTests.KnownOpenFailures.Keys.Where(FormPrintTests.KnownFormDifferences.Contains));
+			Assert.Empty(FormPrintTests.KnownOpenFailures.Keys
+				.Where(FormPrintTests.KnownFormDifferences.Contains));
 		}
 	}
 }

@@ -126,9 +126,7 @@ jobs:
           # - a candidate must live until its merge
           retention-days: ${{ inputs.version && 90 || 14 }}
 
-  # - opens every fixture in frmCreate or frmCareer, then prints it (FormPrintTests)
-  # - ~0.6 s per fixture locally: the theory is split into shards that run in parallel
-  # - Debug only: Release runs the same form code
+  # FormPrintTests in parallel shards, Debug only: docs/BUILDING.md, "Form net"
   form-net:
     name: form net (${{ matrix.shard }})
     runs-on: windows-latest
@@ -149,7 +147,7 @@ jobs:
       - name: Build
         run: msbuild ChummerCS.sln -restore /p:Configuration=Debug /p:Platform=x86 /nologo /verbosity:minimal /consoleloggerparameters:Summary
 
-      # - job-total is the shard count: the matrix above is its only source
+      # job-total is the shard count: the matrix above is its only source.
       - name: Run the form net
         env:
           CHUMMER_FORM_SHARD: ${{ strategy.job-index }}/${{ strategy.job-total }}
