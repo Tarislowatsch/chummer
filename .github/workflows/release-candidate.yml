@@ -1,0 +1,61 @@
+name: Release candidate
+
+# - a PR with a release:* label builds the exact ZIP its merge publishes
+# - release.yml then ships that artifact: what was tested is what ships
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+# - queued, not cancelled: an unrelated label event must not cancel a running build
+concurrency:
+  group: release-candidate-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    if: contains(join(github.event.pull_request.labels.*.name, ' '), 'release:')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      # - fails without a changelog section for the version: release.yml takes its text from there
+      - id: next
+        shell: pwsh
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          $version = Get-NextReleaseVersion (Get-ReleaseBump $env:LABELS)
+          Get-ReleaseNotes $version | Out-Null
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+  build:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  keep-latest:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?name=chummer-release&per_page=100" \
+            --jq ".artifacts[] | select(.workflow_run.head_branch == \"$BRANCH\" and .workflow_run.id != $GITHUB_RUN_ID) | .id" |
+          while read -r id; do
+            echo "Deleting older candidate artifact $id"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+          done

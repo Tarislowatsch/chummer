@@ -9,7 +9,7 @@ on:
   # unbuilt - accepted trade-off for keeping that escape hatch.
   pull_request:
   workflow_dispatch:
-  # release.yml builds the release through this workflow
+  # release-candidate.yml and the release fallback build through this workflow
   workflow_call:
     inputs:
       ref:
@@ -117,6 +117,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: matrix.configuration == 'Release'
         with:
-          name: chummer-package
+          # - a versioned build is a release candidate: release.yml looks it up by this name
+          name: ${{ inputs.version && 'chummer-release' || 'chummer-package' }}
           path: package/*.zip
           if-no-files-found: error
