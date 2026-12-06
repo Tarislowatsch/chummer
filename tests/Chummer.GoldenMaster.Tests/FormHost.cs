@@ -60,7 +60,13 @@ namespace Chummer.GoldenMaster.Tests
 
 		public Result Open(string relativePath)
 		{
-			return Run(relativePath, result => OpenFixture(relativePath, result));
+			return Open(relativePath, Fixtures.PrintLoaded);
+		}
+
+		// Runs on the form's thread while the form is still open.
+		public Result Open(string relativePath, Func<Character, string> whileOpen)
+		{
+			return Run(relativePath, result => OpenFixture(relativePath, whileOpen, result));
 		}
 
 		// - STA: the forms register drag and drop
@@ -169,7 +175,8 @@ namespace Chummer.GoldenMaster.Tests
 			protected override bool ShowWithoutActivation => true;
 		}
 
-		private static string OpenFixture(string relativePath, Result result)
+		private static string OpenFixture(
+			string relativePath, Func<Character, string> whileOpen, Result result)
 		{
 			Form form = null;
 			// - stands in for frmMain's toolStrip: Load merges into a strip of that name
@@ -203,7 +210,7 @@ namespace Chummer.GoldenMaster.Tests
 					return null;
 
 				AssertLoadFinished(form, character);
-				return Fixtures.PrintLoaded(character);
+				return whileOpen(character);
 			}
 			finally
 			{
