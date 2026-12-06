@@ -9,6 +9,15 @@ on:
   # unbuilt - accepted trade-off for keeping that escape hatch.
   pull_request:
   workflow_dispatch:
+  # release-candidate.yml and the release fallback build through this workflow
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ''
+      version:
+        type: string
+        default: ''
 
 # Cancels superseded runs when a branch is pushed to repeatedly.
 concurrency:
@@ -27,8 +36,19 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: microsoft/setup-msbuild@v2
+
+      - name: Stamp the release version
+        if: inputs.version
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          Set-AssemblyVersion $env:VERSION
 
       # MSBuild rather than `dotnet build`, and an explicit Platform.
       # Rationale: docs/BUILDING.md
@@ -83,3 +103,24 @@ jobs:
             $n = (Get-ChildItem (Join-Path $out $d) -Recurse -File).Count
             Write-Host ("  {0,-10} {1} files" -f $d, $n)
           }
+
+      # - a broken package fails the PR, not the release
+      - name: Package
+        if: matrix.configuration == 'Release'
+        shell: pwsh
+        env:
+          NAME: Chummer-${{ inputs.version || 'dev' }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          New-ReleasePackage -Name $env:NAME -Destination package
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.configuration == 'Release'
+        with:
+          # - a versioned build is a release candidate: release.yml looks it up by this name
+          name: ${{ inputs.version && 'chummer-release' || 'chummer-package' }}
+          path: package/*.zip
+          if-no-files-found: error
+          # - a dev package only serves a look at the PR
+          # - a candidate must live until its merge
+          retention-days: ${{ inputs.version && 90 || 14 }}

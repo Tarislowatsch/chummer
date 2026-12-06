@@ -1,0 +1,141 @@
+name: Release
+
+# - a merged PR with a release:* label publishes the ZIP its release candidate built
+# - workflow_dispatch builds anew: the fallback when a release run failed
+# - the version lives only in the tag: the build stamps it in, nothing is committed back
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version part to raise
+        required: true
+        type: choice
+        options: [patch, minor, major]
+
+permissions:
+  contents: read
+
+jobs:
+  # - no lock here: every merged PR passes this job
+  gate:
+    if: github.event.pull_request.merged || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.gate.outputs.sha }}
+      bump: ${{ steps.gate.outputs.bump }}
+      version: ${{ steps.gate.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 0
+
+      - id: gate
+        shell: pwsh
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          $bump = if ($env:BUMP) { $env:BUMP } else { Get-ReleaseBump $env:LABELS }
+          "sha=$(git rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+          "bump=$bump" >> $env:GITHUB_OUTPUT
+          if ($bump) { "version=$(Resolve-ReleaseVersion $bump)" >> $env:GITHUB_OUTPUT }
+
+  build:
+    needs: gate
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.gate.outputs.sha }}
+      version: ${{ needs.gate.outputs.version }}
+
+  publish:
+    needs: [gate, build]
+    if: >-
+      always() && needs.gate.result == 'success' && needs.gate.outputs.bump != '' &&
+      contains(fromJSON('["success", "skipped"]'), needs.build.result)
+    runs-on: ubuntu-latest
+    # - one release at a time: each one numbers itself from the latest tag
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+          fetch-depth: 0
+
+      # - numbered again under the lock: the gate's number may be taken by now
+      - id: version
+        shell: pwsh
+        env:
+          BUMP: ${{ needs.gate.outputs.bump }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          "version=$(Resolve-ReleaseVersion $env:BUMP)" >> $env:GITHUB_OUTPUT
+          "previous=$(Get-LatestReleaseVersion)" >> $env:GITHUB_OUTPUT
+
+      # - the candidate of the PR's last head: up-to-date main makes its tree the merge commit's
+      # - the PR may be merged while a candidate still runs: wait for it
+      - id: candidate
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions"
+          runs="$api/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=100"
+          pending=$(gh api --paginate "$runs" \
+            --jq '.workflow_runs[]
+              | select(.name == "Release candidate" and .status != "completed") | .id')
+          for run in $pending; do
+            gh run watch "$run" --repo "$GITHUB_REPOSITORY" > /dev/null || true
+          done
+          run=$(gh api --paginate "$api/artifacts?name=chummer-release&per_page=100" \
+            --jq ".artifacts[]
+              | select(.workflow_run.head_sha == \"$HEAD_SHA\" and (.expired | not))
+              | \"\(.created_at) \(.workflow_run.id)\"" |
+            sort | tail -1 | cut -d' ' -f2)
+          if [ -z "$run" ]; then
+            echo "::error::No release candidate artifact for $HEAD_SHA."; exit 1
+          fi
+          if [ "$(gh api "$api/runs/$run" --jq .conclusion)" != success ]; then
+            echo "::error::Release candidate run $run did not succeed."; exit 1
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: chummer-release
+          run-id: ${{ steps.candidate.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.gate.outputs.sha }}
+          VERSION: ${{ steps.version.outputs.version }}
+          PREVIOUS: ${{ steps.version.outputs.previous }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          # - an artifact built for another version must not ship under this one
+          $zip = "Chummer-$env:VERSION.zip"
+          if (-not (Test-Path $zip)) {
+            throw "The artifact holds no ${zip}, only: $(Get-ChildItem -Name)"
+          }
+          $notes = Get-ReleaseNotes $env:VERSION
+          if ($env:PREVIOUS) {
+            $url = "https://github.com/$env:GITHUB_REPOSITORY/compare/v$env:PREVIOUS...v$env:VERSION"
+            $notes += "`n`n**Full changelog:** $url"
+          }
+          Set-Content notes.md $notes
+          gh release create "v$env:VERSION" --target $env:SHA `
+            --title "Chummer $env:VERSION" --notes-file notes.md $zip
+          if ($LASTEXITCODE) { throw "gh release create failed." }

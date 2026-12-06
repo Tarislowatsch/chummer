@@ -9,13 +9,61 @@ Game Labs, who own Shadowrun. See [`Chummer/data/NOTICE.txt`](Chummer/data/NOTIC
 for the game-data disclaimer and [`Chummer/icons/NOTICE.txt`](Chummer/icons/NOTICE.txt)
 for the icon set attribution.
 
-## Relationship to Chummer5a
+## Origin
 
-[Chummer5a](https://github.com/chummer5a/chummer5a) is the actively
-maintained successor project, targeting SR5. This repository is a separate
-codebase: the original SR4 application, last touched in 2013, its history
-otherwise untouched since. It shares no code or history with Chummer5a's SR5
-line beyond a common ancestor.
+Chummer was written by Keith Rudolph and published as open source on Google
+Code. This repository continues his SR4 application from build 490 (July 2013).
+
+## Download
+
+Download `Chummer-<version>.zip` from the
+[releases page](https://github.com/Tarislowatsch/chummer-shadowrun4/releases), unpack it
+into a folder of its own and start `Chummer.exe`. Chummer needs Windows with the
+.NET Framework 4.8.
+
+- Use a folder you can write to, not `Program Files`: Chummer keeps its
+  settings and crash logs next to `Chummer.exe`.
+- `Chummer.exe` is not signed, so Windows SmartScreen may warn on the first
+  start. Choose **More info**, then **Run anyway**.
+- To update, unpack the new version into a fresh folder. Copy over anything you
+  added yourself, such as content packs in `data/` or files in `settings/`.
+
+What changed in each version is listed on the releases page and in
+`changelog.txt`, which Chummer also shows under **Help → Revision History**.
+
+## Maintained with AI assistance
+
+Much of the work in this repository is done with an AI coding agent:
+analysis, tests, fixes and tooling. A human maintainer sets the priorities,
+settles rule questions against the SR4 rulebooks and reviews every change
+before it is merged. The checks below are meant to catch errors; like any
+checks, they will not catch all of them.
+
+Every change goes through these steps:
+
+- **Pull request only.** Changes reach `main` through pull requests. The
+  maintainer reviews each one, often over several rounds, and merges it.
+- **CI on every pull request.** Debug and Release are built and both test
+  suites run. A red build blocks the merge.
+- **Golden master.** All example and test characters are loaded and
+  printed, and each print is compared byte for byte with a checked-in
+  baseline. Any change in what Chummer computes shows up as a diff the
+  reviewer has to accept.
+- **Data tests.** Game data and translations are checked for well-formed XML,
+  schema, references between files, required fields and complete
+  translations. Every character sheet must compile.
+- **Pin before fix.** A bug fix starts with a test that records the current
+  behaviour of the unchanged code. The fix then changes that test, so the
+  review sees exactly what the fix changes.
+- **Coverage and mutations.** Changed application code must be covered by
+  tests (95 % of changed lines, 80 % of branches, measured per pull request,
+  not yet enforced by CI). Deliberately broken variants of a fix must turn a
+  test red.
+- **Hand tests where no test reaches.** UI changes are tried in the running
+  application. A fix inside the UI forms waits until a test can cover it.
+- **Releases ship what was tested.** A release publishes the exact package
+  that was built and tested in its pull request. Only the manual fallback
+  builds anew.
 
 ## Optional content packs
 
@@ -41,7 +89,8 @@ them. To remove a pack, delete its files from `data/` again.
 
 Chummer is a Windows application, but it also starts under
 [Mono](https://www.mono-project.com/) on Linux and on macOS (through XQuartz).
-Put the start script from `tools/mono/` next to `Chummer.exe` and run it:
+The release ZIP has a start script for each next to `Chummer.exe`. In a source
+checkout, copy it from `tools/mono/` next to the build output. Run it:
 
 - Linux: `start-linux.sh`, needs the distribution's `mono-complete` package.
 - macOS: `start-macos.sh`, needs Homebrew, XQuartz and the Xcode command line

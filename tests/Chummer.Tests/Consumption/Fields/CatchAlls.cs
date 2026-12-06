@@ -39,7 +39,7 @@ namespace Chummer.Tests.Consumption.Fields
 				{ "frmCareer.cs", 145 },
 				{ "frmCreate.cs", 175 },
 				{ "frmHistory.cs", 1 },
-				{ "frmMain.cs", 5 },
+				{ "frmMain.cs", 4 },
 				{ "frmMetatype.cs", 4 },
 				{ "frmOptions.cs", 71 },
 				{ "frmPrintMultiple.cs", 1 },

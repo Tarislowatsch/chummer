@@ -18,18 +18,6 @@ namespace Chummer
 
 			GlobalOptions.Instance.MRUChanged += PopulateMRU;
 
-			// Leftover from the removed self-updater.
-			if (File.Exists("Chummer.exe.old"))
-			{
-				try
-				{
-					File.Delete("Chummer.exe.old");
-				}
-				catch
-				{
-				}
-			}
-
 			// Populate the MRU list.
 			PopulateMRU();
 

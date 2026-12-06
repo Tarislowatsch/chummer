@@ -1,0 +1,63 @@
+name: Release candidate
+
+# - a PR with a release:* label builds the exact ZIP its merge publishes
+# - release.yml then ships that artifact: what was tested is what ships
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+# - queued, not cancelled: an unrelated label event must not cancel a running build
+concurrency:
+  group: release-candidate-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - id: next
+        shell: pwsh
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          $bump = Get-ReleaseBump $env:LABELS
+          if ($bump) { "version=$(Resolve-ReleaseVersion $bump)" >> $env:GITHUB_OUTPUT }
+
+  build:
+    needs: version
+    if: needs.version.outputs.version != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  # - only the newest candidate stays: release.yml must not pick a stale one
+  keep-latest:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          api="repos/$GITHUB_REPOSITORY/actions/artifacts"
+          gh api --paginate "$api?name=chummer-release&per_page=100" \
+            --jq ".artifacts[]
+              | select(.workflow_run.head_branch == \"$BRANCH\")
+              | select(.workflow_run.id != $GITHUB_RUN_ID) | .id" |
+          while read -r id; do
+            echo "Deleting older candidate artifact $id"
+            gh api -X DELETE "$api/$id"
+          done
