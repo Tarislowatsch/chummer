@@ -1,3 +1,23 @@
+Version 1.0.0
+First release of the rehabilitated SR4 Chummer. New versions are published at https://github.com/Tarislowatsch/chummer/releases
+- Chummer now requires the .NET Framework 4.8
+- removed the automatic updater: it downloaded Chummer.exe over plain HTTP from a domain that is now parked
+- removed Omae, its server is gone; saved Omae user names and passwords are deleted from the registry at start
+- an unexpected error now shows a message and writes a crash log next to Chummer.exe
+- Great Dragons and other metatypes with an Essence maximum above 6 can be created; the Essence penalty counts from that maximum
+- loading no longer divides the Essence at which Magic or Resonance was gained by ten when it lies above 6
+- firing modes in career mode work in every language, not only in English
+- with a decimal comma in the Windows region settings, halved ratings in bonuses, program capacity and armor mod cost are no longer ten times too high
+- names and search texts containing quotes no longer cause errors
+- accessories for vehicle weapons are found in every language
+- the sourcebook filter, availability of rated child items and vehicle speed modifiers such as "+-5" are fixed (from ChummerGenSR4)
+- an improvement group marked unique counts once; a higher ungrouped bonus to Reaction wins over precedence
+- Initiative boosts with precedence no longer stack (e.g. Boosted Reflexes with another Initiative enhancement)
+- commlinks receive their plugins; gear nested two levels deep points to its own parent
+- old saves: gear from categories that no longer exist is moved to its current category; ranged weapons without a range look it up
+- data: duplicated names renamed, missing weapon ranges added, mortar heads fit the WAR grenades, many smaller corrections
+- translations: many wrong, duplicated, empty or outdated German, French and Japanese texts corrected
+
 Build 490
 - corrected how Essence information is stored in regions that use something other than "." to separate decimal places would cause an error to be thrown
 - fixed an issue where ammoreplace values for Weapons were not being handled correctly

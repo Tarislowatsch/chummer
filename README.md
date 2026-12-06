@@ -9,6 +9,23 @@ Game Labs, who own Shadowrun. See [`Chummer/data/NOTICE.txt`](Chummer/data/NOTIC
 for the game-data disclaimer and [`Chummer/icons/NOTICE.txt`](Chummer/icons/NOTICE.txt)
 for the icon set attribution.
 
+## Download
+
+Download `Chummer-<version>.zip` from the
+[releases page](https://github.com/Tarislowatsch/chummer/releases), unpack it
+into a folder of its own and start `Chummer.exe`. Chummer needs Windows with the
+.NET Framework 4.8.
+
+- Use a folder you can write to, not `Program Files`: Chummer keeps its
+  settings and crash logs next to `Chummer.exe`.
+- `Chummer.exe` is not signed, so Windows SmartScreen may warn on the first
+  start. Choose **More info**, then **Run anyway**.
+- To update, unpack the new version into a fresh folder. Copy over anything you
+  added yourself, such as content packs in `data/` or files in `settings/`.
+
+What changed in each version is listed on the releases page and in
+`changelog.txt`, which Chummer also shows under **Help → Revision History**.
+
 ## Relationship to Chummer5a
 
 [Chummer5a](https://github.com/chummer5a/chummer5a) is the actively
@@ -41,7 +58,8 @@ them. To remove a pack, delete its files from `data/` again.
 
 Chummer is a Windows application, but it also starts under
 [Mono](https://www.mono-project.com/) on Linux and on macOS (through XQuartz).
-Put the start script from `tools/mono/` next to `Chummer.exe` and run it:
+The release ZIP has a start script for each next to `Chummer.exe`. In a source
+checkout, copy it from `tools/mono/` next to the build output. Run it:
 
 - Linux: `start-linux.sh`, needs the distribution's `mono-complete` package.
 - macOS: `start-macos.sh`, needs Homebrew, XQuartz and the Xcode command line
