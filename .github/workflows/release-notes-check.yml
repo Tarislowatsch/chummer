@@ -1,0 +1,25 @@
+name: Release notes
+
+# - release.yml takes its text from changelog.txt: a missing section must fail before the merge
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  release-notes:
+    if: contains(join(github.event.pull_request.labels.*.name, ' '), 'release:')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - shell: pwsh
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          $version = Get-NextReleaseVersion (Get-ReleaseBump $env:LABELS)
+          Get-ReleaseNotes $version | Out-Null
+          Write-Host "changelog.txt has a section for $version."

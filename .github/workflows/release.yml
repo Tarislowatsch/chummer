@@ -1,0 +1,89 @@
+name: Release
+
+# - a merged PR with a release:* label publishes its merge commit
+# - the version lives only in the tag: the build stamps it in, nothing is committed back
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version part to raise
+        type: choice
+        options: [patch, minor, major]
+
+# - one release at a time: each one numbers itself from the latest tag
+concurrency:
+  group: release-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.pull_request.merged && contains(join(github.event.pull_request.labels.*.name, ' '), 'release:'))
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.next.outputs.sha }}
+      version: ${{ steps.next.outputs.version }}
+      previous: ${{ steps.next.outputs.previous }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 0
+
+      - id: next
+        shell: pwsh
+        env:
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          $bump = if ($env:BUMP) { $env:BUMP } else { Get-ReleaseBump $env:LABELS }
+          $version = Get-NextReleaseVersion $bump
+          Get-ReleaseNotes $version | Out-Null
+          "sha=$(git rev-parse HEAD)" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "previous=$(Get-LatestReleaseVersion)" >> $env:GITHUB_OUTPUT
+
+  build:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.version.outputs.sha }}
+      version: ${{ needs.version.outputs.version }}
+
+  publish:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: chummer-package
+
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.version.outputs.sha }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PREVIOUS: ${{ needs.version.outputs.previous }}
+        run: |
+          Import-Module ./tools/release/Release.psm1
+          $notes = Get-ReleaseNotes $env:VERSION
+          if ($env:PREVIOUS) {
+            $notes += "`n`n**Full changelog:** https://github.com/$env:GITHUB_REPOSITORY/compare/v$env:PREVIOUS...v$env:VERSION"
+          }
+          Set-Content notes.md $notes
+          gh release create "v$env:VERSION" --target $env:SHA --title "Chummer $env:VERSION" --notes-file notes.md "Chummer-$env:VERSION.zip"
+          if ($LASTEXITCODE) { throw "gh release create failed." }
