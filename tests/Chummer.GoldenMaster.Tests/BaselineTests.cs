@@ -32,6 +32,14 @@ namespace Chummer.GoldenMaster.Tests
 		}
 
 		[Fact]
+		public void FormBaselinesExistForExactlyTheKnownFormDifferences()
+		{
+			IEnumerable<string> cultures = Directory.GetFileSystemEntries(Baselines.FormRoot).Select(Path.GetFileName);
+			Assert.Equal(new[] { Fixtures.Baseline.Name }, cultures);
+			AssertSameFiles(FormPrintTests.KnownFormDifferences, Baselines.Files(Baselines.FormRoot, Fixtures.Baseline));
+		}
+
+		[Fact]
 		public void FormatKeepsEveryTextNode()
 		{
 			string print = Fixtures.Print(MultiLineFixture);
