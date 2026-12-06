@@ -46,22 +46,15 @@ namespace Chummer.GoldenMaster.Tests
 		{
 			FormHost.Result result = new FormHost(Timeout).Run("throwing handler", run =>
 			{
-				using (Form form = new QuietForm { Opacity = 0, ShowInTaskbar = false })
+				using (Form form = new FormHost.QuietForm())
 				{
-					run.OwnForm = form;
 					form.Load += (sender, e) => { throw new FormatException("probe"); };
-					form.Show();
-					Application.DoEvents();
+					FormHost.ShowQuietly(form, run);
 					return "shown";
 				}
 			});
 
 			Assert.IsType<FormatException>(result.Error);
-		}
-
-		private sealed class QuietForm : Form
-		{
-			protected override bool ShowWithoutActivation => true;
 		}
 
 		[Fact]

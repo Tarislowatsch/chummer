@@ -406,17 +406,7 @@ namespace Chummer
 
 			List<ListItem> lstCritters = new List<ListItem>();
 			foreach (XmlNode objXmlSpirit in objXmlDocument.SelectNodes("/chummer/traditions/tradition[name = \"" + strTradition + "\"]/spirits/spirit"))
-			{
-				ListItem objItem = new ListItem();
-				objItem.Value = objXmlSpirit.InnerText;
-				XmlNode objXmlCritterNode = objXmlCritterDocument.SelectSingleNode("/chummer/metatypes/metatype[name = \"" + objXmlSpirit.InnerText + "\"]");
-				if (objXmlCritterNode["translate"] != null)
-					objItem.Name = objXmlCritterNode["translate"].InnerText;
-				else
-					objItem.Name = objXmlSpirit.InnerText;
-
-				lstCritters.Add(objItem);
-			}
+				lstCritters.Add(CritterItem(objXmlSpirit.InnerText, objXmlCritterDocument));
 
 			if (_objSpirit.CharacterObject.RESEnabled)
 			{
@@ -433,12 +423,31 @@ namespace Chummer
 				}
 			}
 
+			// - a bound spirit stays even when its kind is not on the list
+			// - otherwise TextChanged writes the empty selection into the name
+			bool blnListed = lstCritters.Exists(objItem => objItem.Value == strCurrentValue);
+			if (strCurrentValue != string.Empty && !blnListed)
+				lstCritters.Add(CritterItem(strCurrentValue, objXmlCritterDocument));
+
 			cboSpiritName.DisplayMember = "Name";
 			cboSpiritName.ValueMember = "Value";
 			cboSpiritName.DataSource = lstCritters;
 
 			// Set the control back to its original value.
 			cboSpiritName.SelectedValue = strCurrentValue;
+		}
+
+		// Not every spirit kind has a critter entry, Blood Spirit for one.
+		private static ListItem CritterItem(string strName, XmlDocument objXmlCritterDocument)
+		{
+			ListItem objItem = new ListItem();
+			objItem.Value = strName;
+			objItem.Name = strName;
+			string strXPath = "/chummer/metatypes/metatype[name = " + XPathLiteral.Of(strName) + "]";
+			XmlNode objXmlCritterNode = objXmlCritterDocument.SelectSingleNode(strXPath);
+			if (objXmlCritterNode != null && objXmlCritterNode["translate"] != null)
+				objItem.Name = objXmlCritterNode["translate"].InnerText;
+			return objItem;
 		}
 
 		/// <summary>

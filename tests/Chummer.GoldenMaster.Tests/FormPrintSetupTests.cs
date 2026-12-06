@@ -52,7 +52,8 @@ namespace Chummer.GoldenMaster.Tests
 				new HashSet<string>(FormPrintTests.OpenableFixtures(), StringComparer.Ordinal);
 			IEnumerable<string> listed = FormPrintTests.KnownFormDifferences
 				.Concat(FormPrintTests.KnownOpenFailures.Keys)
-				.Concat(FormPrintTests.KnownDialogs.Keys);
+				.Concat(FormPrintTests.KnownDialogs.Keys)
+				.Concat(FormSaveTests.KnownSpiritNameLosses);
 			Assert.Empty(listed.Where(path => !opened.Contains(path)));
 		}
 

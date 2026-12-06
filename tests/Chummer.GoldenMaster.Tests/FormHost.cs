@@ -60,7 +60,13 @@ namespace Chummer.GoldenMaster.Tests
 
 		public Result Open(string relativePath)
 		{
-			return Run(relativePath, result => OpenFixture(relativePath, result));
+			return Open(relativePath, Fixtures.PrintLoaded);
+		}
+
+		// Runs on the form's thread while the form is still open.
+		public Result Open(string relativePath, Func<Character, string> whileOpen)
+		{
+			return Run(relativePath, result => OpenFixture(relativePath, whileOpen, result));
 		}
 
 		// - STA: the forms register drag and drop
@@ -157,6 +163,26 @@ namespace Chummer.GoldenMaster.Tests
 			return "WM_CLOSE";
 		}
 
+		// Shown without activation: the user's focus stays where it was.
+		internal sealed class QuietForm : Form
+		{
+			protected override bool ShowWithoutActivation => true;
+		}
+
+		// - invisible, off screen, without a taskbar entry
+		// - the form passed in needs ShowWithoutActivation
+		internal static void ShowQuietly(Form form, Result result)
+		{
+			result.OwnForm = form;
+			form.ShowInTaskbar = false;
+			form.Opacity = 0;
+			form.StartPosition = FormStartPosition.Manual;
+			form.Location = new Point(OffScreen, OffScreen);
+			form.Show();
+			// Runs Shown: the form posts it after Load.
+			Application.DoEvents();
+		}
+
 		private sealed class QuietCreate : frmCreate
 		{
 			public QuietCreate(Character character) : base(character) { }
@@ -169,7 +195,8 @@ namespace Chummer.GoldenMaster.Tests
 			protected override bool ShowWithoutActivation => true;
 		}
 
-		private static string OpenFixture(string relativePath, Result result)
+		private static string OpenFixture(
+			string relativePath, Func<Character, string> whileOpen, Result result)
 		{
 			Form form = null;
 			// - stands in for frmMain's toolStrip: Load merges into a strip of that name
@@ -191,19 +218,12 @@ namespace Chummer.GoldenMaster.Tests
 					form = create;
 				}
 
-				result.OwnForm = form;
-				form.ShowInTaskbar = false;
-				form.Opacity = 0;
-				form.StartPosition = FormStartPosition.Manual;
-				form.Location = new Point(OffScreen, OffScreen);
-				form.Show();
-				// Runs Shown: the form posts it after Load.
-				Application.DoEvents();
+				ShowQuietly(form, result);
 				if (result.Error != null)
 					return null;
 
 				AssertLoadFinished(form, character);
-				return Fixtures.PrintLoaded(character);
+				return whileOpen(character);
 			}
 			finally
 			{
