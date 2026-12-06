@@ -1,4 +1,4 @@
-# Release helpers shared by ci.yml, release.yml and release-notes-check.yml.
+# Release helpers shared by ci.yml, release-candidate.yml and release.yml.
 # - runs under Windows PowerShell 5.1 and PowerShell 7
 
 Set-StrictMode -Version 3.0
@@ -7,13 +7,14 @@ $ErrorActionPreference = 'Stop'
 $script:RepoRoot = Split-Path (Split-Path $PSScriptRoot)
 $script:SemVer = '^(\d+)\.(\d+)\.(\d+)$'
 
+# The one place that decides whether a PR is a release: '' means it is none.
 function Get-ReleaseBump {
 	param([Parameter(Mandatory)][AllowEmptyString()][string] $Labels)
 	$names = $Labels -split ','
 	foreach ($bump in 'major', 'minor', 'patch') {
 		if ($names -contains "release:$bump") { return $bump }
 	}
-	throw "No release label in '$Labels'."
+	return ''
 }
 
 function Get-LatestReleaseVersion {
@@ -36,6 +37,14 @@ function Get-NextReleaseVersion {
 		'minor' { return "$($v.Major).$($v.Minor + 1).0" }
 		'patch' { return "$($v.Major).$($v.Minor).$($v.Build + 1)" }
 	}
+}
+
+# The next version, provided changelog.txt has its section.
+function Resolve-ReleaseVersion {
+	param([Parameter(Mandatory)][ValidateSet('major', 'minor', 'patch')][string] $Bump)
+	$version = Get-NextReleaseVersion $Bump
+	Get-ReleaseNotes $version | Out-Null
+	return $version
 }
 
 function Get-ReleaseNotes {
@@ -61,7 +70,9 @@ function Set-AssemblyVersion {
 	$text = [IO.File]::ReadAllText($path)
 	# - anchored: the template comment above the attributes holds a third AssemblyVersion
 	$pattern = '(?m)^(\[assembly: Assembly(File)?Version)\("[^"]*"\)'
-	if ([regex]::Matches($text, $pattern).Count -ne 2) { throw "Expected two version attributes in $path." }
+	if ([regex]::Matches($text, $pattern).Count -ne 2) {
+		throw "Expected two version attributes in $path."
+	}
 	$text = [regex]::Replace($text, $pattern, "`$1(""$Version.0"")")
 	[IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding $true))
 }
@@ -80,7 +91,8 @@ function New-ReleasePackage {
 	foreach ($file in Get-ChildItem $build -Recurse -File) {
 		$files[$file.FullName.Substring($build.Length + 1).Replace('\', '/')] = $file.FullName
 	}
-	foreach ($extra in 'LICENSE', 'README.md', 'tools/mono/start-linux.sh', 'tools/mono/start-macos.sh') {
+	$extras = 'LICENSE', 'README.md', 'tools/mono/start-linux.sh', 'tools/mono/start-macos.sh'
+	foreach ($extra in $extras) {
 		$files[(Split-Path $extra -Leaf)] = Join-Path $script:RepoRoot $extra
 	}
 
@@ -90,7 +102,8 @@ function New-ReleasePackage {
 	$archive = [IO.Compression.ZipFile]::Open($zip, 'Create')
 	try {
 		foreach ($entry in $files.GetEnumerator()) {
-			$item = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $entry.Value, "$Name/$($entry.Key)")
+			$item = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+				$archive, $entry.Value, "$Name/$($entry.Key)")
 			# - rwxr-xr-x for the start scripts, rw-r--r-- for the rest
 			$mode = if ($entry.Key -like '*.sh') { 0x81ED } else { 0x81A4 }
 			$item.ExternalAttributes = $mode -shl 16
@@ -114,7 +127,9 @@ function Set-ZipHostUnix {
 	$count = [BitConverter]::ToUInt16($bytes, $eocd + 10)
 	$offset = [int][BitConverter]::ToUInt32($bytes, $eocd + 16)
 	for ($i = 0; $i -lt $count; $i++) {
-		if ([BitConverter]::ToUInt32($bytes, $offset) -ne 0x02014b50) { throw "Broken central directory in $Path." }
+		if ([BitConverter]::ToUInt32($bytes, $offset) -ne 0x02014b50) {
+			throw "Broken central directory in $Path."
+		}
 		$bytes[$offset + 5] = 3
 		$offset += 46 + [BitConverter]::ToUInt16($bytes, $offset + 28) +
 			[BitConverter]::ToUInt16($bytes, $offset + 30) + [BitConverter]::ToUInt16($bytes, $offset + 32)
@@ -123,4 +138,4 @@ function Set-ZipHostUnix {
 }
 
 Export-ModuleMember -Function Get-ReleaseBump, Get-LatestReleaseVersion, Get-NextReleaseVersion,
-	Get-ReleaseNotes, Set-AssemblyVersion, New-ReleasePackage
+	Resolve-ReleaseVersion, Get-ReleaseNotes, Set-AssemblyVersion, New-ReleasePackage
