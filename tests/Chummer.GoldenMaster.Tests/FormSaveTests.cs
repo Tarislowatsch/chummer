@@ -21,8 +21,6 @@ namespace Chummer.GoldenMaster.Tests
 		internal static readonly HashSet<string> KnownSpiritNameLosses =
 			new HashSet<string>(StringComparer.Ordinal)
 		{
-			@"Horizon Adventures\Columbian Subterfuge\Amazonia Guerilla Cell Fighter (Naga).chum",
-			@"Horizon Adventures\Columbian Subterfuge\The Vicar General.chum",
 		};
 
 		public static IEnumerable<object[]> SpiritCases()

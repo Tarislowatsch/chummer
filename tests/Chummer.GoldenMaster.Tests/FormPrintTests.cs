@@ -25,8 +25,6 @@ namespace Chummer.GoldenMaster.Tests
 			new HashSet<string>(StringComparer.Ordinal)
 		{
 			@"10 Mercs\Iron Cavalry\The Iron Horse.chum",
-			@"Horizon Adventures\Columbian Subterfuge\Amazonia Guerilla Cell Fighter (Naga).chum",
-			@"Horizon Adventures\Columbian Subterfuge\The Vicar General.chum",
 			@"Runner's Companion Contacts\Company Man.chum",
 			@"Runner's Companion Contacts\Corporate Headhunter.chum",
 			@"Runner's Companion Contacts\Firefighter.chum",

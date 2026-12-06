@@ -163,6 +163,26 @@ namespace Chummer.GoldenMaster.Tests
 			return "WM_CLOSE";
 		}
 
+		// Shown without activation: the user's focus stays where it was.
+		internal sealed class QuietForm : Form
+		{
+			protected override bool ShowWithoutActivation => true;
+		}
+
+		// - invisible, off screen, without a taskbar entry
+		// - the form passed in needs ShowWithoutActivation
+		internal static void ShowQuietly(Form form, Result result)
+		{
+			result.OwnForm = form;
+			form.ShowInTaskbar = false;
+			form.Opacity = 0;
+			form.StartPosition = FormStartPosition.Manual;
+			form.Location = new Point(OffScreen, OffScreen);
+			form.Show();
+			// Runs Shown: the form posts it after Load.
+			Application.DoEvents();
+		}
+
 		private sealed class QuietCreate : frmCreate
 		{
 			public QuietCreate(Character character) : base(character) { }
@@ -198,14 +218,7 @@ namespace Chummer.GoldenMaster.Tests
 					form = create;
 				}
 
-				result.OwnForm = form;
-				form.ShowInTaskbar = false;
-				form.Opacity = 0;
-				form.StartPosition = FormStartPosition.Manual;
-				form.Location = new Point(OffScreen, OffScreen);
-				form.Show();
-				// Runs Shown: the form posts it after Load.
-				Application.DoEvents();
+				ShowQuietly(form, result);
 				if (result.Error != null)
 					return null;
 
