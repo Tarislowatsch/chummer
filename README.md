@@ -26,22 +26,21 @@ into a folder of its own and start `Chummer.exe`. Chummer needs Windows with the
 What changed in each version is listed on the releases page and in
 `changelog.txt`, which Chummer also shows under **Help → Revision History**.
 
-## Maintained mostly by AI
+## Maintained with AI assistance
 
-Most of the work in this repository is done by an AI coding agent (Claude
-Code): analysis, tests, code and data fixes, release tooling and most of the
-documentation. A human maintainer sets the priorities, settles rule questions
-against the SR4 rulebooks and reviews every change before it is merged. The
-safeguards below catch a lot, but not everything: expect mistakes.
+Much of the work in this repository is done with an AI coding agent:
+analysis, tests, fixes and tooling. A human maintainer sets the priorities,
+settles rule questions against the SR4 rulebooks and reviews every change
+before it is merged. The checks below are meant to catch errors; like any
+checks, they will not catch all of them.
 
 Every change goes through these steps:
 
 - **Pull request only.** Changes reach `main` through pull requests. The
-  maintainer reviews each one, often over several rounds, and merges it. The
-  AI does not merge.
+  maintainer reviews each one, often over several rounds, and merges it.
 - **CI on every pull request.** Debug and Release are built and both test
   suites run. A red build blocks the merge.
-- **Golden master.** All 398 example and test characters are loaded and
+- **Golden master.** All example and test characters are loaded and
   printed, and each print is compared byte for byte with a checked-in
   baseline. Any change in what Chummer computes shows up as a diff the
   reviewer has to accept.
@@ -58,7 +57,8 @@ Every change goes through these steps:
 - **Hand tests where no test reaches.** UI changes are tried in the running
   application. A fix inside the UI forms waits until a test can cover it.
 - **Releases ship what was tested.** A release publishes the exact package
-  that was built and tested in its pull request.
+  that was built and tested in its pull request. Only the manual fallback
+  builds anew.
 
 ## Optional content packs
 
