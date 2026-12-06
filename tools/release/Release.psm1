@@ -11,6 +11,10 @@ $script:SemVer = '^(\d+)\.(\d+)\.(\d+)$'
 function Get-ReleaseBump {
 	param([Parameter(Mandatory)][AllowEmptyString()][string] $Labels)
 	$names = $Labels -split ','
+	# - a misspelt release label must fail, not silently skip the release
+	$unknown = @($names | Where-Object { $_ -like 'release:*' -and
+		$_ -notin 'release:major', 'release:minor', 'release:patch' })
+	if ($unknown.Count -gt 0) { throw "Unknown release label: $($unknown -join ', ')" }
 	foreach ($bump in 'major', 'minor', 'patch') {
 		if ($names -contains "release:$bump") { return $bump }
 	}

@@ -121,5 +121,6 @@ jobs:
           name: ${{ inputs.version && 'chummer-release' || 'chummer-package' }}
           path: package/*.zip
           if-no-files-found: error
-          # - a dev package is only for a look at the PR, a candidate must live until its merge
+          # - a dev package only serves a look at the PR
+          # - a candidate must live until its merge
           retention-days: ${{ inputs.version && 90 || 14 }}

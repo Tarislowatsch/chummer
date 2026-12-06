@@ -11,6 +11,7 @@ on:
     inputs:
       bump:
         description: Version part to raise
+        required: true
         type: choice
         options: [patch, minor, major]
 
@@ -18,7 +19,7 @@ permissions:
   contents: read
 
 jobs:
-  # - no lock here: every closed PR passes this job, only a release goes on to publish
+  # - no lock here: every merged PR passes this job
   gate:
     if: github.event.pull_request.merged || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -55,7 +56,7 @@ jobs:
   publish:
     needs: [gate, build]
     if: >-
-      always() && needs.gate.outputs.bump != '' &&
+      always() && needs.gate.result == 'success' && needs.gate.outputs.bump != '' &&
       contains(fromJSON('["success", "skipped"]'), needs.build.result)
     runs-on: ubuntu-latest
     # - one release at a time: each one numbers itself from the latest tag
