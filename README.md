@@ -48,7 +48,8 @@ Every change goes through these steps:
 - **Golden master.** All example and test characters are loaded and
   printed, and each print is compared byte for byte with a checked-in
   baseline. Any change in what Chummer computes shows up as a diff the
-  reviewer has to accept.
+  reviewer has to accept. Each character is also opened in its editor
+  window and printed again, because opening can change the character.
 - **Data tests.** Game data and translations are checked for well-formed XML,
   schema, references between files, required fields and complete
   translations. Every character sheet must compile.

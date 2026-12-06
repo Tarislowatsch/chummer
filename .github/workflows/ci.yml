@@ -69,8 +69,9 @@ jobs:
       # - loads and prints every fixture character through the application (~45 s)
       # - compares each print with its baseline in tests/fixtures/prints
       # - --no-build is required: dotnet build cannot compile Chummer's resources
+      # - the form net runs in the form-net job below
       - name: Run golden master tests
-        run: dotnet test tests/Chummer.GoldenMaster.Tests/Chummer.GoldenMaster.Tests.csproj --configuration ${{ matrix.configuration }} --no-build --no-restore
+        run: dotnet test tests/Chummer.GoldenMaster.Tests/Chummer.GoldenMaster.Tests.csproj --configuration ${{ matrix.configuration }} --no-build --no-restore --filter "Category!=FormPrint"
 
       # Verifies the build output can actually start. Every entry is read from
       # Application.StartupPath at run time, so a missing one is a broken build
@@ -124,3 +125,30 @@ jobs:
           # - a dev package only serves a look at the PR
           # - a candidate must live until its merge
           retention-days: ${{ inputs.version && 90 || 14 }}
+
+  # FormPrintTests in parallel shards, Debug only: docs/BUILDING.md, "Form net"
+  form-net:
+    name: form net (${{ matrix.shard }})
+    runs-on: windows-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: microsoft/setup-msbuild@v2
+
+      # Same build as the build job above.
+      - name: Build
+        run: msbuild ChummerCS.sln -restore /p:Configuration=Debug /p:Platform=x86 /nologo /verbosity:minimal /consoleloggerparameters:Summary
+
+      # job-total is the shard count: the matrix above is its only source.
+      - name: Run the form net
+        env:
+          CHUMMER_FORM_SHARD: ${{ strategy.job-index }}/${{ strategy.job-total }}
+        run: dotnet test tests/Chummer.GoldenMaster.Tests/Chummer.GoldenMaster.Tests.csproj --configuration Debug --no-build --no-restore --filter "Category=FormPrint"

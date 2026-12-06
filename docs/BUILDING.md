@@ -269,6 +269,28 @@ an accepting run is never green. Run once more without the variable before
 committing. A new fixture gets its baseline the same way. A baseline without a
 printing fixture fails `BaselinesExistForExactlyThePrintingFixtures`.
 
+### Form net
+
+`FormPrintTests` opens each printing fixture in `frmCreate` or `frmCareer`, as
+the main window does, and prints it again. The form's own load code changes
+the character for some fixtures, and the plain load never runs that code.
+
+- The form opens on its own STA thread without a visible window. Any other
+  window that appears, such as a dialog, is recorded and closed unanswered.
+- Most fixtures must print exactly their baseline in `tests/fixtures/prints/`.
+  The fixtures in `KnownFormDifferences` have a second baseline in
+  `tests/fixtures/form-prints/`. `KnownDialogs` and `KnownOpenFailures` list the
+  expected dialogs and errors. Every list is exact.
+- The net takes about four minutes, so its tests carry the trait
+  `Category=FormPrint`. To run everything else:
+
+```
+dotnet test tests/Chummer.GoldenMaster.Tests/Chummer.GoldenMaster.Tests.csproj --no-build --filter "Category!=FormPrint"
+```
+
+`CHUMMER_FORM_SHARD=index/count`, such as `0/3`, runs every third fixture.
+CI uses it to split the net across parallel jobs.
+
 ## Continuous integration
 
 [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) builds on
@@ -285,6 +307,13 @@ printing fixture fails `BaselinesExistForExactlyThePrintingFixtures`.
   driver out.
 - **`Platform` is passed explicitly**, so the build does not depend on how a
   given MSBuild version resolves a default.
+- **The form net runs in its own job**, `form net`, split into three shards that
+  run in parallel. It builds Debug only: Release runs the same form code.
+- **Required checks are job names.** Branch protection on `main` requires
+  `build (Debug)`, `build (Release)` and `form net (0)` to `form net (2)`. The
+  shard names come from the matrix. A change to the shard count must update
+  branch protection in the same step. A new shard is not required on its own,
+  and a removed one blocks every pull request.
 
 ### The runtime content check
 

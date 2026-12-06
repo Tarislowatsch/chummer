@@ -22,9 +22,18 @@ namespace Chummer.GoldenMaster.Tests
 
 		public static string Root => Path.Combine(Fixtures.RepoRoot, "tests", "fixtures", "prints");
 
+		// Only fixtures whose print changes when opened in their form.
+		public static string FormRoot =>
+			Path.Combine(Fixtures.RepoRoot, "tests", "fixtures", "form-prints");
+
 		public static string PathFor(string relativePath, CultureInfo culture)
 		{
-			return Path.Combine(Root, culture.Name, FileFor(relativePath));
+			return PathFor(Root, relativePath, culture);
+		}
+
+		public static string PathFor(string root, string relativePath, CultureInfo culture)
+		{
+			return Path.Combine(root, culture.Name, FileFor(relativePath));
 		}
 
 		public static string FileFor(string relativePath)
@@ -36,7 +45,12 @@ namespace Chummer.GoldenMaster.Tests
 		// - mapping files back to fixtures would merge Street Samurai.txt into Street Samurai.chum
 		public static IEnumerable<string> Files(CultureInfo culture)
 		{
-			string directory = Path.Combine(Root, culture.Name);
+			return Files(Root, culture);
+		}
+
+		public static IEnumerable<string> Files(string root, CultureInfo culture)
+		{
+			string directory = Path.Combine(root, culture.Name);
 			return Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories)
 				.Select(path => path.Substring(directory.Length + 1))
 				.OrderBy(path => path, StringComparer.Ordinal);
@@ -59,7 +73,11 @@ namespace Chummer.GoldenMaster.Tests
 
 		public static void AssertMatches(string relativePath, CultureInfo culture, string print)
 		{
-			string path = PathFor(relativePath, culture);
+			AssertMatches(PathFor(relativePath, culture), print);
+		}
+
+		public static void AssertMatches(string path, string print)
+		{
 			string actual = Format(print);
 			if (Environment.GetEnvironmentVariable(AcceptVariable) == "1")
 			{
@@ -68,13 +86,24 @@ namespace Chummer.GoldenMaster.Tests
 				Assert.Fail(AcceptVariable + " is set, wrote " + path + ". Review it with git diff, then run without it.");
 			}
 
+			string mismatch = Mismatch(path, actual);
+			if (mismatch != null)
+				Assert.Fail(mismatch + "\nIf the change is intended, run with " + AcceptVariable
+					+ "=1 and review it with git diff.");
+		}
+
+		// - null when the file holds exactly the formatted print
+		// - never writes: the form net compares against baselines PrintTests owns
+		public static string Mismatch(string path, string formattedPrint)
+		{
 			if (!File.Exists(path))
-				Assert.Fail("No baseline at " + path + ". Run with " + AcceptVariable + "=1 to write it.");
+				return "No baseline at " + path + ". Run with " + AcceptVariable
+					+ "=1 to write it.";
 
 			string expected = File.ReadAllText(path, NoBom);
-			if (expected != actual)
-				Assert.Fail(path + " differs from the print. " + FirstDifference(expected, actual)
-					+ "\nIf the change is intended, run with " + AcceptVariable + "=1 and review it with git diff.");
+			if (expected == formattedPrint)
+				return null;
+			return path + " differs from the print. " + FirstDifference(expected, formattedPrint);
 		}
 
 		internal static string FirstDifference(string expected, string actual)

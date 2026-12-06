@@ -57,7 +57,7 @@ namespace Chummer.GoldenMaster.Tests
 			thread.CurrentCulture = culture ?? Baseline;
 			try
 			{
-				return PrintUnderCurrentCulture(relativePath, mugshots ?? new RecordingMugshotStore());
+				return PrintLoaded(Load(relativePath, mugshots ?? new RecordingMugshotStore()));
 			}
 			finally
 			{
@@ -65,16 +65,20 @@ namespace Chummer.GoldenMaster.Tests
 			}
 		}
 
-		// - same document shape as frmViewer builds around PrintToStream
-		// - no BOM: frmViewer's preamble is not part of the print
-		private static string PrintUnderCurrentCulture(string relativePath, IMugshotStore mugshots)
+		internal static Character Load(string relativePath, IMugshotStore mugshots)
 		{
 			Character character = new Character();
 			character.MugshotStore = mugshots;
 			character.FileName = Path.Combine(CharactersDir, relativePath);
 			if (!character.Load())
 				throw new InvalidOperationException("Character.Load returned false for " + relativePath + ".");
+			return character;
+		}
 
+		// - same document shape as frmViewer builds around PrintToStream
+		// - no BOM: frmViewer's preamble is not part of the print
+		internal static string PrintLoaded(Character character)
+		{
 			using (MemoryStream stream = new MemoryStream())
 			{
 				XmlTextWriter writer = new XmlTextWriter(stream, NoBom);
