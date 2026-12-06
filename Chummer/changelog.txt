@@ -1,5 +1,5 @@
 Version 1.0.0
-First release of the rehabilitated SR4 Chummer. New versions are published at https://github.com/Tarislowatsch/chummer/releases
+First release of the rehabilitated SR4 Chummer. New versions are published at https://github.com/Tarislowatsch/chummer-shadowrun4/releases
 - Chummer now requires the .NET Framework 4.8
 - removed the automatic updater: it downloaded Chummer.exe over plain HTTP from a domain that is now parked
 - removed Omae, its server is gone; saved Omae user names and passwords are deleted from the registry at start

@@ -9,10 +9,15 @@ Game Labs, who own Shadowrun. See [`Chummer/data/NOTICE.txt`](Chummer/data/NOTIC
 for the game-data disclaimer and [`Chummer/icons/NOTICE.txt`](Chummer/icons/NOTICE.txt)
 for the icon set attribution.
 
+## Origin
+
+Chummer was written by Keith Rudolph and published as open source on Google
+Code. This repository continues his SR4 application from build 490 (July 2013).
+
 ## Download
 
 Download `Chummer-<version>.zip` from the
-[releases page](https://github.com/Tarislowatsch/chummer/releases), unpack it
+[releases page](https://github.com/Tarislowatsch/chummer-shadowrun4/releases), unpack it
 into a folder of its own and start `Chummer.exe`. Chummer needs Windows with the
 .NET Framework 4.8.
 
